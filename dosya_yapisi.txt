@@ -1,0 +1,140 @@
+.
+├── AGENTS.md
+├── android
+│   ├── app
+│   │   ├── build.gradle
+│   │   ├── debug.keystore
+│   │   ├── proguard-rules.pro
+│   │   └── src
+│   │       ├── debug
+│   │       │   └── AndroidManifest.xml
+│   │       ├── debugOptimized
+│   │       │   └── AndroidManifest.xml
+│   │       └── main
+│   │           ├── AndroidManifest.xml
+│   │           ├── java
+│   │           │   └── com
+│   │           │       └── anonymous
+│   │           │           └── librewake
+│   │           │               ├── MainActivity.kt
+│   │           │               └── MainApplication.kt
+│   │           └── res
+│   │               ├── drawable
+│   │               │   ├── ic_launcher_background.xml
+│   │               │   └── rn_edit_text_material.xml
+│   │               ├── drawable-hdpi
+│   │               │   └── splashscreen_logo.png
+│   │               ├── drawable-mdpi
+│   │               │   └── splashscreen_logo.png
+│   │               ├── drawable-xhdpi
+│   │               │   └── splashscreen_logo.png
+│   │               ├── drawable-xxhdpi
+│   │               │   └── splashscreen_logo.png
+│   │               ├── drawable-xxxhdpi
+│   │               │   └── splashscreen_logo.png
+│   │               ├── mipmap-anydpi-v26
+│   │               │   ├── ic_launcher_round.xml
+│   │               │   └── ic_launcher.xml
+│   │               ├── mipmap-hdpi
+│   │               │   ├── ic_launcher_background.webp
+│   │               │   ├── ic_launcher_foreground.webp
+│   │               │   ├── ic_launcher_monochrome.webp
+│   │               │   ├── ic_launcher_round.webp
+│   │               │   └── ic_launcher.webp
+│   │               ├── mipmap-mdpi
+│   │               │   ├── ic_launcher_background.webp
+│   │               │   ├── ic_launcher_foreground.webp
+│   │               │   ├── ic_launcher_monochrome.webp
+│   │               │   ├── ic_launcher_round.webp
+│   │               │   └── ic_launcher.webp
+│   │               ├── mipmap-xhdpi
+│   │               │   ├── ic_launcher_background.webp
+│   │               │   ├── ic_launcher_foreground.webp
+│   │               │   ├── ic_launcher_monochrome.webp
+│   │               │   ├── ic_launcher_round.webp
+│   │               │   └── ic_launcher.webp
+│   │               ├── mipmap-xxhdpi
+│   │               │   ├── ic_launcher_background.webp
+│   │               │   ├── ic_launcher_foreground.webp
+│   │               │   ├── ic_launcher_monochrome.webp
+│   │               │   ├── ic_launcher_round.webp
+│   │               │   └── ic_launcher.webp
+│   │               ├── mipmap-xxxhdpi
+│   │               │   ├── ic_launcher_background.webp
+│   │               │   ├── ic_launcher_foreground.webp
+│   │               │   ├── ic_launcher_monochrome.webp
+│   │               │   ├── ic_launcher_round.webp
+│   │               │   └── ic_launcher.webp
+│   │               └── values
+│   │                   ├── colors.xml
+│   │                   ├── strings.xml
+│   │                   └── styles.xml
+│   ├── build.gradle
+│   ├── gradle
+│   │   └── wrapper
+│   │       ├── gradle-wrapper.jar
+│   │       └── gradle-wrapper.properties
+│   ├── gradle.properties
+│   ├── gradlew
+│   ├── gradlew.bat
+│   └── settings.gradle
+├── app
+│   ├── alarm
+│   │   └── create.tsx
+│   ├── index.tsx
+│   ├── _layout.tsx
+│   └── settings.tsx
+├── app.json
+├── assets
+│   ├── android-icon-background.png
+│   ├── android-icon-foreground.png
+│   ├── android-icon-monochrome.png
+│   ├── favicon.png
+│   ├── icon.png
+│   ├── icons
+│   ├── sounds
+│   └── splash-icon.png
+├── CLAUDE.md
+├── DESIGN.md
+├── dosya_yapisi.txt
+├── LICENSE
+├── package.json
+├── package-lock.json
+├── PRD.md
+├── SKILL.md
+├── src
+│   ├── features
+│   │   ├── alarm
+│   │   │   ├── components
+│   │   │   │   ├── AlarmList.tsx
+│   │   │   │   └── index.ts
+│   │   │   ├── hooks
+│   │   │   │   └── index.ts
+│   │   │   ├── index.ts
+│   │   │   └── store.ts
+│   │   ├── missions
+│   │   │   ├── engine
+│   │   │   │   ├── index.ts
+│   │   │   │   └── types.ts
+│   │   │   ├── math
+│   │   │   │   └── index.ts
+│   │   │   ├── photo
+│   │   │   │   └── index.ts
+│   │   │   └── step
+│   │   │       └── index.ts
+│   │   └── system
+│   │       └── index.ts
+│   ├── shared
+│   │   ├── components
+│   │   │   └── index.ts
+│   │   ├── hooks
+│   │   │   └── index.ts
+│   │   ├── theme
+│   │   │   └── tokens.ts
+│   │   └── utils
+│   │       └── index.ts
+│   └── types
+│       └── index.ts
+└── tsconfig.json
+
+49 directories, 89 files

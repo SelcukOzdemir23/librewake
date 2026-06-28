@@ -22,7 +22,8 @@ export default function RootLayout() {
         });
         setFontsLoaded(true);
       } catch {
-        console.warn('Fonts could not be loaded, using system fallback');
+        // eslint-disable-next-line no-console
+      console.warn('Fonts could not be loaded, using system fallback');
         setFontsLoaded(true);
       }
     }
