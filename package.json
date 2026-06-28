@@ -1,7 +1,7 @@
 {
   "name": "librewake",
   "version": "1.0.0",
-  "main": "index.ts",
+  "main": "expo-router/entry",
   "dependencies": {
     "@expo-google-fonts/manrope": "^0.4.2",
     "@expo-google-fonts/space-grotesk": "^0.4.1",
@@ -35,7 +35,7 @@
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.1.1",
-    "jest": "^30.4.2",
+    "jest": "^30.0.0-alpha.1",
     "jest-expo": "^56.0.5",
     "prettier": "^3.9.1",
     "react-test-renderer": "^19.2.7",
