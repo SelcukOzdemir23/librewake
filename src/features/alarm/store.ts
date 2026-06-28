@@ -23,6 +23,38 @@ interface AlarmState {
   toggleAlarm: (id: string) => void;
 }
 
+/* ── Scheduling callback ───────────────────────────────
+ * useAlarmScheduler hook'u tarafından set edilir.
+ * Store action'ları tetiklendiğinde native scheduling
+ * bu callback üzerinden yapılır.
+ */
+let _onSchedule: ((alarm: Alarm) => void) | null = null;
+let _onCancel: ((alarmId: string) => void) | null = null;
+
+/**
+ * Scheduling callback'lerini dışarıdan set etmek için setter.
+ * useAlarmScheduler hook'u tarafından çağrılır.
+ */
+export function setSchedulerCallbacks(
+  onSchedule: ((alarm: Alarm) => void) | null,
+  onCancel: ((alarmId: string) => void) | null,
+): void {
+  _onSchedule = onSchedule;
+  _onCancel = onCancel;
+}
+
+function scheduleAlarm(alarm: Alarm): void {
+  if (_onSchedule && alarm.isActive) {
+    _onSchedule(alarm);
+  }
+}
+
+function cancelAlarm(id: string): void {
+  if (_onCancel) {
+    _onCancel(id);
+  }
+}
+
 export const useAlarmStore = create<AlarmState>()(
   persist(
     (set) => ({
@@ -30,30 +62,50 @@ export const useAlarmStore = create<AlarmState>()(
 
       addAlarm: (alarm) => {
         const id = Date.now().toString();
+        const newAlarm = { ...alarm, id };
         set((state) => ({
-          alarms: [...state.alarms, { ...alarm, id }],
+          alarms: [...state.alarms, newAlarm],
         }));
+        scheduleAlarm(newAlarm);
         return id;
       },
 
       updateAlarm: (id, updates) =>
-        set((state) => ({
-          alarms: state.alarms.map((a) =>
+        set((state) => {
+          const updated = state.alarms.map((a) =>
             a.id === id ? { ...a, ...updates } : a,
-          ),
-        })),
+          );
+          const alarm = updated.find((a) => a.id === id);
+          if (alarm) {
+            cancelAlarm(id);
+            scheduleAlarm(alarm);
+          }
+          return { alarms: updated };
+        }),
 
       removeAlarm: (id) =>
-        set((state) => ({
-          alarms: state.alarms.filter((a) => a.id !== id),
-        })),
+        set((state) => {
+          cancelAlarm(id);
+          return {
+            alarms: state.alarms.filter((a) => a.id !== id),
+          };
+        }),
 
       toggleAlarm: (id) =>
-        set((state) => ({
-          alarms: state.alarms.map((a) =>
+        set((state) => {
+          const updated = state.alarms.map((a) =>
             a.id === id ? { ...a, isActive: !a.isActive } : a,
-          ),
-        })),
+          );
+          const alarm = updated.find((a) => a.id === id);
+          if (alarm) {
+            if (alarm.isActive) {
+              scheduleAlarm(alarm);
+            } else {
+              cancelAlarm(id);
+            }
+          }
+          return { alarms: updated };
+        }),
     }),
     {
       name: 'librewake-alarms',

@@ -6,11 +6,28 @@ import * as SplashScreen from 'expo-splash-screen';
 import { SpaceGrotesk_700Bold, SpaceGrotesk_600SemiBold } from '@expo-google-fonts/space-grotesk';
 import { Manrope_400Regular } from '@expo-google-fonts/manrope';
 import { colors } from '@/src/shared/theme/tokens';
+import { useBootRescheduler } from '@/src/features/system/hooks/useBootRescheduler';
+import { ensureExactAlarmPermission, showPermissionInfo, openAppSettings } from '@/src/features/system/permissions';
 
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
+  useBootRescheduler();
+
   const [fontsLoaded, setFontsLoaded] = useState(false);
+
+  useEffect(() => {
+    async function checkPermissions() {
+      const granted = await ensureExactAlarmPermission();
+      if (!granted) {
+        showPermissionInfo(
+          () => { openAppSettings(); },
+          () => {},
+        );
+      }
+    }
+    checkPermissions();
+  }, []);
 
   useEffect(() => {
     async function loadFonts() {
