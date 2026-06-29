@@ -10,7 +10,7 @@ import {
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as Haptics from 'expo-haptics';
-import { Audio } from 'expo-av';
+import { createAudioPlayer } from 'expo-audio';
 
 import { colors, spacing, typography, rounded } from '@/src/shared/theme/tokens';
 import { Text } from '@/src/shared/components';
@@ -31,35 +31,30 @@ export default function RingScreen() {
   const alarms = useAlarmStore((s) => s.alarms);
   const alarm = alarms.find((a) => a.id === params.alarmId);
 
-  const soundRef = useRef<Audio.Sound | null>(null);
+  const playerRef = useRef<ReturnType<typeof createAudioPlayer> | null>(null);
 
   /* ── Alarm sesini çal + titreşim ───────────────────── */
   useEffect(() => {
-    let isMounted = true;
-
-    async function playAlarmSound() {
-      try {
-        const { sound } = await Audio.Sound.createAsync(
-          require('@/assets/sounds/alarm_default.wav'),
-          { shouldPlay: true, isLooping: true, volume: 1.0 },
-        );
-        if (isMounted) {
-          soundRef.current = sound;
-        }
-      } catch {
-        console.warn('Could not play alarm sound');
-      }
+    try {
+      const player = createAudioPlayer(
+        require('@/assets/sounds/alarm_default.wav'),
+      );
+      player.loop = true;
+      player.volume = 1.0;
+      player.play();
+      playerRef.current = player;
+    } catch {
+      console.warn('Could not play alarm sound');
     }
 
-    playAlarmSound();
     Vibration.vibrate([0, 1000, 500, 1000, 500, 1000], true);
 
     return () => {
-      isMounted = false;
       Vibration.cancel();
-      if (soundRef.current) {
-        soundRef.current.unloadAsync().catch(() => {});
-        soundRef.current = null;
+      if (playerRef.current) {
+        playerRef.current.pause();
+        playerRef.current.remove();
+        playerRef.current = null;
       }
     };
   }, []);
@@ -70,14 +65,14 @@ export default function RingScreen() {
   const dismissAlarm = useCallback(async () => {
     Vibration.cancel();
 
-    if (soundRef.current) {
+    if (playerRef.current) {
       try {
-        await soundRef.current.stopAsync();
-        await soundRef.current.unloadAsync();
+        playerRef.current.pause();
+        playerRef.current.remove();
       } catch {
         // ignore
       }
-      soundRef.current = null;
+      playerRef.current = null;
     }
 
     if (RNAlarmModule && params.alarmId) {
@@ -111,10 +106,10 @@ export default function RingScreen() {
 
   const snoozeAlarm = useCallback(async () => {
     Vibration.cancel();
-    if (soundRef.current) {
+    if (playerRef.current) {
       try {
-        await soundRef.current.stopAsync();
-        await soundRef.current.unloadAsync();
+        playerRef.current.pause();
+        playerRef.current.remove();
       } catch {
         // ignore
       }

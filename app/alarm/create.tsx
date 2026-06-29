@@ -193,13 +193,9 @@ export default function CreateAlarmScreen() {
 
   return (
     <View style={styles.container}>
-      <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* Header */}
-        <Row gap="md" align="center" style={{ marginBottom: spacing.xl }}>
+      {/* Header - fixed */}
+      <View style={styles.headerSection}>
+        <Row gap="md" align="center">
           <Pressable onPress={() => router.back()}>
             <Text variant="bodyMd" color="textSecondary">
               Geri
@@ -209,27 +205,35 @@ export default function CreateAlarmScreen() {
             Yeni Alarm
           </Text>
         </Row>
+      </View>
 
-        {/* SAAT */}
-        <View style={styles.section}>
-          <Text variant="labelCaps" color="textMuted" style={styles.sectionLabel}>
-            SAAT
-          </Text>
-          <Row gap="md" justify="center">
-            <View style={{ flex: 1 }}>
-              <WheelPicker data={HOURS} value={hour} onSelect={setHour} />
-            </View>
-            <View style={{ paddingTop: 3 * ITEM_HEIGHT }}>
-              <Text variant="h1" color="textPrimary">
-                :
-              </Text>
-            </View>
-            <View style={{ flex: 1 }}>
-              <WheelPicker data={MINUTES} value={minute} onSelect={setMinute} />
-            </View>
-          </Row>
-        </View>
+      {/* SAAT - outside ScrollView so FlatList can scroll independently */}
+      <View style={styles.timePickerSection}>
+        <Text variant="labelCaps" color="textMuted" style={styles.sectionLabel}>
+          SAAT
+        </Text>
+        <Row gap="md" justify="center">
+          <View style={{ flex: 1 }}>
+            <WheelPicker data={HOURS} value={hour} onSelect={setHour} />
+          </View>
+          <View style={styles.colonSpacer}>
+            <Text variant="h1" color="textPrimary">
+              :
+            </Text>
+          </View>
+          <View style={{ flex: 1 }}>
+            <WheelPicker data={MINUTES} value={minute} onSelect={setMinute} />
+          </View>
+        </Row>
+      </View>
 
+      {/* ETİKET + TEKRAR + GÖREV + SES - scrollable */}
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
         {/* ETİKET */}
         <View style={styles.section}>
           <Text variant="labelCaps" color="textMuted" style={styles.sectionLabel}>
@@ -322,12 +326,23 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.ink,
   },
+  headerSection: {
+    paddingHorizontal: layout.edgePadding,
+    paddingTop: 60,
+    paddingBottom: spacing.md,
+  },
+  timePickerSection: {
+    paddingHorizontal: layout.edgePadding,
+    paddingBottom: spacing.lg,
+  },
+  colonSpacer: {
+    paddingTop: 3 * ITEM_HEIGHT,
+  },
   scroll: {
     flex: 1,
   },
   scrollContent: {
     paddingHorizontal: layout.edgePadding,
-    paddingTop: 60,
     paddingBottom: spacing['2xl'],
   },
   section: {
