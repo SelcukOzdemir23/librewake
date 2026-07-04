@@ -1,3 +1,9 @@
-// Paylaşılan yardımcı fonksiyonlar buradan export edilecek
-// Örn: perceptualHash, timeFormatting
-export {};
+export {
+  downscaleTo8x8,
+  averageHash,
+  hammingDistance,
+  similarityScore,
+  hashFromPixels,
+  compareImageFiles,
+} from './perceptualHash';
+export type { GrayscaleImage } from './perceptualHash';

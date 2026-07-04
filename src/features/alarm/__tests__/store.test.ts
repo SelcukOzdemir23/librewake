@@ -10,6 +10,7 @@ const mockAlarm: Omit<Alarm, 'id'> = {
   label: 'Test Alarm',
   repeatDays: [0, 1, 2, 3, 4],
   missionType: 'math',
+  missionConfig: { difficulty: 'medium' },
   soundUri: 'default',
   isActive: true,
 };

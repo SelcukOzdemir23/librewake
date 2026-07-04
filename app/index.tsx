@@ -4,8 +4,11 @@ import { colors, layout, rounded, spacing } from '@/src/shared/theme/tokens';
 import { Text, Stack } from '@/src/shared/components';
 import { useAlarmStore } from '@/src/features/alarm/store';
 import { AlarmList } from '@/src/features/alarm/components/AlarmList';
+import { useAlarmScheduler } from '@/src/features/alarm/hooks/useAlarmScheduler';
+import '@/src/features/missions';
 
 export default function IndexScreen() {
+  useAlarmScheduler();
   const router = useRouter();
   const alarms = useAlarmStore((s) => s.alarms);
 

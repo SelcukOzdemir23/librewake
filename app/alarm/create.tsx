@@ -12,7 +12,11 @@ import {
 import { useRouter } from 'expo-router';
 import { colors, spacing, typography, rounded, layout } from '@/src/shared/theme/tokens';
 import { Text, Row, Button } from '@/src/shared/components';
-import { useAlarmStore, ALL_DAYS, DAY_LABELS } from '@/src/features/alarm/store';
+import BottomSheet from '@/src/shared/components/BottomSheet';
+import { useAlarmStore, ALL_DAYS, DAY_LABELS, type MissionType } from '@/src/features/alarm/store';
+import type { MissionConfig } from '@/src/features/missions/engine';
+import { missionRegistry } from '@/src/features/missions/engine';
+import '@/src/features/missions/math';
 
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
 const MINUTES = Array.from({ length: 60 }, (_, i) => i);
@@ -42,9 +46,7 @@ function WheelPicker({
 
   return (
     <View style={wheelStyles.container}>
-      {/* Selection highlight */}
       <View style={wheelStyles.selectionHighlight} />
-
       <FlatList
         ref={flatListRef}
         data={data}
@@ -52,6 +54,7 @@ function WheelPicker({
         snapToInterval={ITEM_HEIGHT}
         decelerationRate="fast"
         showsVerticalScrollIndicator={false}
+        nestedScrollEnabled
         onMomentumScrollEnd={handleScrollEnd}
         onScrollEndDrag={handleScrollEnd}
         initialScrollIndex={initialIndex}
@@ -171,6 +174,12 @@ export default function CreateAlarmScreen() {
   const [minute, setMinute] = useState(0);
   const [label, setLabel] = useState('');
   const [repeatDays, setRepeatDays] = useState<number[]>([]);
+  const [missionType, setMissionType] = useState<MissionType>('none');
+  const [missionConfig, setMissionConfig] = useState<MissionConfig>({
+    difficulty: 'medium',
+  });
+
+  const [sheetVisible, setSheetVisible] = useState(false);
 
   const toggleDay = (day: number) => {
     setRepeatDays((prev) =>
@@ -178,13 +187,17 @@ export default function CreateAlarmScreen() {
     );
   };
 
+  const allMissions = missionRegistry.getAll();
+  const selectedMission = missionType !== 'none' ? missionRegistry.get(missionType) : null;
+
   const handleSave = () => {
     addAlarm({
       hour,
       minute,
       label,
       repeatDays,
-      missionType: 'none',
+      missionType,
+      missionConfig,
       soundUri: 'default',
       isActive: true,
     });
@@ -207,7 +220,7 @@ export default function CreateAlarmScreen() {
         </Row>
       </View>
 
-      {/* SAAT - outside ScrollView so FlatList can scroll independently */}
+      {/* SAAT - outside ScrollView for independent FlatList scroll */}
       <View style={styles.timePickerSection}>
         <Text variant="labelCaps" color="textMuted" style={styles.sectionLabel}>
           SAAT
@@ -233,6 +246,7 @@ export default function CreateAlarmScreen() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
+        nestedScrollEnabled
       >
         {/* ETİKET */}
         <View style={styles.section}>
@@ -271,24 +285,50 @@ export default function CreateAlarmScreen() {
           <Text variant="labelCaps" color="textMuted" style={styles.sectionLabel}>
             GÖREV
           </Text>
-          <Pressable style={styles.placeholderCard}>
-            <View style={styles.placeholderCardLeft}>
-              <View style={styles.missionIcon}>
-                <View style={styles.missionIconInner} />
+          <Pressable
+            style={({ pressed }) => [
+              styles.missionCard,
+              pressed && { opacity: 0.8 },
+            ]}
+            onPress={() => setSheetVisible(true)}
+          >
+            <View style={styles.missionCardLeft}>
+              <View
+                style={[
+                  styles.missionIcon,
+                  missionType !== 'none' && styles.missionIconActive,
+                ]}
+              >
+                <View
+                  style={[
+                    styles.missionIconInner,
+                    missionType !== 'none' && styles.missionIconInnerActive,
+                  ]}
+                />
               </View>
               <View>
                 <Text variant="bodyMd" color="textPrimary">
-                  Görev seçilmedi
+                  {selectedMission?.title ?? 'Görev seçilmedi'}
                 </Text>
                 <Text variant="bodySm" color="textMuted">
-                  Alarmı kapatmak için görev yok
+                  {selectedMission?.description ?? 'Alarmı kapatmak için görev yok'}
                 </Text>
               </View>
             </View>
             <Text variant="bodySm" color="textMuted">
-              Yakında
+              Değiştir
             </Text>
           </Pressable>
+
+          {/* Mission Settings (seçili mission'ın ayarları) */}
+          {selectedMission?.SettingsComponent && missionType !== 'none' && (
+            <View style={styles.missionSettingsContainer}>
+              <selectedMission.SettingsComponent
+                config={missionConfig}
+                onConfigChange={setMissionConfig}
+              />
+            </View>
+          )}
         </View>
 
         {/* SES */}
@@ -317,6 +357,64 @@ export default function CreateAlarmScreen() {
       <View style={styles.bottomCta}>
         <Button title="Kaydet" variant="cta" fullWidth onPress={handleSave} />
       </View>
+
+      {/* Mission Bottom Sheet */}
+      <BottomSheet
+        visible={sheetVisible}
+        title="GÖREV SEÇ"
+        onClose={() => setSheetVisible(false)}
+      >
+        {/* Hiçbiri */}
+        <Pressable
+          style={({ pressed }) => [
+            styles.sheetOption,
+            missionType === 'none' && styles.sheetOptionSelected,
+            pressed && { opacity: 0.8 },
+          ]}
+          onPress={() => {
+            setMissionType('none');
+            setMissionConfig({ difficulty: 'medium' });
+            setSheetVisible(false);
+          }}
+        >
+          <Text
+            variant="bodyMd"
+            color={missionType === 'none' ? 'accent' : 'textPrimary'}
+          >
+            Hiçbiri
+          </Text>
+          <Text variant="bodySm" color="textMuted">
+            Alarmı direkt kapat
+          </Text>
+        </Pressable>
+
+        {/* Dinamik mission listesi */}
+        {allMissions.map((mission) => (
+          <Pressable
+            key={mission.id}
+            style={({ pressed }) => [
+              styles.sheetOption,
+              missionType === mission.id && styles.sheetOptionSelected,
+              pressed && { opacity: 0.8 },
+            ]}
+            onPress={() => {
+              setMissionType(mission.id as MissionType);
+              setMissionConfig({ difficulty: 'medium' });
+              setSheetVisible(false);
+            }}
+          >
+            <Text
+              variant="bodyMd"
+              color={missionType === mission.id ? 'accent' : 'textPrimary'}
+            >
+              {mission.title}
+            </Text>
+            <Text variant="bodySm" color="textMuted">
+              {mission.description}
+            </Text>
+          </Pressable>
+        ))}
+      </BottomSheet>
     </View>
   );
 }
@@ -362,6 +460,45 @@ const styles = StyleSheet.create({
     fontSize: typography.bodyMd.fontSize,
     color: colors.textPrimary,
   },
+  missionCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: colors.surface,
+    borderRadius: rounded.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.md,
+  },
+  missionCardLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  missionIcon: {
+    width: 32,
+    height: 32,
+    borderRadius: rounded.sm,
+    backgroundColor: colors.accentSoft,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  missionIconActive: {
+    backgroundColor: colors.accent,
+  },
+  missionIconInner: {
+    width: 16,
+    height: 16,
+    borderRadius: 4,
+    borderWidth: 2,
+    borderColor: colors.accent,
+  },
+  missionIconInnerActive: {
+    borderColor: colors.ink,
+  },
+  missionSettingsContainer: {
+    marginTop: spacing.sm,
+  },
   placeholderCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -376,21 +513,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-  },
-  missionIcon: {
-    width: 32,
-    height: 32,
-    borderRadius: rounded.sm,
-    backgroundColor: colors.accentSoft,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  missionIconInner: {
-    width: 16,
-    height: 16,
-    borderRadius: 4,
-    borderWidth: 2,
-    borderColor: colors.accent,
   },
   soundIcon: {
     width: 32,
@@ -413,6 +535,18 @@ const styles = StyleSheet.create({
     height: 18,
     backgroundColor: colors.accent,
     borderRadius: 1.5,
+  },
+  sheetOption: {
+    backgroundColor: colors.surface,
+    borderRadius: rounded.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.md,
+    marginBottom: spacing.sm,
+  },
+  sheetOptionSelected: {
+    borderColor: colors.accent,
+    backgroundColor: colors.accentSoft,
   },
   bottomCta: {
     padding: layout.edgePadding,

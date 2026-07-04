@@ -1,16 +1,33 @@
 import type { ComponentType } from 'react';
 
 /**
- * Mission component prop tipleri
+ * Görev zorluk seviyesi
  */
-export interface MissionSettingsProps {
-  onSettingsChange: (settings: Record<string, unknown>) => void;
-  initialSettings?: Record<string, unknown>;
+export type Difficulty = 'easy' | 'medium' | 'hard';
+
+/**
+ * Mission yapılandırması (her alarm için store'da saklanır)
+ */
+export interface MissionConfig {
+  difficulty: Difficulty;
+  [key: string]: unknown;
 }
 
+/**
+ * Mission ayar component prop tipleri
+ */
+export interface MissionSettingsProps {
+  config: MissionConfig;
+  onConfigChange: (config: MissionConfig) => void;
+}
+
+/**
+ * Mission ring (çalma anı) component prop tipleri
+ */
 export interface MissionRingProps {
+  config: MissionConfig;
   onComplete: () => void;
-  onError: (message: string) => void;
+  onSnooze: () => void;
 }
 
 /**
@@ -26,11 +43,7 @@ export interface Mission {
   /** Kısa açıklama (örn: '3 soru çöz') */
   description: string;
   /** Mission ayarlarını render eden bileşen (alarm kurulumunda) */
-  SettingsComponent?: ComponentType<MissionSettingsProps>;
+  SettingsComponent: ComponentType<MissionSettingsProps>;
   /** Mission çalma anı bileşeni */
   RingComponent: ComponentType<MissionRingProps>;
-  /** Mission'ın kullanıcı tarafından tamamlanıp tamamlanmadığı */
-  validate: () => Promise<boolean>;
-  /** Mission'ı sıfırlama (yeniden başlatma) */
-  reset: () => void;
 }

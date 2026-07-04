@@ -3,3 +3,4 @@ export { Button } from './Button';
 export { Card } from './Card';
 export { Stack } from './Stack';
 export { Row } from './Row';
+export { default as BottomSheet } from './BottomSheet';

@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import type { MissionConfig } from '@/src/features/missions/engine';
 
 export type MissionType = 'none' | 'math' | 'photo' | 'step';
 
@@ -11,6 +12,7 @@ export interface Alarm {
   label: string;
   repeatDays: number[];
   missionType: MissionType;
+  missionConfig: MissionConfig;
   soundUri: string;
   isActive: boolean;
 }
@@ -57,7 +59,7 @@ function cancelAlarm(id: string): void {
 
 export const useAlarmStore = create<AlarmState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       alarms: [],
 
       addAlarm: (alarm) => {
@@ -110,6 +112,21 @@ export const useAlarmStore = create<AlarmState>()(
     {
       name: 'librewake-alarms',
       storage: createJSONStorage(() => AsyncStorage),
+      merge: (persisted: unknown, current: AlarmState): AlarmState => {
+        const p = persisted as { alarms?: Partial<Alarm>[] } | undefined;
+        const alarms = (p?.alarms ?? []).map((a) => ({
+          id: a.id ?? '',
+          hour: a.hour ?? 7,
+          minute: a.minute ?? 0,
+          label: a.label ?? '',
+          repeatDays: a.repeatDays ?? [],
+          missionType: a.missionType ?? 'none' as const,
+          missionConfig: a.missionConfig ?? { difficulty: 'medium' },
+          soundUri: a.soundUri ?? 'default',
+          isActive: a.isActive ?? true,
+        }));
+        return { ...current, alarms };
+      },
     },
   ),
 );

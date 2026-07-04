@@ -1,4 +1,4 @@
-import { useRef, useEffect, useCallback } from 'react';
+import { useRef, useEffect, useCallback, useState } from 'react';
 import {
   View,
   Pressable,
@@ -15,6 +15,8 @@ import { createAudioPlayer } from 'expo-audio';
 import { colors, spacing, typography, rounded } from '@/src/shared/theme/tokens';
 import { Text } from '@/src/shared/components';
 import { useAlarmStore, formatTime } from '@/src/features/alarm/store';
+import { missionRegistry } from '@/src/features/missions/engine';
+import '@/src/features/missions/math';
 
 let RNAlarmModule: any = null;
 try {
@@ -32,6 +34,12 @@ export default function RingScreen() {
   const alarm = alarms.find((a) => a.id === params.alarmId);
 
   const playerRef = useRef<ReturnType<typeof createAudioPlayer> | null>(null);
+
+  /* ── Mission state ─────────────────────────────────── */
+  const [missionActive, setMissionActive] = useState(false);
+
+  const hasMission = alarm && alarm.missionType !== 'none';
+  const mission = hasMission ? missionRegistry.get(alarm.missionType) : null;
 
   /* ── Alarm sesini çal + titreşim ───────────────────── */
   useEffect(() => {
@@ -59,10 +67,13 @@ export default function RingScreen() {
     };
   }, []);
 
-  /* ── Slide-to-dismiss ──────────────────────────────── */
-  const slideX = useRef(new Animated.Value(0)).current;
+  /* ── Mission başlatma ───────────────────────────────── */
+  const startMission = useCallback(() => {
+    setMissionActive(true);
+  }, []);
 
-  const dismissAlarm = useCallback(async () => {
+  /* ── Alarmı durdurma (ortak) ───────────────────────── */
+  const stopAlarmSound = useCallback(async () => {
     Vibration.cancel();
 
     if (playerRef.current) {
@@ -86,6 +97,9 @@ export default function RingScreen() {
     router.replace('/');
   }, [params.alarmId, router]);
 
+  /* ── Slide-to-dismiss ──────────────────────────────── */
+  const slideX = useRef(new Animated.Value(0)).current;
+
   const panResponder = useRef(
     PanResponder.create({
       onMoveShouldSetPanResponder: (_, gs) =>
@@ -96,7 +110,7 @@ export default function RingScreen() {
       onPanResponderRelease: (_, gs) => {
         if (gs.dx >= SLIDE_THRESHOLD) {
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-          dismissAlarm();
+          stopAlarmSound();
         } else {
           Animated.timing(slideX, { toValue: 0, duration: 200, useNativeDriver: true }).start();
         }
@@ -130,6 +144,20 @@ export default function RingScreen() {
     ? formatTime(alarm.hour, alarm.minute)
     : new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
 
+  /* ── Mission aktifse RingComponent göster ───────────── */
+  if (missionActive && mission) {
+    return (
+      <View style={styles.container}>
+        <StatusBar hidden />
+        <mission.RingComponent
+          config={alarm?.missionConfig ?? { difficulty: 'medium' }}
+          onComplete={stopAlarmSound}
+          onSnooze={snoozeAlarm}
+        />
+      </View>
+    );
+  }
+
   return (
     <View style={styles.container}>
       <StatusBar hidden />
@@ -145,11 +173,11 @@ export default function RingScreen() {
       </View>
 
       <View style={styles.middleSection}>
+        {/* Slayt ile kapatma */}
         <View style={styles.slidePanel}>
           <Text variant="labelCaps" color="textMuted" style={{ marginBottom: spacing.md }}>
             KAPATMAK İÇİN KAYDIR
           </Text>
-
           <View style={styles.slideTrack}>
             <Animated.View
               style={[
@@ -186,6 +214,24 @@ export default function RingScreen() {
             </View>
           </View>
         </View>
+
+        {/* Göreve Geç butonu (sadece mission varsa) */}
+        {hasMission && !missionActive && (
+          <Pressable
+            onPress={startMission}
+            style={({ pressed }) => [
+              styles.missionButton,
+              pressed && { backgroundColor: colors.accentPressed },
+            ]}
+          >
+            <Text variant="bodyMd" color="ink" style={{ fontWeight: '600' }}>
+              Göreve Geç
+            </Text>
+            <Text variant="bodySm" color="ink" style={{ opacity: 0.7 }}>
+              {mission?.description ?? ''}
+            </Text>
+          </Pressable>
+        )}
       </View>
 
       <View style={styles.bottomSection}>
@@ -214,13 +260,14 @@ const styles = StyleSheet.create({
   topSection: { alignItems: 'center', paddingTop: spacing['2xl'] },
   clockText: { fontSize: typography.clockDisplay.fontSize, lineHeight: typography.clockDisplay.fontSize, textAlign: 'center' },
   labelText: { marginTop: spacing.sm, textAlign: 'center' },
-  middleSection: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+  middleSection: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: spacing.lg },
   slidePanel: { backgroundColor: colors.surfaceElevated, borderRadius: rounded.lg, padding: spacing.xl, width: '100%', alignItems: 'center' },
   slideTrack: { width: '100%', height: 56, backgroundColor: colors.surface, borderRadius: rounded.pill, justifyContent: 'center', position: 'relative', overflow: 'hidden' },
   slideThumb: { width: 56, height: 56, borderRadius: rounded.pill, backgroundColor: colors.accent, justifyContent: 'center', alignItems: 'center', zIndex: 2, position: 'absolute', left: 0 },
   slideArrow: { width: 0, height: 0, borderLeftWidth: 10, borderRightWidth: 10, borderTopWidth: 8, borderBottomWidth: 8, borderLeftColor: colors.ink, borderRightColor: 'transparent', borderTopColor: 'transparent', borderBottomColor: 'transparent', marginLeft: 4 },
   slideFillContainer: { position: 'absolute', left: 0, top: 0, bottom: 0, width: '100%' },
   slideFill: { height: '100%', backgroundColor: colors.accentSoft, borderRadius: rounded.pill },
+  missionButton: { backgroundColor: colors.accent, paddingVertical: spacing.md, paddingHorizontal: spacing.xl, borderRadius: rounded.pill, alignItems: 'center', minWidth: 200 },
   bottomSection: { alignItems: 'center', gap: spacing.md, paddingBottom: spacing.xl },
   snoozeButton: { height: 48, paddingHorizontal: spacing.xl, borderRadius: rounded.pill, borderWidth: 1, borderColor: colors.border, justifyContent: 'center', alignItems: 'center', minWidth: 120 },
   emergencyLink: { textDecorationLine: 'underline' },
