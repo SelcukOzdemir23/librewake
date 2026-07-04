@@ -2,24 +2,23 @@ import { useState, useEffect, useCallback } from 'react';
 import {
   View,
   Pressable,
-  TextInput,
+  SafeAreaView,
   StyleSheet,
   Alert,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { colors, spacing, rounded, layout, typography } from '@/src/shared/theme/tokens';
-import { Text, Row } from '@/src/shared/components';
+import { Text, Row, BottomSheet } from '@/src/shared/components';
 import { useSettingsStore, getStoredPinHash } from '@/src/features/settings/store';
 import { hashPin, isValidPin, verifyPin } from '@/src/shared/utils/pinHash';
 
 const SOUND_OPTIONS = [
   { id: 'alarm_default.wav', label: 'Varsayılan', description: 'Klasik alarm sesi' },
-  { id: 'gentle_alarm.wav', label: 'Yumuşak', description: 'Hafif uyandırma' },
 ];
 
 export default function SettingsScreen() {
   const router = useRouter();
-  const { selectedSound, hasPin, setSelectedSound, savePin, clearPin, loadPinStatus } = useSettingsStore();
+  const { selectedSound, hasPin, setSelectedSound, savePin, clearPin, loadSettings } = useSettingsStore();
 
   const [pinMode, setPinMode] = useState<'none' | 'set' | 'change' | 'enter'>('none');
   const [pinInput, setPinInput] = useState(['', '', '', '']);
@@ -28,20 +27,8 @@ export default function SettingsScreen() {
   const [soundSheetVisible, setSoundSheetVisible] = useState(false);
 
   useEffect(() => {
-    loadPinStatus();
-  }, [loadPinStatus]);
-
-  /* ── PIN İşlemleri ──────────────────────────────── */
-  const handlePinDigit = useCallback((digits: string[], index: number, char: string) => {
-    const updated = [...digits];
-    if (char === 'backspace') {
-      updated[index] = '';
-      // Focus önceki kutuya kayar (UI handled by state)
-    } else if (/^\d$/.test(char)) {
-      updated[index] = char;
-    }
-    return updated;
-  }, []);
+    loadSettings();
+  }, [loadSettings]);
 
   const handleSaveNewPin = useCallback(async () => {
     const pin = pinInput.join('');
@@ -175,111 +162,112 @@ export default function SettingsScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      {/* Header */}
-      <Row gap="md" align="center" style={{ marginBottom: spacing.xl }}>
-        <Pressable onPress={() => router.back()}>
-          <Text variant="bodyMd" color="textSecondary">Geri</Text>
-        </Pressable>
-        <Text variant="h1" color="textPrimary">Ayarlar</Text>
-      </Row>
+    <SafeAreaView style={styles.safeArea}>
+      <View style={styles.container}>
+        {/* Header */}
+        <Row gap="md" align="center" style={{ marginBottom: spacing.xl }}>
+          <Pressable onPress={() => router.back()}>
+            <Text variant="bodyMd" color="textSecondary">Geri</Text>
+          </Pressable>
+          <Text variant="h1" color="textPrimary">Ayarlar</Text>
+        </Row>
 
-      {/* SES */}
-      <View style={styles.section}>
-        <Text variant="labelCaps" color="textMuted" style={styles.sectionLabel}>
-          SES
-        </Text>
-        <Pressable
-          style={({ pressed }) => [styles.card, pressed && { backgroundColor: colors.surfaceElevated }]}
-          onPress={() => setSoundSheetVisible(true)}
-        >
-          <View>
-            <Text variant="bodyMd" color="textPrimary">Alarm Sesi</Text>
-            <Text variant="bodySm" color="textMuted">
-              {SOUND_OPTIONS.find(s => s.id === selectedSound)?.label ?? 'Varsayılan'}
-            </Text>
-          </View>
-          <Text variant="bodySm" color="textSecondary">›</Text>
-        </Pressable>
-      </View>
-
-      {/* Acil PIN */}
-      <View style={styles.section}>
-        <Text variant="labelCaps" color="textMuted" style={styles.sectionLabel}>
-          GÜVENLİK
-        </Text>
-        <View style={styles.card}>
-          {pinMode === 'none' && (
+        {/* SES */}
+        <View style={styles.section}>
+          <Text variant="labelCaps" color="textMuted" style={styles.sectionLabel}>
+            SES
+          </Text>
+          <Pressable
+            style={({ pressed }) => [styles.card, pressed && { backgroundColor: colors.surfaceElevated }]}
+            onPress={() => setSoundSheetVisible(true)}
+          >
             <View>
-              <Text variant="bodyMd" color="textPrimary" style={{ marginBottom: spacing.sm }}>
-                Acil Durum PIN'i
+              <Text variant="bodyMd" color="textPrimary">Alarm Sesi</Text>
+              <Text variant="bodySm" color="textMuted">
+                {SOUND_OPTIONS.find(s => s.id === selectedSound)?.label ?? 'Varsayılan'}
               </Text>
-              <Text variant="bodySm" color="textMuted" style={{ marginBottom: spacing.md }}>
-                {hasPin ? 'PIN ayarlanmış durumda' : 'PIN henüz ayarlanmamış'}
-              </Text>
-              <Row gap="sm">
-                {!hasPin ? (
-                  <Pressable
-                    style={styles.pinActionBtn}
-                    onPress={() => { setPinMode('set'); setPinInput(['', '', '', '']); }}
-                  >
-                    <Text variant="bodySm" color="accent">PIN Belirle</Text>
-                  </Pressable>
-                ) : (
-                  <>
-                    <Pressable
-                      style={styles.pinActionBtn}
-                      onPress={() => { setPinMode('enter'); setCurrentPinInput(['', '', '', '']); }}
-                    >
-                      <Text variant="bodySm" color="accent">Değiştir</Text>
-                    </Pressable>
-                    <Pressable
-                      style={styles.pinActionBtn}
-                      onPress={handleClearPin}
-                    >
-                      <Text variant="bodySm" color="danger">Kaldır</Text>
-                    </Pressable>
-                  </>
-                )}
-              </Row>
             </View>
-          )}
-
-          {pinMode === 'set' && (
-            <View>
-              <Text variant="bodyMd" color="textPrimary" style={{ marginBottom: spacing.sm }}>
-                {hasPin ? 'Yeni PIN Belirle' : 'PIN Belirle'}
-              </Text>
-              <Text variant="bodySm" color="textMuted" style={{ marginBottom: spacing.md }}>
-                4 haneli bir sayı gir
-              </Text>
-              {renderPinBoxes(pinInput, setPinInput)}
-              {renderNumpad(pinInput, setPinInput, handleSaveNewPin)}
-            </View>
-          )}
-
-          {pinMode === 'enter' && (
-            <View>
-              <Text variant="bodyMd" color="textPrimary" style={{ marginBottom: spacing.sm }}>
-                Mevcut PIN'i Gir
-              </Text>
-              {renderPinBoxes(currentPinInput, setCurrentPinInput)}
-              {pinError && (
-                <Text variant="bodySm" color="danger" style={{ textAlign: 'center', marginTop: spacing.sm }}>
-                  Yanlış PIN, tekrar dene
-                </Text>
-              )}
-              {renderNumpad(currentPinInput, setCurrentPinInput, handleChangePin)}
-            </View>
-          )}
+            <Text variant="bodySm" color="textSecondary">›</Text>
+          </Pressable>
         </View>
-      </View>
 
-      {/* HAKKINDA */}
-      <View style={styles.section}>
-        <Text variant="labelCaps" color="textMuted" style={styles.sectionLabel}>
-          HAKKINDA
-        </Text>
+        {/* Acil PIN */}
+        <View style={styles.section}>
+          <Text variant="labelCaps" color="textMuted" style={styles.sectionLabel}>
+            GÜVENLİK
+          </Text>
+          <View style={styles.card}>
+            {pinMode === 'none' && (
+              <View>
+                <Text variant="bodyMd" color="textPrimary" style={{ marginBottom: spacing.sm }}>
+                  Acil Durum PIN'i
+                </Text>
+                <Text variant="bodySm" color="textMuted" style={{ marginBottom: spacing.md }}>
+                  {hasPin ? 'PIN ayarlanmış durumda' : 'PIN henüz ayarlanmamış'}
+                </Text>
+                <Row gap="sm">
+                  {!hasPin ? (
+                    <Pressable
+                      style={styles.pinActionBtn}
+                      onPress={() => { setPinMode('set'); setPinInput(['', '', '', '']); }}
+                    >
+                      <Text variant="bodySm" color="accent">PIN Belirle</Text>
+                    </Pressable>
+                  ) : (
+                    <>
+                      <Pressable
+                        style={styles.pinActionBtn}
+                        onPress={() => { setPinMode('enter'); setCurrentPinInput(['', '', '', '']); }}
+                      >
+                        <Text variant="bodySm" color="accent">Değiştir</Text>
+                      </Pressable>
+                      <Pressable
+                        style={styles.pinActionBtn}
+                        onPress={handleClearPin}
+                      >
+                        <Text variant="bodySm" color="danger">Kaldır</Text>
+                      </Pressable>
+                    </>
+                  )}
+                </Row>
+              </View>
+            )}
+
+            {pinMode === 'set' && (
+              <View>
+                <Text variant="bodyMd" color="textPrimary" style={{ marginBottom: spacing.sm }}>
+                  {hasPin ? 'Yeni PIN Belirle' : 'PIN Belirle'}
+                </Text>
+                <Text variant="bodySm" color="textMuted" style={{ marginBottom: spacing.md }}>
+                  4 haneli bir sayı gir
+                </Text>
+                {renderPinBoxes(pinInput, setPinInput)}
+                {renderNumpad(pinInput, setPinInput, handleSaveNewPin)}
+              </View>
+            )}
+
+            {pinMode === 'enter' && (
+              <View>
+                <Text variant="bodyMd" color="textPrimary" style={{ marginBottom: spacing.sm }}>
+                  Mevcut PIN'i Gir
+                </Text>
+                {renderPinBoxes(currentPinInput, setCurrentPinInput)}
+                {pinError && (
+                  <Text variant="bodySm" color="danger" style={{ textAlign: 'center', marginTop: spacing.sm }}>
+                    Yanlış PIN, tekrar dene
+                  </Text>
+                )}
+                {renderNumpad(currentPinInput, setCurrentPinInput, handleChangePin)}
+              </View>
+            )}
+          </View>
+        </View>
+
+        {/* HAKKINDA */}
+        <View style={styles.section}>
+          <Text variant="labelCaps" color="textMuted" style={styles.sectionLabel}>
+            HAKKINDA
+          </Text>
         <View style={styles.card}>
           <Row align="center" style={{ justifyContent: 'space-between' }}>
             <View>
@@ -296,15 +284,48 @@ export default function SettingsScreen() {
         </View>
       </View>
     </View>
+
+      {/* Sound Bottom Sheet */}
+      <BottomSheet
+        visible={soundSheetVisible}
+        title="ALARM SESİ"
+        onClose={() => setSoundSheetVisible(false)}
+      >
+        {SOUND_OPTIONS.map((sound) => {
+          const isSelected = sound.id === selectedSound;
+          return (
+            <Pressable
+              key={sound.id}
+              style={({ pressed }) => [
+                sheetStyles.option,
+                isSelected && sheetStyles.optionSelected,
+                pressed && { opacity: 0.8 },
+              ]}
+              onPress={async () => {
+                await setSelectedSound(sound.id);
+                setSoundSheetVisible(false);
+              }}
+            >
+              <Text variant="bodyMd" color={isSelected ? 'accent' : 'textPrimary'}>
+                {sound.label}
+              </Text>
+              <Text variant="bodySm" color="textMuted">{sound.description}</Text>
+            </Pressable>
+          );
+        })}
+      </BottomSheet>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  safeArea: {
     flex: 1,
     backgroundColor: colors.ink,
+  },
+  container: {
+    flex: 1,
     paddingHorizontal: layout.edgePadding,
-    paddingTop: 60,
   },
   section: {
     marginBottom: spacing.xl,
@@ -347,6 +368,21 @@ const pinBoxStyles = StyleSheet.create({
   },
   boxError: {
     borderColor: colors.danger,
+  },
+});
+
+const sheetStyles = StyleSheet.create({
+  option: {
+    backgroundColor: colors.surface,
+    borderRadius: rounded.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.md,
+    marginBottom: spacing.sm,
+  },
+  optionSelected: {
+    borderColor: colors.accent,
+    backgroundColor: colors.accentSoft,
   },
 });
 

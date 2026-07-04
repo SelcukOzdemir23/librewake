@@ -1,71 +1,69 @@
 /**
  * Ayarlar Store — Ses seçimi ve PIN yönetimi.
  *
- * Ses seçimi: AsyncStorage'da saklanır.
+ * Ses seçimi: expo-secure-store'da saklanır (PRD US-4.1).
  * PIN: expo-secure-store'da hash'lenerek saklanır.
  */
 import * as SecureStore from 'expo-secure-store';
 import { create } from 'zustand';
-import { persist, createJSONStorage } from 'zustand/middleware';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const PIN_STORAGE_KEY = 'librewake-emergency-pin';
+const PIN_KEY = 'librewake-emergency-pin';
+const SOUND_KEY = 'librewake-selected-sound';
 const DEFAULT_SOUND = 'alarm_default.wav';
 
 interface SettingsState {
   selectedSound: string;
   hasPin: boolean;
-  setSelectedSound: (sound: string) => void;
+  loaded: boolean;
+  loadSettings: () => Promise<void>;
+  setSelectedSound: (sound: string) => Promise<void>;
   savePin: (pinHash: string) => Promise<void>;
   clearPin: () => Promise<void>;
-  loadPinStatus: () => Promise<void>;
 }
 
-export const useSettingsStore = create<SettingsState>()(
-  persist(
-    (set) => ({
-      selectedSound: DEFAULT_SOUND,
-      hasPin: false,
+export const useSettingsStore = create<SettingsState>()((set) => ({
+  selectedSound: DEFAULT_SOUND,
+  hasPin: false,
+  loaded: false,
 
-      setSelectedSound: (sound: string) => {
-        set({ selectedSound: sound });
-      },
+  loadSettings: async () => {
+    try {
+      const [sound, pinHash] = await Promise.all([
+        SecureStore.getItemAsync(SOUND_KEY),
+        SecureStore.getItemAsync(PIN_KEY),
+      ]);
+      set({
+        selectedSound: sound ?? DEFAULT_SOUND,
+        hasPin: !!pinHash,
+        loaded: true,
+      });
+    } catch {
+      set({ loaded: true });
+    }
+  },
 
-      savePin: async (pinHash: string) => {
-        await SecureStore.setItemAsync(PIN_STORAGE_KEY, pinHash);
-        set({ hasPin: true });
-      },
+  setSelectedSound: async (sound: string) => {
+    await SecureStore.setItemAsync(SOUND_KEY, sound);
+    set({ selectedSound: sound });
+  },
 
-      clearPin: async () => {
-        await SecureStore.deleteItemAsync(PIN_STORAGE_KEY);
-        set({ hasPin: false });
-      },
+  savePin: async (pinHash: string) => {
+    await SecureStore.setItemAsync(PIN_KEY, pinHash);
+    set({ hasPin: true });
+  },
 
-      loadPinStatus: async () => {
-        try {
-          const stored = await SecureStore.getItemAsync(PIN_STORAGE_KEY);
-          set({ hasPin: !!stored });
-        } catch {
-          set({ hasPin: false });
-        }
-      },
-    }),
-    {
-      name: 'librewake-settings',
-      storage: createJSONStorage(() => AsyncStorage),
-      partialize: (state) => ({
-        selectedSound: state.selectedSound,
-      }),
-    },
-  ),
-);
+  clearPin: async () => {
+    await SecureStore.deleteItemAsync(PIN_KEY);
+    set({ hasPin: false });
+  },
+}));
 
 /**
- * Secure Store'dan PIN hash'ini okur.
+ * Secure Store'dan PIN hash'ini okur (ring ekranı için).
  */
 export async function getStoredPinHash(): Promise<string | null> {
   try {
-    return await SecureStore.getItemAsync(PIN_STORAGE_KEY);
+    return await SecureStore.getItemAsync(PIN_KEY);
   } catch {
     return null;
   }

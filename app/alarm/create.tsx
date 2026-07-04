@@ -8,6 +8,7 @@ import {
   NativeSyntheticEvent,
   NativeScrollEvent,
   StyleSheet,
+  SafeAreaView,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { colors, spacing, typography, rounded, layout } from '@/src/shared/theme/tokens';
@@ -205,228 +206,231 @@ export default function CreateAlarmScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      {/* Header - fixed */}
-      <View style={styles.headerSection}>
-        <Row gap="md" align="center">
-          <Pressable onPress={() => router.back()}>
-            <Text variant="bodyMd" color="textSecondary">
-              Geri
-            </Text>
-          </Pressable>
-          <Text variant="h1" color="textPrimary">
-            Yeni Alarm
-          </Text>
-        </Row>
-      </View>
-
-      {/* SAAT - outside ScrollView for independent FlatList scroll */}
-      <View style={styles.timePickerSection}>
-        <Text variant="labelCaps" color="textMuted" style={styles.sectionLabel}>
-          SAAT
-        </Text>
-        <Row gap="md" justify="center">
-          <View style={{ flex: 1 }}>
-            <WheelPicker data={HOURS} value={hour} onSelect={setHour} />
-          </View>
-          <View style={styles.colonSpacer}>
+    <SafeAreaView style={styles.safeArea}>
+      <View style={styles.container}>
+        {/* Header */}
+        <View style={styles.headerSection}>
+          <Row gap="md" align="center">
+            <Pressable onPress={() => router.back()}>
+              <Text variant="bodyMd" color="textSecondary">
+                Geri
+              </Text>
+            </Pressable>
             <Text variant="h1" color="textPrimary">
-              :
+              Yeni Alarm
             </Text>
-          </View>
-          <View style={{ flex: 1 }}>
-            <WheelPicker data={MINUTES} value={minute} onSelect={setMinute} />
-          </View>
-        </Row>
-      </View>
-
-      {/* ETİKET + TEKRAR + GÖREV + SES - scrollable */}
-      <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-        nestedScrollEnabled
-      >
-        {/* ETİKET */}
-        <View style={styles.section}>
-          <Text variant="labelCaps" color="textMuted" style={styles.sectionLabel}>
-            ETİKET
-          </Text>
-          <TextInput
-            style={styles.input}
-            value={label}
-            onChangeText={setLabel}
-            placeholder="Alarm adı (opsiyonel)"
-            placeholderTextColor={colors.textMuted}
-            maxLength={32}
-          />
-        </View>
-
-        {/* TEKRAR */}
-        <View style={styles.section}>
-          <Text variant="labelCaps" color="textMuted" style={styles.sectionLabel}>
-            TEKRAR
-          </Text>
-          <Row gap="sm" style={{ flexWrap: 'wrap' }}>
-            {ALL_DAYS.map((day) => (
-              <DayChip
-                key={day}
-                label={DAY_LABELS[day]}
-                isSelected={repeatDays.includes(day)}
-                onToggle={() => toggleDay(day)}
-              />
-            ))}
           </Row>
         </View>
 
-        {/* GÖREV */}
-        <View style={styles.section}>
+        {/* SAAT */}
+        <View style={styles.timePickerSection}>
           <Text variant="labelCaps" color="textMuted" style={styles.sectionLabel}>
-            GÖREV
+            SAAT
           </Text>
-          <Pressable
-            style={({ pressed }) => [
-              styles.missionCard,
-              pressed && { opacity: 0.8 },
-            ]}
-            onPress={() => setSheetVisible(true)}
-          >
-            <View style={styles.missionCardLeft}>
-              <View
-                style={[
-                  styles.missionIcon,
-                  missionType !== 'none' && styles.missionIconActive,
-                ]}
-              >
-                <View
-                  style={[
-                    styles.missionIconInner,
-                    missionType !== 'none' && styles.missionIconInnerActive,
-                  ]}
-                />
-              </View>
-              <View>
-                <Text variant="bodyMd" color="textPrimary">
-                  {selectedMission?.title ?? 'Görev seçilmedi'}
-                </Text>
-                <Text variant="bodySm" color="textMuted">
-                  {selectedMission?.description ?? 'Alarmı kapatmak için görev yok'}
-                </Text>
-              </View>
+          <Row gap="md" justify="center">
+            <View style={{ flex: 1 }}>
+              <WheelPicker data={HOURS} value={hour} onSelect={setHour} />
             </View>
-            <Text variant="bodySm" color="textMuted">
-              Değiştir
-            </Text>
-          </Pressable>
-
-          {/* Mission Settings (seçili mission'ın ayarları) */}
-          {selectedMission?.SettingsComponent && missionType !== 'none' && (
-            <View style={styles.missionSettingsContainer}>
-              <selectedMission.SettingsComponent
-                config={missionConfig}
-                onConfigChange={setMissionConfig}
-              />
-            </View>
-          )}
-        </View>
-
-        {/* SES */}
-        <View style={styles.section}>
-          <Text variant="labelCaps" color="textMuted" style={styles.sectionLabel}>
-            SES
-          </Text>
-          <Pressable style={styles.placeholderCard}>
-            <View style={styles.placeholderCardLeft}>
-              <View style={styles.soundIcon}>
-                <View style={styles.soundIconWave1} />
-                <View style={styles.soundIconWave2} />
-              </View>
-              <Text variant="bodyMd" color="textPrimary">
-                Varsayılan
+            <View style={styles.colonSpacer}>
+              <Text variant="h1" color="textPrimary">
+                :
               </Text>
             </View>
-            <Text variant="bodySm" color="textMuted">
-              Yakında
-            </Text>
-          </Pressable>
+            <View style={{ flex: 1 }}>
+              <WheelPicker data={MINUTES} value={minute} onSelect={setMinute} />
+            </View>
+          </Row>
         </View>
-      </ScrollView>
 
-      {/* Sticky bottom CTA */}
-      <View style={styles.bottomCta}>
-        <Button title="Kaydet" variant="cta" fullWidth onPress={handleSave} />
-      </View>
-
-      {/* Mission Bottom Sheet */}
-      <BottomSheet
-        visible={sheetVisible}
-        title="GÖREV SEÇ"
-        onClose={() => setSheetVisible(false)}
-      >
-        {/* Hiçbiri */}
-        <Pressable
-          style={({ pressed }) => [
-            styles.sheetOption,
-            missionType === 'none' && styles.sheetOptionSelected,
-            pressed && { opacity: 0.8 },
-          ]}
-          onPress={() => {
-            setMissionType('none');
-            setMissionConfig({ difficulty: 'medium' });
-            setSheetVisible(false);
-          }}
+        {/* Scrollable: ETIKET + TEKRAR + GOREV + SES */}
+        <ScrollView
+          style={styles.scroll}
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          nestedScrollEnabled
         >
-          <Text
-            variant="bodyMd"
-            color={missionType === 'none' ? 'accent' : 'textPrimary'}
-          >
-            Hiçbiri
-          </Text>
-          <Text variant="bodySm" color="textMuted">
-            Alarmı direkt kapat
-          </Text>
-        </Pressable>
+          {/* ETIKET */}
+          <View style={styles.section}>
+            <Text variant="labelCaps" color="textMuted" style={styles.sectionLabel}>
+              ETİKET
+            </Text>
+            <TextInput
+              style={styles.input}
+              value={label}
+              onChangeText={setLabel}
+              placeholder="Alarm adı (opsiyonel)"
+              placeholderTextColor={colors.textMuted}
+              maxLength={32}
+            />
+          </View>
 
-        {/* Dinamik mission listesi */}
-        {allMissions.map((mission) => (
+          {/* TEKRAR */}
+          <View style={styles.section}>
+            <Text variant="labelCaps" color="textMuted" style={styles.sectionLabel}>
+              TEKRAR
+            </Text>
+            <Row gap="sm" style={{ flexWrap: 'wrap' }}>
+              {ALL_DAYS.map((day) => (
+                <DayChip
+                  key={day}
+                  label={DAY_LABELS[day]}
+                  isSelected={repeatDays.includes(day)}
+                  onToggle={() => toggleDay(day)}
+                />
+              ))}
+            </Row>
+          </View>
+
+          {/* GOREV */}
+          <View style={styles.section}>
+            <Text variant="labelCaps" color="textMuted" style={styles.sectionLabel}>
+              GÖREV
+            </Text>
+            <Pressable
+              style={({ pressed }) => [
+                styles.missionCard,
+                pressed && { opacity: 0.8 },
+              ]}
+              onPress={() => setSheetVisible(true)}
+            >
+              <View style={styles.missionCardLeft}>
+                <View
+                  style={[
+                    styles.missionIcon,
+                    missionType !== 'none' && styles.missionIconActive,
+                  ]}
+                >
+                  <View
+                    style={[
+                      styles.missionIconInner,
+                      missionType !== 'none' && styles.missionIconInnerActive,
+                    ]}
+                  />
+                </View>
+                <View>
+                  <Text variant="bodyMd" color="textPrimary">
+                    {selectedMission?.title ?? 'Görev seçilmedi'}
+                  </Text>
+                  <Text variant="bodySm" color="textMuted">
+                    {selectedMission?.description ?? 'Alarmı kapatmak için görev yok'}
+                  </Text>
+                </View>
+              </View>
+              <Text variant="bodySm" color="textMuted">
+                Değiştir
+              </Text>
+            </Pressable>
+
+            {selectedMission?.SettingsComponent && missionType !== 'none' && (
+              <View style={styles.missionSettingsContainer}>
+                <selectedMission.SettingsComponent
+                  config={missionConfig}
+                  onConfigChange={setMissionConfig}
+                />
+              </View>
+            )}
+          </View>
+
+          {/* SES */}
+          <View style={styles.section}>
+            <Text variant="labelCaps" color="textMuted" style={styles.sectionLabel}>
+              SES
+            </Text>
+            <Pressable style={styles.placeholderCard}>
+              <View style={styles.placeholderCardLeft}>
+                <View style={styles.soundIcon}>
+                  <View style={styles.soundIconWave1} />
+                  <View style={styles.soundIconWave2} />
+                </View>
+                <Text variant="bodyMd" color="textPrimary">
+                  Varsayılan
+                </Text>
+              </View>
+              <Text variant="bodySm" color="textMuted">
+                Yakında
+              </Text>
+            </Pressable>
+          </View>
+        </ScrollView>
+
+        {/* Sticky bottom CTA */}
+        <View style={styles.bottomCta}>
+          <Button title="Kaydet" variant="cta" fullWidth onPress={handleSave} />
+        </View>
+
+        {/* Mission Bottom Sheet */}
+        <BottomSheet
+          visible={sheetVisible}
+          title="GÖREV SEÇ"
+          onClose={() => setSheetVisible(false)}
+        >
           <Pressable
-            key={mission.id}
             style={({ pressed }) => [
               styles.sheetOption,
-              missionType === mission.id && styles.sheetOptionSelected,
+              missionType === 'none' && styles.sheetOptionSelected,
               pressed && { opacity: 0.8 },
             ]}
             onPress={() => {
-              setMissionType(mission.id as MissionType);
+              setMissionType('none');
               setMissionConfig({ difficulty: 'medium' });
               setSheetVisible(false);
             }}
           >
             <Text
               variant="bodyMd"
-              color={missionType === mission.id ? 'accent' : 'textPrimary'}
+              color={missionType === 'none' ? 'accent' : 'textPrimary'}
             >
-              {mission.title}
+              Hiçbiri
             </Text>
             <Text variant="bodySm" color="textMuted">
-              {mission.description}
+              Alarmı direkt kapat
             </Text>
           </Pressable>
-        ))}
-      </BottomSheet>
-    </View>
+
+          {allMissions.map((mission) => (
+            <Pressable
+              key={mission.id}
+              style={({ pressed }) => [
+                styles.sheetOption,
+                missionType === mission.id && styles.sheetOptionSelected,
+                pressed && { opacity: 0.8 },
+              ]}
+              onPress={() => {
+                setMissionType(mission.id as MissionType);
+                setMissionConfig({ difficulty: 'medium' });
+                setSheetVisible(false);
+              }}
+            >
+              <Text
+                variant="bodyMd"
+                color={missionType === mission.id ? 'accent' : 'textPrimary'}
+              >
+                {mission.title}
+              </Text>
+              <Text variant="bodySm" color="textMuted">
+                {mission.description}
+              </Text>
+            </Pressable>
+          ))}
+        </BottomSheet>
+      </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: colors.ink,
+  },
   container: {
     flex: 1,
     backgroundColor: colors.ink,
   },
   headerSection: {
     paddingHorizontal: layout.edgePadding,
-    paddingTop: 60,
+    paddingTop: spacing.lg,
     paddingBottom: spacing.md,
   },
   timePickerSection: {

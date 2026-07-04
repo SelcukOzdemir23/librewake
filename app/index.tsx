@@ -21,7 +21,7 @@ export default function IndexScreen() {
     if (hasNoAlarms) {
       const pulse = Animated.loop(
         Animated.sequence([
-          Animated.timing(fabPulse, { toValue: 0.85, duration: 1000, useNativeDriver: true }),
+          Animated.timing(fabPulse, { toValue: 0.8, duration: 1000, useNativeDriver: true }),
           Animated.timing(fabPulse, { toValue: 1, duration: 1000, useNativeDriver: true }),
         ]),
       );
@@ -62,7 +62,7 @@ export default function IndexScreen() {
         )}
 
         {/* FAB */}
-        <Animated.View style={{ transform: [{ scale: fabPulse }] }}>
+        <Animated.View style={{ opacity: fabPulse }}>
           <Pressable
             style={({ pressed }) => [
               styles.fab,

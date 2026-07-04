@@ -5,6 +5,7 @@ import {
   Animated,
   PanResponder,
   Vibration,
+  SafeAreaView,
   StyleSheet,
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
@@ -184,30 +185,30 @@ export default function RingScreen() {
   /* ── Anti-Half-Awake fazı ────────────────────────────── */
   if (phase === 'antihalfawake') {
     return (
-      <View style={styles.fullScreen}>
+      <SafeAreaView style={styles.fullScreen}>
         <StatusBar hidden />
         <AntiHalfAwake duration={15} onComplete={onAntiHalfAwakeComplete} />
-      </View>
+      </SafeAreaView>
     );
   }
 
   /* ── Mission aktif → göster ──────────────────────────── */
   if (phase === 'mission' && mission) {
     return (
-      <View style={styles.fullScreen}>
+      <SafeAreaView style={styles.fullScreen}>
         <StatusBar hidden />
         <mission.RingComponent
           config={alarm?.missionConfig ?? { difficulty: 'medium' }}
           onComplete={onMissionComplete}
           onSnooze={snoozeAlarm}
         />
-      </View>
+      </SafeAreaView>
     );
   }
 
   /* ── Ringing fazı ────────────────────────────────────── */
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <StatusBar hidden />
       <EmergencyPinModal
         visible={emergencyVisible}
@@ -298,7 +299,7 @@ export default function RingScreen() {
           </Text>
         </Pressable>
       </View>
-    </View>
+    </SafeAreaView>
   );
 }
 
