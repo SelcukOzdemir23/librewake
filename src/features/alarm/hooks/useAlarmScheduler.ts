@@ -123,11 +123,22 @@ export function useAlarmScheduler() {
   useEffect(() => {
     if (!RNAlarmModule || Platform.OS !== 'android') return;
 
-    const subscription = RNAlarmModule.onAlarmStateChange((alarmId: string | null) => {
-      if (alarmId) {
-        router.push(`/ring?alarmId=${alarmId}`);
+    let subscription: { remove: () => void } | null = null;
+
+    try {
+      const stateChangeHandler = RNAlarmModule.onAlarmStateChange((alarmId: string | null) => {
+        if (alarmId) {
+          router.push(`/ring?alarmId=${alarmId}`);
+        }
+      });
+
+      if (stateChangeHandler && typeof stateChangeHandler.remove === 'function') {
+        subscription = stateChangeHandler;
       }
-    });
+    } catch (error) {
+      // eslint-disable-next-line no-console
+      console.warn('Alarm state listener failed:', error);
+    }
 
     return () => {
       if (subscription?.remove) {
