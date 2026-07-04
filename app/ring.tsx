@@ -13,8 +13,9 @@ import * as Haptics from 'expo-haptics';
 import { createAudioPlayer } from 'expo-audio';
 
 import { colors, spacing, typography, rounded } from '@/src/shared/theme/tokens';
-import { Text } from '@/src/shared/components';
+import { Text, AntiHalfAwake, EmergencyPinModal } from '@/src/shared/components';
 import { useAlarmStore, formatTime } from '@/src/features/alarm/store';
+import { useSettingsStore } from '@/src/features/settings/store';
 import { missionRegistry } from '@/src/features/missions/engine';
 import '@/src/features/missions/math';
 
@@ -27,26 +28,36 @@ try {
 
 const SLIDE_THRESHOLD = 200;
 
+type Phase = 'ringing' | 'mission' | 'antihalfawake';
+
 export default function RingScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ alarmId?: string }>();
   const alarms = useAlarmStore((s) => s.alarms);
   const alarm = alarms.find((a) => a.id === params.alarmId);
+  const selectedSound = useSettingsStore((s) => s.selectedSound);
 
   const playerRef = useRef<ReturnType<typeof createAudioPlayer> | null>(null);
+  const mountedRef = useRef(true);
 
-  /* ── Mission state ─────────────────────────────────── */
-  const [missionActive, setMissionActive] = useState(false);
+  const [phase, setPhase] = useState<Phase>('ringing');
+  const [emergencyVisible, setEmergencyVisible] = useState(false);
 
   const hasMission = alarm && alarm.missionType !== 'none';
   const mission = hasMission ? missionRegistry.get(alarm.missionType) : null;
 
-  /* ── Alarm sesini çal + titreşim ───────────────────── */
+  useEffect(() => {
+    return () => { mountedRef.current = false; };
+  }, []);
+
+  /* ── Alarm sesini çal + titreşim (seçili sesi kullan) ── */
   useEffect(() => {
     try {
-      const player = createAudioPlayer(
-        require('@/assets/sounds/alarm_default.wav'),
-      );
+      const soundFile = selectedSound === 'gentle_alarm.wav'
+        ? require('@/assets/sounds/gentle_alarm.wav')
+        : require('@/assets/sounds/alarm_default.wav');
+
+      const player = createAudioPlayer(soundFile);
       player.loop = true;
       player.volume = 1.0;
       player.play();
@@ -60,22 +71,20 @@ export default function RingScreen() {
     return () => {
       Vibration.cancel();
       if (playerRef.current) {
-        playerRef.current.pause();
-        playerRef.current.remove();
+        try {
+          playerRef.current.pause();
+          playerRef.current.remove();
+        } catch {
+          // ignore
+        }
         playerRef.current = null;
       }
     };
-  }, []);
+  }, [selectedSound]);
 
-  /* ── Mission başlatma ───────────────────────────────── */
-  const startMission = useCallback(() => {
-    setMissionActive(true);
-  }, []);
-
-  /* ── Alarmı durdurma (ortak) ───────────────────────── */
-  const stopAlarmSound = useCallback(async () => {
+  /* ── Alarmı durdurma ──────────────────────────────────── */
+  const stopEverything = useCallback(async () => {
     Vibration.cancel();
-
     if (playerRef.current) {
       try {
         playerRef.current.pause();
@@ -85,7 +94,6 @@ export default function RingScreen() {
       }
       playerRef.current = null;
     }
-
     if (RNAlarmModule && params.alarmId) {
       try {
         await RNAlarmModule.stopCurrentAlarm(params.alarmId);
@@ -93,12 +101,41 @@ export default function RingScreen() {
         // ignore
       }
     }
+  }, [params.alarmId]);
 
-    router.replace('/');
-  }, [params.alarmId, router]);
+  /* ── Mission complete → Anti-Half-Awake ─────────────── */
+  const onMissionComplete = useCallback(async () => {
+    await stopEverything();
+    if (mountedRef.current) {
+      setPhase('antihalfawake');
+    }
+  }, [stopEverything]);
 
-  /* ── Slide-to-dismiss ──────────────────────────────── */
+  /* ── Anti-Half-Awake complete → ana ekran ──────────── */
+  const onAntiHalfAwakeComplete = useCallback(() => {
+    if (mountedRef.current) {
+      router.replace('/');
+    }
+  }, [router]);
+
+  /* ── Emergency success → ana ekran ─────────────────── */
+  const onEmergencySuccess = useCallback(async () => {
+    setEmergencyVisible(false);
+    await stopEverything();
+    if (mountedRef.current) {
+      router.replace('/');
+    }
+  }, [stopEverything, router]);
+
+  /* ── Slide-to-dismiss ───────────────────────────────── */
   const slideX = useRef(new Animated.Value(0)).current;
+
+  const dismissAlarm = useCallback(async () => {
+    await stopEverything();
+    if (mountedRef.current) {
+      router.replace('/');
+    }
+  }, [stopEverything, router]);
 
   const panResponder = useRef(
     PanResponder.create({
@@ -110,7 +147,7 @@ export default function RingScreen() {
       onPanResponderRelease: (_, gs) => {
         if (gs.dx >= SLIDE_THRESHOLD) {
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-          stopAlarmSound();
+          dismissAlarm();
         } else {
           Animated.timing(slideX, { toValue: 0, duration: 200, useNativeDriver: true }).start();
         }
@@ -128,7 +165,6 @@ export default function RingScreen() {
         // ignore
       }
     }
-
     if (RNAlarmModule && params.alarmId) {
       try {
         await RNAlarmModule.snoozeCurrentAlarm(params.alarmId, 5);
@@ -136,31 +172,49 @@ export default function RingScreen() {
         // ignore
       }
     }
-
-    router.replace('/');
+    if (mountedRef.current) {
+      router.replace('/');
+    }
   }, [params.alarmId, router]);
 
   const displayTime = alarm
     ? formatTime(alarm.hour, alarm.minute)
     : new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
 
-  /* ── Mission aktifse RingComponent göster ───────────── */
-  if (missionActive && mission) {
+  /* ── Anti-Half-Awake fazı ────────────────────────────── */
+  if (phase === 'antihalfawake') {
     return (
-      <View style={styles.container}>
+      <View style={styles.fullScreen}>
+        <StatusBar hidden />
+        <AntiHalfAwake duration={15} onComplete={onAntiHalfAwakeComplete} />
+      </View>
+    );
+  }
+
+  /* ── Mission aktif → göster ──────────────────────────── */
+  if (phase === 'mission' && mission) {
+    return (
+      <View style={styles.fullScreen}>
         <StatusBar hidden />
         <mission.RingComponent
           config={alarm?.missionConfig ?? { difficulty: 'medium' }}
-          onComplete={stopAlarmSound}
+          onComplete={onMissionComplete}
           onSnooze={snoozeAlarm}
         />
       </View>
     );
   }
 
+  /* ── Ringing fazı ────────────────────────────────────── */
   return (
     <View style={styles.container}>
       <StatusBar hidden />
+      <EmergencyPinModal
+        visible={emergencyVisible}
+        onClose={() => setEmergencyVisible(false)}
+        onSuccess={onEmergencySuccess}
+      />
+
       <View style={styles.topSection}>
         <Text variant="clockDisplay" color="textPrimary" style={styles.clockText}>
           {displayTime}
@@ -173,7 +227,6 @@ export default function RingScreen() {
       </View>
 
       <View style={styles.middleSection}>
-        {/* Slayt ile kapatma */}
         <View style={styles.slidePanel}>
           <Text variant="labelCaps" color="textMuted" style={{ marginBottom: spacing.md }}>
             KAPATMAK İÇİN KAYDIR
@@ -183,15 +236,13 @@ export default function RingScreen() {
               style={[
                 styles.slideThumb,
                 {
-                  transform: [
-                    {
-                      translateX: slideX.interpolate({
-                        inputRange: [0, SLIDE_THRESHOLD],
-                        outputRange: [0, SLIDE_THRESHOLD - 56],
-                        extrapolate: 'clamp',
-                      }),
-                    },
-                  ],
+                  transform: [{
+                    translateX: slideX.interpolate({
+                      inputRange: [0, SLIDE_THRESHOLD],
+                      outputRange: [0, SLIDE_THRESHOLD - 56],
+                      extrapolate: 'clamp',
+                    }),
+                  }],
                 },
               ]}
               {...panResponder.panHandlers}
@@ -200,25 +251,21 @@ export default function RingScreen() {
             </Animated.View>
             <View style={styles.slideFillContainer}>
               <Animated.View
-                style={[
-                  styles.slideFill,
-                  {
-                    width: slideX.interpolate({
-                      inputRange: [0, SLIDE_THRESHOLD],
-                      outputRange: ['0%', '100%'],
-                      extrapolate: 'clamp',
-                    }),
-                  },
-                ]}
+                style={[styles.slideFill, {
+                  width: slideX.interpolate({
+                    inputRange: [0, SLIDE_THRESHOLD],
+                    outputRange: ['0%', '100%'],
+                    extrapolate: 'clamp',
+                  }),
+                }]}
               />
             </View>
           </View>
         </View>
 
-        {/* Göreve Geç butonu (sadece mission varsa) */}
-        {hasMission && !missionActive && (
+        {hasMission && (
           <Pressable
-            onPress={startMission}
+            onPress={() => setPhase('mission')}
             style={({ pressed }) => [
               styles.missionButton,
               pressed && { backgroundColor: colors.accentPressed },
@@ -245,7 +292,7 @@ export default function RingScreen() {
           <Text variant="bodySm" color="textSecondary">Ertele</Text>
         </Pressable>
 
-        <Pressable onPress={() => console.log('Emergency — PIN coming soon')}>
+        <Pressable onPress={() => setEmergencyVisible(true)}>
           <Text variant="bodySm" color="textMuted" style={styles.emergencyLink}>
             Acil Durum
           </Text>
@@ -256,6 +303,7 @@ export default function RingScreen() {
 }
 
 const styles = StyleSheet.create({
+  fullScreen: { flex: 1, backgroundColor: colors.ink },
   container: { flex: 1, backgroundColor: colors.ink, paddingHorizontal: spacing.lg, paddingTop: 80, paddingBottom: 48 },
   topSection: { alignItems: 'center', paddingTop: spacing['2xl'] },
   clockText: { fontSize: typography.clockDisplay.fontSize, lineHeight: typography.clockDisplay.fontSize, textAlign: 'center' },

@@ -1,4 +1,5 @@
-import { View, StyleSheet, Pressable } from 'react-native';
+import { useRef, useEffect, useState } from 'react';
+import { View, StyleSheet, Pressable, Animated, SafeAreaView } from 'react-native';
 import { useRouter } from 'expo-router';
 import { colors, layout, rounded, spacing } from '@/src/shared/theme/tokens';
 import { Text, Stack } from '@/src/shared/components';
@@ -12,56 +13,87 @@ export default function IndexScreen() {
   const router = useRouter();
   const alarms = useAlarmStore((s) => s.alarms);
 
+  /* ── FAB pulse animasyonu ──────────────────────────── */
+  const fabPulse = useRef(new Animated.Value(1)).current;
+  const [hasNoAlarms] = useState(alarms.length === 0);
+
+  useEffect(() => {
+    if (hasNoAlarms) {
+      const pulse = Animated.loop(
+        Animated.sequence([
+          Animated.timing(fabPulse, { toValue: 0.85, duration: 1000, useNativeDriver: true }),
+          Animated.timing(fabPulse, { toValue: 1, duration: 1000, useNativeDriver: true }),
+        ]),
+      );
+      pulse.start();
+      return () => pulse.stop();
+    }
+  }, [hasNoAlarms, fabPulse]);
+
   return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <Text variant="labelCaps" color="textMuted">ALARM</Text>
-        <Text variant="clockDisplay" color="textPrimary">
-          {new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}
-        </Text>
+    <SafeAreaView style={styles.safeArea}>
+      <View style={styles.container}>
+        {/* Header with settings button */}
+        <View style={styles.header}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Text variant="labelCaps" color="textMuted">ALARM</Text>
+            <Pressable onPress={() => router.push('/settings')}>
+              <Text variant="bodySm" color="textSecondary">Ayarlar</Text>
+            </Pressable>
+          </View>
+          <Text variant="clockDisplay" color="textPrimary">
+            {new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}
+          </Text>
+        </View>
+
+        {alarms.length === 0 ? (
+          <View style={styles.emptyState}>
+            <Stack gap="md">
+              <Text variant="bodyMd" color="textSecondary" style={styles.emptyText}>
+                Henüz alarm yok.
+              </Text>
+              <Text variant="bodySm" color="textSecondary" style={styles.emptyText}>
+                Aşağıdaki + butonuna dokun.
+              </Text>
+            </Stack>
+          </View>
+        ) : (
+          <AlarmList />
+        )}
+
+        {/* FAB */}
+        <Animated.View style={{ transform: [{ scale: fabPulse }] }}>
+          <Pressable
+            style={({ pressed }) => [
+              styles.fab,
+              pressed && { backgroundColor: colors.accentPressed },
+            ]}
+            onPress={() => router.push('/alarm/create')}
+            accessibilityLabel="Yeni alarm ekle"
+            accessibilityRole="button"
+          >
+            <View style={styles.fabIcon}>
+              <View style={styles.fabPlusH} />
+              <View style={styles.fabPlusV} />
+            </View>
+          </Pressable>
+        </Animated.View>
       </View>
-
-      {alarms.length === 0 ? (
-        <View style={styles.emptyState}>
-          <Stack gap="md">
-            <Text variant="bodyMd" color="textSecondary" style={styles.emptyText}>
-              Henüz alarm yok.
-            </Text>
-            <Text variant="bodySm" color="textSecondary" style={styles.emptyText}>
-              Aşağıdaki + butonuna dokun.
-            </Text>
-          </Stack>
-        </View>
-      ) : (
-        <AlarmList />
-      )}
-
-      <Pressable
-        style={({ pressed }) => [
-          styles.fab,
-          pressed && { backgroundColor: colors.accentPressed },
-        ]}
-        onPress={() => router.push('/alarm/create')}
-        accessibilityLabel="Yeni alarm ekle"
-        accessibilityRole="button"
-      >
-        <View style={styles.fabIcon}>
-          <View style={styles.fabPlusH} />
-          <View style={styles.fabPlusV} />
-        </View>
-      </Pressable>
-    </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  safeArea: {
     flex: 1,
     backgroundColor: colors.ink,
+  },
+  container: {
+    flex: 1,
     paddingHorizontal: layout.edgePadding,
-    paddingTop: 60,
   },
   header: {
+    paddingTop: spacing.lg,
     marginBottom: spacing.xl,
   },
   emptyState: {

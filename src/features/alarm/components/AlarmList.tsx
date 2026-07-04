@@ -55,12 +55,14 @@ function SwipeableAlarmItem({
     [onDelete, translateX],
   );
 
-  const missionLabels: Record<string, string> = {
-    none: '',
-    math: 'Matematik',
-    photo: 'Fotoğraf',
-    step: 'Adım',
+  const missionInfo: Record<string, { label: string; icon: string }> = {
+    none: { label: '', icon: '' },
+    math: { label: 'Matematik', icon: '∑' },
+    photo: { label: 'Fotoğraf', icon: '◻' },
+    step: { label: 'Adım', icon: '↗' },
   };
+
+  const info = missionInfo[alarm.missionType] ?? missionInfo.none;
 
   return (
     <View style={styles.swipeContainer}>
@@ -123,13 +125,20 @@ function SwipeableAlarmItem({
 
           {/* Bottom info row */}
           <View style={styles.alarmBottom}>
+            {alarm.missionType !== 'none' ? (
+              <View style={styles.missionBadge}>
+                <Text variant="bodySm" color="accent" style={{ fontSize: 11 }}>
+                  {info.icon}
+                </Text>
+              </View>
+            ) : null}
             <Text variant="bodySm" color="textMuted">
               {formatRepeatDays(alarm.repeatDays)}
             </Text>
             {alarm.missionType !== 'none' ? (
               <Text variant="bodySm" color="textMuted">
                 {' · '}
-                {missionLabels[alarm.missionType]}
+                {info.label}
               </Text>
             ) : null}
           </View>
@@ -254,6 +263,15 @@ const styles = StyleSheet.create({
   alarmBottom: {
     flexDirection: 'row',
     alignItems: 'center',
+  },
+  missionBadge: {
+    width: 20,
+    height: 20,
+    borderRadius: 4,
+    backgroundColor: colors.accentSoft,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: spacing.xs,
   },
   emptyState: {
     flex: 1,
