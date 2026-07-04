@@ -43,17 +43,29 @@ export const useSettingsStore = create<SettingsState>()((set) => ({
   },
 
   setSelectedSound: async (sound: string) => {
-    await SecureStore.setItemAsync(SOUND_KEY, sound);
+    try {
+      await SecureStore.setItemAsync(SOUND_KEY, sound);
+    } catch {
+      console.warn('Failed to save sound preference to SecureStore');
+    }
     set({ selectedSound: sound });
   },
 
   savePin: async (pinHash: string) => {
-    await SecureStore.setItemAsync(PIN_KEY, pinHash);
+    try {
+      await SecureStore.setItemAsync(PIN_KEY, pinHash);
+    } catch {
+      console.warn('Failed to save PIN to SecureStore');
+    }
     set({ hasPin: true });
   },
 
   clearPin: async () => {
-    await SecureStore.deleteItemAsync(PIN_KEY);
+    try {
+      await SecureStore.deleteItemAsync(PIN_KEY);
+    } catch {
+      console.warn('Failed to clear PIN from SecureStore');
+    }
     set({ hasPin: false });
   },
 }));

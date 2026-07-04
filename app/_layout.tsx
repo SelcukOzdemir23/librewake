@@ -6,6 +6,7 @@ import * as SplashScreen from 'expo-splash-screen';
 const SpaceGroteskFont = require('../assets/fonts/SpaceGrotesk-Variable.ttf');
 const ManropeFont = require('../assets/fonts/Manrope-Variable.ttf');
 import { colors } from '@/src/shared/theme/tokens';
+import ErrorBoundary from '@/src/shared/components/ErrorBoundary';
 import { useBootRescheduler } from '@/src/features/system/hooks/useBootRescheduler';
 import { ensureExactAlarmPermission, showPermissionInfo, openAppSettings } from '@/src/features/system/permissions';
 
@@ -57,7 +58,7 @@ export default function RootLayout() {
   }
 
   return (
-    <>
+    <ErrorBoundary>
       <StatusBar style="light" />
       <Stack
         screenOptions={{
@@ -66,6 +67,6 @@ export default function RootLayout() {
           contentStyle: { backgroundColor: colors.ink },
         }}
       />
-    </>
+    </ErrorBoundary>
   );
 }

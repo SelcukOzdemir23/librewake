@@ -112,6 +112,13 @@ export const useAlarmStore = create<AlarmState>()(
     {
       name: 'librewake-alarms',
       storage: createJSONStorage(() => AsyncStorage),
+      onRehydrateStorage: () => {
+        return (state, error) => {
+          if (error) {
+            console.warn('Alarm store rehydration failed:', error);
+          }
+        };
+      },
       merge: (persisted: unknown, current: AlarmState): AlarmState => {
         const p = persisted as { alarms?: Partial<Alarm>[] } | undefined;
         const alarms = (p?.alarms ?? []).map((a) => ({
