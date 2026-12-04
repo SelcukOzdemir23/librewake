@@ -162,14 +162,14 @@ skeleton of the native module.
 
 ### Tests for User Story 2
 
-- [ ] T044 [P] [US2] Write the JUnit test `BootDecisionTest.kt`: given `now` and the last expected occurrence (`data-model.md` `Occurrence.scheduledAt`), a gap of ≤ 10 min means ring now, > 10 min means missed; a missed one-time alarm sets `Alarm.enabled` to false; a repeating alarm gets its next occurrence.
+- [X] T044 [P] [US2] Write the JUnit test `BootDecisionTest.kt`: given `now` and the last expected occurrence (`data-model.md` `Occurrence.scheduledAt`), a gap of ≤ 10 min means ring now, > 10 min means missed; a missed one-time alarm sets `Alarm.enabled` to false; a repeating alarm gets its next occurrence.
 
 ### Implementation for User Story 2
 
-- [ ] T045 [US2] Implement `BootDecision.kt` (pure) to pass T044, using `data-model.md` `Occurrence.scheduledAt`, and `Scheduler.rescheduleAll()` that applies it to every enabled alarm.
-- [ ] T046 [US2] Implement `BootReceiver.kt` (`directBootAware`) for `LOCKED_BOOT_COMPLETED`, `BOOT_COMPLETED`, `MY_PACKAGE_REPLACED`, `TIME_SET`, and `TIMEZONE_CHANGED`. It calls `rescheduleAll()`. For a late ring it schedules `setAlarmClock` at now + 5 s, never starting `RingService` from the boot broadcast (Android 15 forbids that; research R8). Declare `RECEIVE_BOOT_COMPLETED`, and mark `RingService`, `AlarmReceiver`, and `RingActivity` `directBootAware`.
-- [ ] T047 [US2] Post the missed-alarm notification on its own channel, with text from the module's string resources (TR/EN), and emit `onAlarmsChanged`.
-- [ ] T048 [US2] Make sure that after a repeating alarm is stopped, the next occurrence is scheduled and `onAlarmsChanged` fires. Extend `OccurrenceStateTest.kt` for weekday rollover.
+- [X] T045 [US2] Implement `BootDecision.kt` (pure) to pass T044, using `data-model.md` `Occurrence.scheduledAt`, and `Scheduler.rescheduleAll()` that applies it to every enabled alarm.
+- [X] T046 [US2] Implement `BootReceiver.kt` (`directBootAware`) for `LOCKED_BOOT_COMPLETED`, `BOOT_COMPLETED`, `MY_PACKAGE_REPLACED`, `TIME_SET`, and `TIMEZONE_CHANGED`. It calls `rescheduleAll()`. For a late ring it schedules `setAlarmClock` at now + 5 s, never starting `RingService` from the boot broadcast (Android 15 forbids that; research R8). Declare `RECEIVE_BOOT_COMPLETED`, and mark `RingService`, `AlarmReceiver`, and `RingActivity` `directBootAware`.
+- [X] T047 [US2] Post the missed-alarm notification on its own channel, with text from the module's string resources (TR/EN), and emit `onAlarmsChanged`.
+- [X] T048 [US2] Make sure that after a repeating alarm is stopped, the next occurrence is scheduled and `onAlarmsChanged` fires. Extend `OccurrenceStateTest.kt` for weekday rollover.
 
 **Checkpoint**: Quickstart rows 3–9 pass on a device.
 

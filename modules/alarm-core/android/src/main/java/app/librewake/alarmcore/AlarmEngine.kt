@@ -65,7 +65,9 @@ class AlarmEngine(context: Context) {
   /** Recomputes and installs the single system alarm. */
   fun reschedule(): Trigger? {
     synchronized(LOCK) {
-      val trigger = Planner.plan(store.alarms(), store.occurrences(), now())
+      val planned = Planner.plan(store.alarms(), store.occurrences(), now())
+      val late = store.lateRing()
+      val trigger = if (late != null && (planned == null || late.at <= planned.at)) late else planned
       store.write(trigger = trigger, clearTrigger = trigger == null, computedAt = System.currentTimeMillis())
       scheduler.schedule(trigger)
       return trigger
@@ -84,6 +86,8 @@ class AlarmEngine(context: Context) {
         reschedule()
         return null
       }
+      // A delivered late ring is consumed here so it never fires twice.
+      if (store.lateRing()?.at == trigger.at) store.write(clearLateRing = true)
       val alarmsById = store.alarms().associateBy { it.id }
       val due = trigger.alarmIds.filter { alarmsById[it]?.enabled == true }
       if (due.isEmpty()) {
@@ -104,6 +108,31 @@ class AlarmEngine(context: Context) {
       val state = ringState()
       notifyChanged(alarmsChanged = transition.ended.isNotEmpty())
       return state
+    }
+  }
+
+  /**
+   * Boot, app update, or a clock/time-zone change (FR-015..017). Alarms that came due while
+   * nothing could ring either ring late (≤ 10 min) via a near-immediate system alarm, or are
+   * reported as missed. Then the next trigger is installed. Never starts the ring service
+   * directly: Android 15 forbids that from BOOT_COMPLETED (research R8).
+   */
+  fun onSystemEvent(): BootDecision.Decision {
+    synchronized(LOCK) {
+      val decision =
+        BootDecision.decide(store.alarms(), store.occurrences(), store.lastComputedAt(), now())
+      val alarms = BootDecision.applyMissed(store.alarms(), decision.missed)
+      // Missed snoozes end; their ring is over.
+      val missedIds = decision.missed.map { it.id }.toSet()
+      val occurrences = store.occurrences().filterKeys { it !in missedIds }
+      val late =
+        decision.lateRing
+          .takeIf { it.isNotEmpty() }
+          ?.let { Trigger(System.currentTimeMillis() + LATE_RING_DELAY_MS, it, decision.lateIsSnooze) }
+      store.write(alarms = alarms, occurrences = occurrences, lateRing = late)
+      reschedule()
+      if (decision.missed.isNotEmpty()) AlarmEvents.onAlarmsChanged?.invoke()
+      return decision
     }
   }
 
@@ -161,6 +190,7 @@ class AlarmEngine(context: Context) {
 
     /** setAlarmClock may deliver slightly early; anything later than this is stale. */
     private const val EARLY_TOLERANCE_MS = 60_000L
+    private const val LATE_RING_DELAY_MS = 5_000L
   }
 }
 

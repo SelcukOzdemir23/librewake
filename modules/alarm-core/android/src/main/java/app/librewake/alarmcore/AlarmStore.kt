@@ -32,8 +32,10 @@ class AlarmStore(context: Context) {
   /** Last time a schedule was computed; used to find alarms that passed while the phone was off. */
   fun lastComputedAt(): Long = prefs.getLong(KEY_COMPUTED_AT, 0L)
 
-  fun pendingTrigger(): Trigger? {
-    val raw = prefs.getString(KEY_TRIGGER, null) ?: return null
+  fun pendingTrigger(): Trigger? = readTrigger(KEY_TRIGGER)
+
+  private fun readTrigger(key: String): Trigger? {
+    val raw = prefs.getString(key, null) ?: return null
     val o = JSONObject(raw)
     val ids = o.getJSONArray("alarmIds")
     return Trigger(
@@ -43,6 +45,9 @@ class AlarmStore(context: Context) {
     )
   }
 
+  /** A late ring requested after boot, delivered through the normal alarm path (R8). */
+  fun lateRing(): Trigger? = readTrigger(KEY_LATE)
+
   /** Writes everything in one commit. Throws STORAGE_FAILED and leaves the old state. */
   fun write(
     alarms: List<Alarm>? = null,
@@ -50,8 +55,15 @@ class AlarmStore(context: Context) {
     trigger: Trigger? = null,
     clearTrigger: Boolean = false,
     computedAt: Long? = null,
+    lateRing: Trigger? = null,
+    clearLateRing: Boolean = false,
   ) {
     val editor = prefs.edit()
+    if (lateRing != null) {
+      editor.putString(KEY_LATE, triggerJson(lateRing))
+    } else if (clearLateRing) {
+      editor.remove(KEY_LATE)
+    }
     alarms?.let { list ->
       editor.putString(KEY_ALARMS, JSONArray(list.map { it.toJson() }).toString())
     }
@@ -59,14 +71,7 @@ class AlarmStore(context: Context) {
       editor.putString(KEY_OCCURRENCES, JSONArray(map.values.map { it.toJson() }).toString())
     }
     if (trigger != null) {
-      editor.putString(
-        KEY_TRIGGER,
-        JSONObject()
-          .put("at", trigger.at)
-          .put("alarmIds", JSONArray(trigger.alarmIds))
-          .put("isSnooze", trigger.isSnooze)
-          .toString(),
-      )
+      editor.putString(KEY_TRIGGER, triggerJson(trigger))
     } else if (clearTrigger) {
       editor.remove(KEY_TRIGGER)
     }
@@ -76,7 +81,15 @@ class AlarmStore(context: Context) {
     }
   }
 
+  private fun triggerJson(t: Trigger): String =
+    JSONObject()
+      .put("at", t.at)
+      .put("alarmIds", JSONArray(t.alarmIds))
+      .put("isSnooze", t.isSnooze)
+      .toString()
+
   companion object {
+    private const val KEY_LATE = "late_ring_v1"
     private const val FILE = "librewake_alarm_core"
     private const val KEY_ALARMS = "alarms_v1"
     private const val KEY_OCCURRENCES = "occurrences_v1"

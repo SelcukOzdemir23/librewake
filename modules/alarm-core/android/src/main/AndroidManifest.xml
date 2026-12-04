@@ -16,11 +16,27 @@
   <!-- Lets the ring screen come to the front while the phone is in use (FR-008). -->
   <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
+  <!-- Re-schedule after boot (FR-015). -->
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
   <application>
     <receiver
       android:name=".AlarmReceiver"
       android:directBootAware="true"
       android:exported="false" />
+
+    <receiver
+      android:name=".BootReceiver"
+      android:directBootAware="true"
+      android:exported="true">
+      <intent-filter>
+        <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+        <action android:name="android.intent.action.BOOT_COMPLETED" />
+        <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+        <action android:name="android.intent.action.TIME_SET" />
+        <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+      </intent-filter>
+    </receiver>
 
     <service
       android:name=".RingService"
