@@ -107,31 +107,36 @@ immediately.
 
 ---
 
-### User Story 4 - A wake-up that gets louder and allows one snooze (Priority: P2)
+### User Story 4 - A wake-up that gets louder, with snooze on my terms (Priority: P2)
 
 The alarm starts at a bearable volume and rises to full alarm volume so the user is not
-startled awake, but cannot sleep through it. The user may snooze once; after that, only
-stopping is possible.
+startled awake, but cannot sleep through it. Per alarm, the user decides whether snooze is
+allowed at all and for how long (1–10 minutes). Snooze can be used once per ring; after
+that, only stopping is possible.
 
 **Why this priority**: The volume ramp and single snooze are core to "persistent but
 humane" waking described in the constitution.
 
 **Independent Test**: Let an alarm ring untouched and observe volume rising to the
 alarm-volume level within a minute; snooze once and confirm it rings again after the
-snooze period with no snooze option the second time.
+alarm's snooze duration with no snooze option the second time; set snooze off and confirm
+no snooze is offered.
 
 **Acceptance Scenarios**:
 
 1. **Given** an alarm starts ringing, **When** no action is taken, **Then** the volume
    starts low and rises to the device's alarm volume within 60 seconds, and keeps ringing
    until the user acts.
-2. **Given** an alarm is ringing and has not been snoozed, **When** the user taps snooze,
-   **Then** sound stops and the alarm rings again 5 minutes later.
+2. **Given** an alarm with snooze enabled is ringing and has not been snoozed, **When**
+   the user taps snooze, **Then** sound stops and the alarm rings again after that
+   alarm's snooze duration (1–10 minutes, chosen by the user).
 3. **Given** a snoozed alarm is ringing again, **When** the ringing screen is shown,
    **Then** no snooze action is offered; only stop is available.
 4. **Given** an alarm was snoozed, **When** the user looks at the home screen or
    notification shade during the snooze period, **Then** they can see when it will ring
    again.
+5. **Given** an alarm with snooze turned off is ringing, **When** the ringing screen is
+   shown, **Then** no snooze action is offered and the alarm keeps ringing until stopped.
 
 ---
 
@@ -215,8 +220,9 @@ with no untranslated text.
 
 **Alarms**
 - **FR-001**: Users MUST be able to create multiple alarms, each with a time (hour and
-  minute), an optional label of up to 40 characters, and either a set of repeat weekdays
-  or a one-time setting.
+  minute), an optional label of up to 40 characters, either a set of repeat weekdays or
+  a one-time setting, and a snooze setting: off, or a duration of 1 to 10 whole minutes
+  (default 5).
 - **FR-002**: Users MUST be able to edit any field of an existing alarm. A change MUST
   take effect for the next occurrence and fully replace the previous schedule.
 - **FR-003**: Users MUST be able to switch an alarm on or off without deleting it.
@@ -239,8 +245,10 @@ with no untranslated text.
 - **FR-009**: The alarm sound MUST play on the device's alarm volume channel, ramping from
   low to the alarm volume within 60 seconds, together with vibration.
 - **FR-010**: An alarm MUST keep ringing until the user stops or snoozes it.
-- **FR-011**: The ringing screen MUST offer snooze only if the alarm has not been snoozed
-  during this occurrence. Snooze MUST silence the alarm and ring it again after 5 minutes.
+- **FR-011**: The ringing screen MUST offer snooze only if the alarm's snooze setting is
+  on and it has not been snoozed during this occurrence. Snooze MUST silence the alarm and
+  ring it again after the alarm's snooze duration. With snooze off, no snooze action is
+  shown.
 - **FR-012**: The ringing screen MUST offer a stop action. In this feature, stop dismisses
   immediately; later features add missions before stop.
 - **FR-013**: After stopping, one-time alarms MUST become disabled and repeating alarms
@@ -280,7 +288,7 @@ with no untranslated text.
 
 **Editing**
 - **FR-022**: The alarm editor MUST present the alarm as a sentence.
-  - Its changeable parts (time, repeat days, label) are visibly marked.
+  - Its changeable parts (time, repeat days, snooze, label) are visibly marked.
   - Each part, when tapped, opens a focused picker for that value only.
 - **FR-023**: Each changeable part MUST be operable with a screen reader, announcing its
   purpose and current value.
@@ -310,7 +318,8 @@ with no untranslated text.
 
 - **Alarm**: A user-defined wake-up.
   - Fields: identifier, time of day (hour, minute), optional label (≤40 chars), repeat
-    weekdays (empty means one-time), enabled flag, creation time.
+    weekdays (empty means one-time), snooze (off, or 1–10 minutes; default 5), enabled
+    flag, creation time.
   - Later features add mission, sound, and other settings.
 - **Alarm occurrence**: One concrete ringing of an alarm at a specific date and time.
   - State: scheduled, ringing, snoozed (with re-ring time), stopped, or missed.
@@ -345,8 +354,8 @@ with no untranslated text.
 
 ## Assumptions
 
-- **Snooze:** fixed at 5 minutes and limited to one per occurrence. Configurable snooze
-  is out of scope.
+- **Snooze:** set per alarm: off, or 1–10 whole minutes (default 5). At most one snooze
+  per occurrence. With snooze off, the alarm rings until stopped.
 - **Volume ramp:** reaches the user's alarm volume, never exceeds it, and never changes
   the user's volume setting.
 - **Stop is immediate.** Missions, the "Are you awake?" check, and the emergency PIN are
