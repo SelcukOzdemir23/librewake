@@ -13,6 +13,7 @@ import { Text } from '@/src/shared/components/Text';
 import { EditorSentence } from '@/src/features/alarm/components/EditorSentence';
 import { useFlash } from '@/src/features/alarm/flash';
 import { createAlarmDraft, useAlarmStore } from '@/src/features/alarm/store';
+import { requestNotificationsIfNeeded } from '@/src/features/permissions/usePermissions';
 
 const ERROR_KEYS: Partial<Record<string, MessageKey>> = {
   STORAGE_FAILED: 'error.storage',
@@ -61,6 +62,8 @@ export default function AlarmEditor() {
       // A saved alarm is always switched on: the user just chose when it should ring.
       const result = await save({ ...draft, enabled: true });
       if (result.nextTriggerAt != null) showSaved(result.nextTriggerAt);
+      // The ring screen needs notifications (FR-025). If refused, home explains it.
+      await requestNotificationsIfNeeded().catch(() => false);
       close();
     } catch (e) {
       setError(errorKey(e));

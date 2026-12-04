@@ -234,13 +234,13 @@ skeleton of the native module.
 
 ### Tests for User Story 5
 
-- [ ] T064 [P] [US5] Write the test `src/features/permissions/__tests__/usePermissions.test.ts`: refresh on mount and when `AppState` becomes active; maps `PermissionStatus` to the list of missing keys in priority order (notifications, exactAlarms, fullScreen, overlay).
-- [ ] T065 [P] [US5] Write the component test `src/features/permissions/__tests__/PermissionNotice.test.tsx`: shows copy for the first missing key; the fix slot calls `openPermissionSettings(key)`; renders nothing when everything is granted.
+- [X] T064 [P] [US5] Write the test `src/features/permissions/__tests__/usePermissions.test.ts`: refresh on mount and when `AppState` becomes active; maps `PermissionStatus` to the list of missing keys in priority order (notifications, exactAlarms, fullScreen, overlay).
+- [X] T065 [P] [US5] Write the component test `src/features/permissions/__tests__/PermissionNotice.test.tsx`: shows copy for the first missing key; the fix slot calls `openPermissionSettings(key)`; renders nothing when everything is granted.
 
 ### Implementation for User Story 5
 
-- [ ] T066 [US5] Implement `Permissions.kt` with `getPermissions()` and `openPermissionSettings(key)` per `data-model.md` PermissionStatus (`notifications`, `exactAlarms`, `fullScreen`, `overlay`), and expose them in `AlarmCoreModule.kt` and `index.ts`.
-- [ ] T067 [US5] Implement `src/features/permissions/usePermissions.ts` and `PermissionNotice.tsx` (sentence with a `[[fix]]` slot and `danger` tone). Mount them at the top of `app/index.tsx`, and show the notice after saving in `app/alarm/[id].tsx` when something is missing (FR-025). Request `POST_NOTIFICATIONS` on first save when it is missing.
+- [X] T066 [US5] Implement `Permissions.kt` with `getPermissions()` and `openPermissionSettings(key)` per `data-model.md` PermissionStatus (`notifications`, `exactAlarms`, `fullScreen`, `overlay`), and expose them in `AlarmCoreModule.kt` and `index.ts`.
+- [X] T067 [US5] Implement `src/features/permissions/usePermissions.ts` and `PermissionNotice.tsx` (sentence with a `[[fix]]` slot and `danger` tone). Mount them at the top of `app/index.tsx`, and show the notice after saving in `app/alarm/[id].tsx` when something is missing (FR-025). Request `POST_NOTIFICATIONS` on first save when it is missing.
 
 **Checkpoint**: Quickstart row 13 passes.
 

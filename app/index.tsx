@@ -15,6 +15,8 @@ import { formatDuration } from '@/src/features/alarm/duration';
 import { useFlash } from '@/src/features/alarm/flash';
 import { useAlarmStore } from '@/src/features/alarm/store';
 import { useNow, useRingState } from '@/src/features/alarm/useRingState';
+import { PermissionNotice } from '@/src/features/permissions/PermissionNotice';
+import { usePermissions } from '@/src/features/permissions/usePermissions';
 
 const FLASH_MS = 6000;
 
@@ -45,6 +47,7 @@ export default function Home() {
   const remove = useAlarmStore((s) => s.remove);
   const ring = useRingState();
   const now = useNow();
+  const { missing } = usePermissions();
   const [toDelete, setToDelete] = useState<Alarm | null>(null);
   const [error, setError] = useState(false);
 
@@ -59,6 +62,7 @@ export default function Home() {
 
   const header = (
     <View style={styles.header}>
+      <PermissionNotice missing={missing} />
       {alarms.length > 0 ? (
         <NextAlarmSentence alarms={alarms} ring={ring} now={now} onEdit={edit} onAdd={add} />
       ) : (

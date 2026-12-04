@@ -57,6 +57,18 @@ class AlarmCoreModule : Module() {
 
     AsyncFunction("getRingState") { bridged { engine.ringState()?.toMap() } }
 
+    AsyncFunction("getPermissions") { Permissions.status(context) }
+
+    AsyncFunction("openPermissionSettings") { key: String ->
+      val intent = Permissions.settingsIntent(context, key)
+      val activity = appContext.currentActivity
+      if (activity != null) {
+        activity.startActivity(intent)
+      } else {
+        context.startActivity(intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+      }
+    }
+
     AsyncFunction("stopRinging") {
       bridged {
         engine.stop()
