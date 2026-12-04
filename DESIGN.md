@@ -1,380 +1,278 @@
-Kral, beş repoyu inceledim. Üçü bize doğrudan araç sağlıyor, ikisi ilham ve kural seti veriyor. Önce kısaca ne öğrendiğimizi özetleyeyim, sonra DESIGN.md'yi yazacağım.
-
-**Repo değerlendirmesi:**
-- **google-labs-code/design.md** — Format spesifikasyonu: YAML front-matter (machine-readable token'lar) + Markdown gövde (rationale). Ajanın kalıcı, yapılandırılmış bir tasarım sistemi anlaması için tasarlanmış. CLI ile lint + WCAG kontrast kontrolü yapıyor.【turn0search10】【turn3fetch1】
-- **Leonxlnx/taste-skill** — Anti-Slop frontend framework. Üç dial: DESIGN_VARIANCE / MOTION_INTENSITY / VISUAL_DENSITY. Em-dash yasağı, GSAP iskeletleri, minimalist-ui varyantı (Notion/Linear vibes).【turn3fetch2】【turn6search5】
-- **JCarterJohnson/vibecoded-design-tells** — 3.2M post, 47 subreddit taranmış, ranked tell listesi. Başlıca tell'ler: shadcn/Tailwind default'ları, AI-mor gradient, gradient hero text, neon glow, emoji-as-icon, centered-hero + 3 kart layout. Ayrıca "cream + serif + sage" zarif default'unun da bir başka default olduğunu uyarıyor.【turn3fetch0】【turn4fetch0】
-- **Chainlift/liftkit** — Design-to-production component framework. Spacing sistemi ilişkisel token'lar kullanıyor ("title2/sm" = title2'ye göre küçük boşluk). Auto light/dark, kontrast garantisi, tree-shake CSS.【turn0search0】【turn5search11】
-- **wundercorp/awesome-components** — 6000+ UI component prompt dizini, referans/screenshot ile. Bizim ekranlarımız için component referansı olarak kullanılacak.【turn0search21】
-
-Aşağıdaki DESIGN.md, google-labs-code/design.md formatını takip ediyor (YAML + prose), taste-skill'in dial mantığını içeriyor, liftkit'in ilişkisel spacing yaklaşımını token'lara yediriyor, vibecoded-design-tells'in doğrulanmış tell listesini "Yapma" kısmına koyuyor. Ajanın doğrudan okuyup uygulayacağı şekilde yazıldı.
-
+---
+version: 1.0.0
+name: LibreWake
+direction: "Sentence" — the interface talks to you
+description: >
+  A conversational alarm. Screens open with a plain sentence, editable words are
+  underlined, each mission owns one color, and progress is shown as one big number.
+colors:
+  light:
+    bg: "#F2F4F6"
+    surface: "#FFFFFF"
+    ink: "#1E2230"
+    ink-dim: "#5C6372"
+    line: "#D9DDE3"
+    on-mission: "#161A24"
+    on-mission-dim: "#4A4330"
+    mission-light: "#FFCF3F"
+    mission-math: "#8DB7FF"
+    mission-step: "#6CD3A1"
+    danger: "#B42F25"
+    ready: "#1F7A4D"
+    scrim: "#1E223099"
+  dark:
+    bg: "#161926"
+    surface: "#202436"
+    ink: "#F1F2F6"
+    ink-dim: "#9CA3B6"
+    line: "#2C3146"
+    on-mission: "#161A24"
+    on-mission-dim: "#3F3A2A"
+    mission-light: "#E9BC33"
+    mission-math: "#7FA6EC"
+    mission-step: "#5CC293"
+    danger: "#FF7A6E"
+    ready: "#5CC293"
+    scrim: "#000000B3"
+typography:
+  family: Archivo (SIL OFL 1.1)
+  files:
+    - Archivo-Regular            # wdth 100, wght 400
+    - Archivo-SemiBold           # wdth 100, wght 600
+    - Archivo-SemiCondensed-SemiBold  # wdth 87.5, wght 600
+    - Archivo-Condensed-ExtraBold     # wdth 75, wght 800
+    - Archivo-ExtraCondensed-ExtraBold # wdth 62.5, wght 800
+  scale:
+    number-xl:  { file: ExtraCondensed-ExtraBold, size: 96, lineHeight: 0.85, tabular: true }
+    time-xl:    { file: Condensed-ExtraBold, size: 64, lineHeight: 0.9, tabular: true }
+    time-l:     { file: Condensed-ExtraBold, size: 32, lineHeight: 1.0, tabular: true }
+    sentence-l: { file: SemiCondensed-SemiBold, size: 28, lineHeight: 1.12, letterSpacing: -0.01 }
+    sentence-m: { file: SemiCondensed-SemiBold, size: 22, lineHeight: 1.2 }
+    title:      { file: SemiBold, size: 18, lineHeight: 1.3 }
+    body:       { file: Regular, size: 16, lineHeight: 1.45 }
+    label:      { file: SemiBold, size: 13, lineHeight: 1.3 }
+    caption:    { file: Regular, size: 12, lineHeight: 1.35 }
+spacing: [0, 4, 8, 12, 16, 20, 24, 32, 40, 56]
+radius:
+  none: 0
+  input: 10
+  button: 12
+  block: 14
+  sheet: 20   # top corners of bottom sheets only
+touchTarget: 48
+motion:
+  quick: 150ms
+  standard: 220ms
+  easing: ease-out
 ---
 
 # DESIGN.md — LibreWake
 
-```
----
-version: alpha
-name: LibreWake
-description: Karanlık öncelikli editöryel minimalizm; sakin ama otoriter bir alarm uygulaması
-colors:
-  ink: "#131316"
-  ink-soft: "#191920"
-  surface: "#1C1C22"
-  surface-elevated: "#25252D"
-  text-primary: "#F2F0EC"
-  text-secondary: "#9A9AA3"
-  text-muted: "#5E5E68"
-  accent: "#E8A33D"
-  accent-pressed: "#C9872E"
-  accent-soft: "#3A2E1A"
-  danger: "#D9534F"
-  success: "#5FB878"
-  border: "#2E2E36"
-  border-strong: "#3C3C46"
-  scrim: "#000000CC"
-typography:
-  clock-display:
-    fontFamily: Space Grotesk
-    fontSize: 96px
-    fontWeight: 700
-    lineHeight: 1.0
-    letterSpacing: -0.03em
-    fontFeature: "tnum"
-  h1:
-    fontFamily: Space Grotesk
-    fontSize: 28px
-    fontWeight: 600
-    lineHeight: 1.2
-    letterSpacing: -0.01em
-  h2:
-    fontFamily: Space Grotesk
-    fontSize: 20px
-    fontWeight: 600
-    lineHeight: 1.3
-  body-md:
-    fontFamily: Manrope
-    fontSize: 16px
-    fontWeight: 400
-    lineHeight: 1.5
-  body-sm:
-    fontFamily: Manrope
-    fontSize: 14px
-    fontWeight: 400
-    lineHeight: 1.45
-  label-caps:
-    fontFamily: Space Grotesk
-    fontSize: 12px
-    fontWeight: 600
-    letterSpacing: 0.08em
-  mono-step:
-    fontFamily: Space Grotesk
-    fontSize: 64px
-    fontWeight: 700
-    fontFeature: "tnum"
-rounded:
-  none: 0px
-  sm: 6px
-  md: 10px
-  lg: 16px
-  pill: 999px
-spacing:
-  xs: 4px
-  sm: 8px
-  md: 16px
-  lg: 24px
-  xl: 32px
-  2xl: 48px
-  3xl: 64px
----
-```
+This file defines how LibreWake looks and speaks. It sits under the constitution
+(`.specify/memory/constitution.md`, Principle V and VII). The front matter holds the
+tokens; `src/shared/theme/` is their TypeScript mirror and must not drift from it.
 
-## 1. Overview
+## 1. The idea
 
-**Tasarım dili:** Karanlık öncelikli editöryel minimalizm. LibreWake, gece yarısı uykulu gözlerle kullanılan bir araçtır; bu yüzden görsel dil **sakin, yüksek kontrastlı, tek bir sıcak vurgu renğiyle** kurulur. İlham: Linear'ın disiplinli yoğunluğu + bir broadsheet'in tipografik ciddiyeti — ama her ikisinin de "zarif default" tuzağına düşmeden.
+LibreWake talks to you. Instead of a dashboard of toggles, each screen opens with one
+plain sentence about what will happen:
 
-**Neden bu dil:** Alarm uygulamasının iki bağlamı var — (1) kurulum (gündüz, sakin, gezinilebilir), (2) çalma anı (gece/yorgun, yüksek uyarıcı). Editöryel minimalizm her ikisine de uyum sağlar: kurulum ekranlarında nefes alan hiyerarşi, çalma ekranında ise tek bir net görev odağı.
+> **TR** Yarın <u>07:00</u>'de kalkıyorsun. 7 saat 20 dakika uykun var.
+> **EN** You're up at <u>7:00</u> tomorrow. That's 7 h 20 min of sleep.
 
-**Taste-skill dial ayarları:**【turn3fetch2】【turn6search5】
-- `DESIGN_VARIANCE: 4` (düşük-orta — asimetrik değil, ama center-hero şablonundan kaçın)
-- `MOTION_INTENSITY: 3` (düşük — sadece görev tamamlama ve ring geçişlerinde animasyon, dağınık mikro-interaksiyon yok)
-- `VISUAL_DENSITY: 5` (orta — kurulum ekranları ferah, ring ekranı tek-odak)
+Three ideas carry the whole system:
 
-Bu ayarlar ajanın SKILL.md'sine gömülecek; ajan her ekranda bu dial'lara göre hareket edecek.
+1. **Sentences over settings.** State is described in words, and the words you can change
+   are underlined. Tapping one edits it.
+2. **One color per mission.** Light is yellow, Math is blue, Step is green. Color means
+   "which mission", and nothing else.
+3. **One big number.** During a mission, progress is a single huge number (12/20 steps,
+   2/3 questions, 18/80 lux). Sleepy eyes read one number, not a layout.
 
-## 2. Colors
+Everything else stays quiet: neutral grounds, ink text, no shadows, no decoration.
 
-Palet, AI-mor gradient tell'inden bilinçli kaçınarak kuruldu.【turn3fetch0】 Tek bir sıcak vurgu (accent) tüm interaktif öğeleri taşır; ikinci bir renk yok. Bu, "tasteful sage default" tuzağına da düşmüyor — vurgu rengi amber/altın tonunda, beklenmedik ama işlevsel.【turn4fetch0】
+## 2. Color
 
-| Token | Hex | Kullanım |
+- **Neutrals carry the UI.** `bg`, `surface`, `ink`, `ink-dim`, `line`. Primary buttons
+  are filled with `ink` and labelled in `bg`.
+- **Mission colors are semantic, never decorative.** They appear only on:
+  - alarm blocks
+  - the mission block on the ringing screen
+  - the mission picker
+  - mission glyphs
+
+  They are never used for buttons, headers, backgrounds of whole screens, or emphasis.
+- **Text on a mission color is always `on-mission`**, a dark ink. Never white.
+- An alarm with no mission, or a disabled alarm, is drawn with a dashed `line` border and
+  `ink-dim` text, with no fill.
+- `danger` is only for destructive actions and real problems. `ready` is only for the
+  readiness indicator.
+- **Dark theme:** mission colors are slightly deeper so they don't glare at night.
+  `on-mission` stays dark in both themes.
+- **The theme follows the system setting.** The ringing screen uses the current theme;
+  its mission block keeps it legible either way.
+
+### Verified contrast (WCAG 2.1)
+
+| Pair | Light | Dark |
 |---|---|---|
-| `ink` | #131316 | Ana arka plan (karanlık öncelikli) |
-| `surface` | #1C1C22 | Kart arka planları, liste öğeleri |
-| `surface-elevated` | #25252D | Modal, bottom sheet, ring ekranı paneli |
-| `text-primary` | #F2F0EC | Ana metin, saat rakamları (sıcak off-white, saf beyaz değil) |
-| `text-secondary` | #9A9AA3 | Etiketler, açıklamalar |
-| `text-muted` | #5E5E68 | Placeholder, devre dışı |
-| `accent` | #E8A33D | Alarm aktif toggle, CTA, ring odağı (sıcak amber) |
-| `accent-pressed` | #C9872E | Basılı durum |
-| `accent-soft` | #3A2E1A | Accent arka plan (seçili gün, vurgu konteyneri) |
-| `danger` | #D9534F | Acil durum, silme |
-| `success` | #5FB878 | Görev tamamlama onayı |
-| `border` | #2E2E36 | İnce ayraçlar |
-| `border-strong` | #3C3C46 | Odaklı input kenarı |
-| `scrim` | #000000CC | Modal perdesi |
+| ink / bg | 14.4 | 15.6 |
+| ink-dim / bg | 5.5 | 6.9 |
+| on-mission / light | 11.8 | 9.7 |
+| on-mission / math | 8.6 | 7.1 |
+| on-mission / step | 9.5 | 8.0 |
+| danger / bg | 5.7 | 6.9 |
 
-**Kontrast kuralları (WCAG AA zorunlu):**
-- `text-primary` on `ink`: 15.2:1 ✓
-- `text-secondary` on `ink`: 6.8:1 ✓
-- `accent` on `ink`: 8.1:1 ✓
-- `text-primary` on `accent`: kontrast yetersiz → accent üzeri metin için `ink` kullan.
-
-Ajan, `npx @google/design.md lint DESIGN.md` ile her değişiklikte kontrast kontrolü yapacak.【turn3fetch1】
+Every text pair in this file must stay at or above 4.5:1. Re-check whenever a color
+changes.
 
 ## 3. Typography
 
-İki font ailesi, belirgin karakter. **Inter ailesi yasak** (en sık AI tell).【turn3fetch0】【turn4fetch0】
+**Archivo is the only family.** Its width axis does the expressive work:
+- narrow and heavy for numbers
+- semi-condensed for sentences
+- normal width for body text
 
-- **Space Grotesk** — Display, başlıklar, clock, etiketler. Geometrik ama karakterli; Inter'in jenerik nötrlüğünden kaçar.
-- **Manrope** — Body metin. Hafif yuvarlak, okunaklı, yaygın olmayan.
+React Native on Android cannot set variable-font axes, so the static instances listed in
+the front matter are generated from the variable font (fontTools `varLib.instancer`) and
+bundled in `assets/fonts`.
 
-**Tabular numerals zorunlu:** Saat rakamları ve adım sayacında `fontFeature: "tnum"` kullanılır. Bu "monospace hacker vibe" tell'i değildir — fonksiyoneldir: alarm saatleri sütun hizalanmalı, adım sayacı değişirken zıplamamalı.【turn4fetch0】 Ajan, bu kararı yorum yapmadan uygulamalı.
+- Numbers (times, counters) always use tabular figures.
+- Text scales with the system font size. Display styles (`number-xl`, `time-xl`) cap the
+  scale at 1.3× so they never break the layout; body text is never capped.
+- Sentence styles carry the voice. Use at most one `sentence-l` per screen.
+- No all-caps body text. `label` may be uppercase with +0.06em tracking, used sparingly.
 
-**Tipografik hiyerarşi:**
-- Clock display (96px) → sadece ring ve ana ekran üst saati
-- H1 (28px) → ekran başlıkları
-- H2 (20px) → section başlıkları, mission adı
-- Body md (16px) → ana metin
-- Body sm (14px) → liste öğeleri, açıklama
-- Label caps (12px) → section etiketleri, "TEKRAR", "GÖREV"
+## 4. Space, shape, depth
 
-## 4. Layout & Spacing
+- **Spacing:** 4-point scale from the front matter. Screen side padding is 16 or 20.
+  Gaps between sibling groups use `gap`, not margins.
+- **Radius:**
 
-**Spacing sistemi liftkit'in ilişkisel yaklaşımından esinlenir** ama basitleştirilmiştir.【turn5search11】 Mutluk bir 4px tabanlı scale:
+  | Element | Radius |
+  |---|---|
+  | alarm and mission blocks | 14 |
+  | buttons | 12 |
+  | inputs | 10 |
+  | bottom sheets (top corners only) | 20 |
 
-`xs(4) → sm(8) → md(16) → lg(24) → xl(32) → 2xl(48) → 3xl(64)`
+  Nothing else is rounded. No pill-shaped containers except the toggle track.
+- **Depth:** no shadows and no elevation. Layers are separated by tone (`bg` → `surface`)
+  or a 1px `line`, and sheets by the `scrim`.
+- **No nesting:** a block never contains another block.
 
-**Layout prensipleri:**
-- **Centered-hero-plus-three-cards yasak** (top tell).【turn3fetch0】 Kurulum ekranları dikey stack + sticky bottom CTA kullanır.
-- **Edge padding:** Ekran kenarlarından `lg (24px)` boşluk. Liste öğeleri tam genişlik.
-- **Touch target minimum 48x48px** — alarm toggle, gün butonları, CTA.
-- **Ring ekranı tam full-screen intent** — status bar gizli, sadece görev ve kapatma.
+## 5. Components
 
-## 5. Elevation & Depth
+**Sentence + Slot.** A sentence is an i18n template with named slots; slots are
+underlined and tappable.
+- **Visual:** 3px `ink` underline, 2px offset.
+- **Accessibility:** the hit area is padded to 48dp. `accessibilityRole="button"`, with a
+  label that names the action and current value: "Alarm saatini değiştir, şu an 07:00".
+- **Templates:**
+  - Templates live per locale, because word order differs between TR and EN. Never build
+    a sentence by concatenating fragments in code.
+  - A slot's position may differ by locale; slots are matched by name, not by index.
+  - Every slot value also has a plain-text form for screen readers.
 
-Glassmorphism, neon glow, aurora — tamamı yasak (doğrulanmış tell'ler).【turn3fetch0】【turn4fetch0】 Derinlik sadece iki araçla:
+**Alarm block.**
+- Full-width, `block` radius, mission color fill.
+- Contents:
+  - `time-l` time
+  - one `label` line in sentence form ("Hafta içi · ışığı açınca susar")
+  - mission glyph
+  - the on/off toggle
+- Disabled alarms use the dashed style.
+- Swipe to delete is allowed but must also be reachable from the edit screen.
 
-- **Background tone shift:** `ink → surface → surface-elevated` (8px'lik ton farklarıyla katman)
-- **Hairline border:** `border` (#2E2E36) 1px. Gölge yok.
+**Mission glyphs.** Three custom SVGs, drawn in-project at 2px stroke:
+- Light: a rising arc over a line.
+- Math: a plus over a minus.
+- Step: two offset bars.
 
-İstisna: Ring ekranındaki accent glow, sadece `accent-soft` arka plan + `accent` 1px border — blur/radiation yok.
+They appear wherever mission color appears, so color is never the only signal. No icon
+library.
 
-## 6. Shapes
+**Buttons.**
+- Primary: `ink` fill, `bg` text, `button` radius, 52dp tall.
+- Quiet: text only, `ink-dim`, 48dp hit area.
+- At most one primary per screen.
 
-| Token | Radius | Kullanım |
+**Toggle.**
+- Custom component; 48dp hit area.
+- Track: `ink` when on, `line` when off.
+- Thumb: `bg`.
+
+**Bottom sheet.** Used for every slot edit (time, days, mission, sound). `surface`
+ground, `scrim` behind, opens in `standard` motion, closes on swipe down or back.
+
+**Readiness line.** One sentence at the top of home, not a badge.
+- "Hazır. Alarm çalacak." in `ready` with a small dot.
+- When something is wrong it names the problem and offers one fix: "Pil tasarrufu
+  alarmı geciktirebilir. Düzelt". The fix is a slot.
+
+**Ringing screen.** From top to bottom:
+1. the instruction sentence (`sentence-m`)
+2. the mission block with the big number (`number-xl`) and one hint line
+3. snooze (quiet, only while unused) and emergency (quiet, `ink-dim`) at the bottom,
+   both 48dp
+
+No other elements. No flashing or strobing.
+
+**"Are you awake?" check.** A full screen with a single `sentence-l` question, one
+primary button ("Uyandım"), and a countdown shown as a number. No mission color: it
+belongs to no mission.
+
+## 6. Voice
+
+Warm, a little playful, always short.
+- At most two sentences per message, and at most one joke per screen.
+- **Never joke about errors, permissions, or the emergency dismiss.** Those stay plain
+  and kind.
+- Speak to the user directly (sen / you). Use active verbs that say what happens:
+  "Alarm kur", "Set alarm".
+- No emoji, no exclamation spam (at most one per screen), no placeholder copy.
+- TR and EN are written separately, not translated word by word. Each must sound
+  native.
+
+| Moment | TR | EN |
 |---|---|---|
-| `none` | 0px | — |
-| `sm` | 6px | Input, küçük buton |
-| `md` | 10px | Kart, liste öğesi, mission kart |
-| `lg` | 16px | Modal, bottom sheet, CTA buton |
-| `pill` | 999px | Toggle, gün chip, snooze |
-
-**Aşırı yuvarlatma tell'inden kaçın:** Tüm köşeler `pill` olamaz. Kartlar `md`, CTA'lar `lg` — tutarlı bir hiyerarşi.
+| Home | Yarın 07:00'de kalkıyorsun. 7 saat 20 dakika uykun var. | You're up at 7:00 tomorrow. That's 7 h 20 min of sleep. |
+| Light mission | Işığı aç. Odan aydınlanınca susarım. | Turn the light on. I'll stop when the room is bright. |
+| Step mission | Günaydın. 20 adım at, mutfağa kadar yeter. | Morning. Take 20 steps, the kitchen will do. |
+| Step hint | Telefonu sallamak sayılmaz, denedik. | Shaking the phone doesn't count. We checked. |
+| Streak | 4 gündür ertelemeden kalkıyorsun. | 4 days without snoozing. |
+| Permission | Alarmın kilit ekranında açılabilmesi için bu izne ihtiyacım var. | I need this so the alarm can open over your lock screen. |
 
 ## 7. Motion
 
-Taste-skill'in düşük MOTION_INTENSITY dial'ına uygun: **sadece iki geçiş animasyonu var.**【turn3fetch2】
+Low intensity. Motion is used only for:
+- sheet open and close
+- the progress number changing
+- the confirmation after a mission
 
-1. **Ring ekranı giriş:** Accent arka plan 400ms ease-out fade-in. Görev içeriği 120ms gecikmeyle 300ms slide-up.
-2. **Görev tamamlama:** `success` rengi 200ms crossfade, sonra 600ms'de ana ekrana geçiş.
+Durations come from the tokens. The system reduce-motion setting
+(`AccessibilityInfo.isReduceMotionEnabled`) turns all of it off. No parallax, no bouncing, no looping ambient
+animation.
 
-**Yasak animasyonlar:** elastic/spring micro-interaction, parallax, magnetic hover, staggered reveal (taste-skill'in "bir iyi orkestre edilmiş animasyon" ilkesi).【turn4fetch0】
+## 8. Guardrails against looking like a toy
 
-**Anti-half-awake bekleme ekranı** (PRD US-3.5): 15 sn geri sayım, sade pulsing dot (1s döngü, opacity 0.4↔1.0). Başka animasyon yok.
+1. Three mission colors, used only as defined in §2. No fourth accent.
+2. No illustrations or mascots in v1. Big type and the sentence carry the personality.
+3. Radius never exceeds the token values. No circles except toggle thumbs and the
+   readiness dot.
+4. Mission blocks never stack more than one per row, and screens never show more than
+   one block style at a time.
 
-## 8. Components (Ekran Bazlı)
+## 9. Forbidden
 
-Aşağıdaki ekran akışı, agent'ın navigation ve state geçişlerini anlaması için:
-
-```mermaid
-flowchart LR
-    A[Ana Ekran<br/>Alarm Listesi] -->|+ butonu| B[Yeni Alarm<br/>Kurulum]
-    B -->|Kaydet| A
-    B -->|Görev seç| C[Mission Picker<br/>Bottom Sheet]
-    B -->|Ses seç| D[Sound Picker]
-    E[Alarm Tetiklenir<br/>Full-Screen Intent] --> F{Mission tipi}
-    F -->|Matematik| G[Math Mission<br/>3 soru]
-    F -->|Fotoğraf| H[Photo Mission<br/>Kamera + referans]
-    F -->|Adım| I[Step Mission<br/>Canlı sayaç]
-    F -->|Yok| J[Slide-to-dismiss]
-    G --> K[Anti-Half-Awake<br/>15sn bekleme]
-    H --> K
-    I --> K
-    J --> K
-    K -->|Süre dolar| A
-    E -.->|Acil durum linki| L[Emergency PIN<br/>Modal]
-    L -->|PIN doğru| A
-    A -->|Ayarlar| M[Settings<br/>Sound + PIN]
-```
-
-### 8.1 Ana Ekran (Alarm Listesi)
-
-**Layout:** Tek sütun. Üstte `label-caps` "ALARM" + `clock-display` (geçerli saat, küçük). Altında alarm listesi — her öğe tam genişlik `surface` kart, `md` radius.
-
-**Alarm list item component:**
-- Sol: `clock-display` (48px) alarm saati + altında `body-sm` etiket
-- Sağ: `pill` toggle (`accent` aktif / `border` pasif)
-- Kart altında: `text-muted` `body-sm` tekrar günleri + mission adı
-- Basılı durum → `surface-elevated` + `border-strong`
-- Sağa kaydır → `danger` arka plan + sil ikonu
-
-**FAB:** Sağ alt sticky `accent` pill buton, "+" glyph (Lucide değil — custom SVG, 24px).
-
-### 8.2 Yeni Alarm Kurulum Ekranı
-
-**Layout:** Dikey stack, edge padding `lg`. Sticky bottom CTA "Kaydet" (`accent`, `lg` radius, tam genişlik, 56px yükseklik).
-
-**Bölümler (her bölüm `label-caps` başlık + içerik):**
-1. **SAAT** — Custom time picker: üç dikey scroll-wheel (saat : dakika), `surface-elevated` arka plan, seçili satır `accent` text. Material dial değil (o tell değil ama jenerik).【turn8search9】
-2. **ETİKET** — `sm` radius input, `border` kenar, `text-muted` placeholder.
-3. **TEKRAR** — 7 gün chip'i (P P Ç Ç P C C), `pill` radius. Seçili = `accent-soft` bg + `accent` text. Tek tek chip'ler arası `sm` boşluk.
-4. **GÖREV** — Kart, tıklayınca bottom sheet açılır. Kart içinde: mission ikonu (custom SVG) + adı + `text-secondary` özet.
-5. **SES** — Aynı kart pattern'i, tıklayınca sound picker.
-
-**Yasak:** Form'u kart içinde kart (cardocalypse tell) yapma. Section'lar arası `xl` boşluk, başlık `label-caps`.
-
-### 8.3 Mission Picker (Bottom Sheet)
-
-**Layout:** `surface-elevated` arka plan, `lg` top radius, `scrim` perde. Üstte drag handle (40x4px, `border-strong`). Liste: Hiçbiri / Matematik / Fotoğraf / Adım.
-
-Her seçenek: sol custom SVG ikon (32px, `text-secondary`) + `h2` adı + `body-sm` açıklama. Seçili = `accent-soft` bg + sol `accent` 4px border (NOT: 3-4px colored left border AI tell olarak işaretli【turn8search1】 — bu yüzden seçili durum için **sol border yerine `accent-soft` arka plan + `accent` 2px dış border** kullan).
-
-### 8.4 Alarm Ring Ekranı (Full-Screen Intent)
-
-**Layout:** Full screen, status bar gizli. `ink` arka plan. Üstte `clock-display` (96px) alarm saati + altında `h2` etiket.
-
-**Orta: Mission bölgesi** — `surface-elevated` panel, `lg` radius, `xl` padding. İçerik mission'a göre değişir (alt başlıklara bak).
-
-**Alt: Snooze butonu** — `border` outline pill, `body-sm` "Ertele". Acil durum linki: `text-muted` `body-sm`, altta ortalı, altı çizili.
-
-### 8.5 Math Mission Ekranı
-
-Ring ekranının mission bölgesinde:
-- `label-caps` "SORU 1/3"
-- `h1` (28px) matematik ifadesi: "47 + 18 = ?"
-- `sm` radius input, sayısal klavye otomatik açılır
-- Submit: `accent` buton "Kontrol Et"
-- Yanlış cevap: input `danger` border + `body-sm` `danger` "Tekrar dene", input shake (200ms, 8px) — tek animasyon istisnası, pedagojik geri bildirim.
-
-### 8.6 Photo Mission Ekranı
-
-- Mission bölgesi yerine **tam ekran kamera viewfinder**. `ink` arka plan.
-- Üstte küçük thumbnail: referans fotoğraf (`sm` radius, 64x64, `accent` 2px border).
-- Altta `surface-elevated` panel: `label-caps` "HEDEFLE EŞLEŞTİR" + `body-sm` "%70+ benzerlik gerekli" + capture butonu (accent pill, 72px, custom camera SVG).
-- Eşleşme başarısız: panel `danger` tint + `body-sm` "Tekrar dene", capture butonu pulse değil — sadece `accent-pressed` renk.
-
-### 8.7 Step Mission Ekranı
-
-- Mission bölgesi: ortada `mono-step` (64px) canlı adım sayacı "12 / 25"
-- Altında `body-sm` `text-secondary` "Yürümeye devam et"
-- Adım artışı: sayacı 100ms ease scale 1.0→1.05→1.0 (tek kabul edilebilir mikro-interaksiyon — ilerleme geri bildirimi).
-- Hedefe ulaşınca: sayaç `success` rengine 200ms crossfade, otomatik ring kapanışı.
-
-### 8.8 Anti-Half-Awake Bekleme Ekranı
-
-- `ink` arka plan, ortada `h2` "Uyanık mısın?"
-- Altında `body-sm` `text-muted` "15" → geri sayım (her saniye `text-secondary`'ye geçiş)
-- Tek animasyon: 1s döngü pulsing dot (8px, `accent`, opacity 0.4↔1.0)
-- Süre dolunca ana ekrana otomatik geçiş.
-
-### 8.9 Emergency PIN Modal
-
-- `scrim` perde + `surface-elevated` modal, `lg` radius, `xl` padding.
-- `h2` "Acil Durum Kapatma" + `body-sm` `text-muted` "Bugün 1 hak kaldı"
-- 4 kutu input (her biri 56x56, `md` radius, `border`), odaklı kutu `accent` border
-- Sayısal klavye
-- Yanlış PIN: kutular `danger` border + shake
-
-### 8.10 Settings Ekranı
-
-Standart liste: section başlıkları `label-caps`, her öğe `surface` kart. İçerik: Ses seçimi, Acil PIN ayarla, Hakkında. Toggle/chevron ile gezinme.
-
-## 9. Do's and Don'ts (AI Slop Kara Listesi)
-
-Bu liste, vibecoded-design-tells'in doğrulanmış tell listesi + developersdigest'in 16 deseni + taste-skill kuralları + Paul Bakaus'un LinkedIn tell listesinden derlendi.【turn3fetch0】【turn8search1】【turn4fetch0】
-
-### Yasak (Yapma)
-
-| # | Tell | Açıklama | Kaynak |
-|---|---|---|---|
-| 1 | AI-mor gradient | Tüm interaktif yüzeylerde mor→mavi gradient. En yüksek ranked tell. | vibecoded-design-tells【turn3fetch0】 |
-| 2 | shadcn/Tailwind default görünüm | Customization olmadan shadcn component'leri. | vibecoded-design-tells【turn3fetch0】 |
-| 3 | Gradient hero text | Başlıklarda gradient text-fill. | vibecoded-design-tells【turn3fetch0】 |
-| 4 | Neon glow / cyan-on-dark | Accent öğelerde radiation blur. | vibecoded-design-tells【turn4fetch0】 |
-| 5 | Emoji-as-icon | 🚀⏰✨ gibi emoji'leri UI ikon olarak kullanma. | vibecoded-design-tells【turn3fetch0】 |
-| 6 | Centered-hero + 3 kart layout | Jenerik SaaS landing şablonu. | vibecoded-design-tells【turn3fetch0】 |
-| 7 | Sol renkli border kart (3-4px) | Purple/blue/gradient stripe. "Em-dash kadar güvenilir AI tell'i." | developersdigest【turn8search1】 |
-| 8 | Cardocalypse | Kart içinde kart içinde kart. | Paul Bakaus【turn4fetch0】 |
-| 9 | Glassmorphism | Blur + translucent overlay. | Paul Bakaus【turn4fetch0】 |
-| 10 | Dev Lucide ikon başlıklar | Başlık üstünde dev yuvarlanmış Lucide ikon. | Paul Bakaus【turn4fetch0】 |
-| 11 | Inter / Arial font | Aşırı kullanım, jenerik görünüm. | Paul Bakaus【turn4fetch0】 |
-| 12 | "Cream + serif + sage" zarif default | Bir default'u diğeriyle değiştirmek. | vibecoded-design-tells【turn4fetch0】 |
-| 13 | Aurora / mesh / blob background | Doğrulanmamış tell (reddedildi). | vibecoded-design-tells【turn3fetch0】 |
-| 14 | Elastic/spring micro-interaction | Dağınık animasyon. | taste-skill【turn3fetch2】 |
-| 15 | Junior "modal'a gizle" | Karmaşık akışları modal'da gizleme. | Paul Bakaus【turn4fetch0】 |
-| 16 | Kodda placeholder comment / emoji | "TODO: implement", 🎉 gibi. | unslop-code【turn3fetch0】 |
-| 17 | Gradyan accent border / outline | Mor gradient border. | developersdigest【turn8search1】 |
-| 18 | Tüm köşeler pill | Aşırı yuvarlatma. | taste-skill【turn3fetch2】 |
-
-### İlkeler (Yap)
-
-| # | İlke | Açıklama |
-|---|---|---|
-| 1 | Tek accent rengi | Tüm interaktif öğeler `accent` (amber). İkinci renk yok. |
-| 2 | Ton shift ile derinlik | Gölge yerine `ink → surface → surface-elevated` ton farkı. |
-| 3 | Hairline border | 1px `border` (#2E2E36). Gölge yok. |
-| 4 | Tabular numerals | Saat/sayaç rakamlarında `tnum` — fonksiyonel, dekoratif değil. |
-| 5 | Custom SVG ikon | Lucide default değil; project-specific stroke ikon seti. |
-| 6 | İki animasyon kuralı | Sadece ring giriş + task tamamlama. Başka yok. |
-| 7 | Sticky bottom CTA | Form ekranlarında üstte değil altta aksiyon. |
-| 8 | Section başlıkları `label-caps` | "SAAT", "GÖREV" — uppercase, harf aralığı. |
-
-## 10. Referans Repo Kullanımı
-
-Agent'ın bu repoları nasıl kullanacağı:
-
-| Repo | Kullanım Şekli | Ne Zaman |
-|---|---|---|
-| **google-labs-code/design.md** | Bu DESIGN.md dosyası formatını izler. Her PR'da `npx @google/design.md lint DESIGN.md` çalıştırılır, kontrast/token regression kontrolü yapılır.【turn3fetch1】 | Her design token değişikliğinde |
-| **Leonxlnx/taste-skill** | `design-taste-frontend` skill'i agent'a yüklenir. Dial'lar (4/3/5) SKILL.md içinde sabitlenir. Em-dash yasağı uygulanır. | UI kodu yazılmadan önce skill install |
-| **JCarterJohnson/vibecoded-design-tells** | `unslop-ui` skill'in tell kataloğu, Bölüm 9 kara listesinin kaynağı. CI'da `devibe_scan.py` scanner çalıştırılabilir (opsiyonel).【turn3fetch0】 | UI PR'larında audit |
-| **Chainlift/liftkit** | Spacing token yaklaşımı (ilişkisel) referans alınır. Component'leri doğrudan kullanılmaz (React Native değil, CSS). | Spacing sistemi genişletildiğinde referans |
-| **wundercorp/awesome-components** | Ekran implementasyonu öncesi, ilgili component (time picker, toggle, step counter) için prompt/screenshot referansı aranır.【turn0search21】 | Yeni component yazılmadan önce referans arama |
-
-**Önemli:** Bu repolar **kod kopyalama kaynağı değil, karar referansı**. Agent, bir component yazmadan önce awesome-components'te benzerini arayıp referans alır, ama kodu LibreWake design token'larına göre yazar.
-
-## 11. Dark/Light Mode Stratejisi
-
-**Karanlık öncelikli.** Light mode V2'de eklenecek; MVP'de sadece dark. Bu karar, alarm uygulamasının gece kullanım bağlamından gelir. Light mode eklendiğinde:
-- `ink` ↔ `#F7F5F2` (warm limestone, design.md örneğinden ilham)【turn3fetch1】
-- `text-primary` ↔ `#1A1C1E`
-- `accent` aynı kalır (amber, her iki modda çalışır)
-
-## 12. Accessibility
-
-- **Kontrast:** Tüm metin/bg kombinasyonları WCAG AA (4.5:1). design.md CLI ile doğrulanır.
-- **Touch target:** Minimum 48x48px. Toggle, gün chip, CTA.
-- **Haptics:** Görev tamamlama + yanlış cevap'ta hafif vibration (expo-haptics). Sesli uyarı yok.
-- **Font scaling:** Sistem font boyutu takip edilir, ama clock display sabit (layout bozulmasını engellemek için).
-- **Screen reader:** Her interaktif öğe için `accessibilityLabel`. Mission akışında ilerleme duyurulur.
-
----
-
-**İş Analisti Notu:**
-
-Bu DESIGN.md, agent'a **ne görsel kararlar alacağını** söyler. PRD'deki her ekran için layout, component, state ve animasyon tanımlandı. AI Slop kara listesi negatif kısıt olarak netleştirildi. Referans repoların kullanım şekli belirlendi.
-
-Bir sonraki adım **AGENTS.md** olacak — orada branch stratejisi, klasör yapısı, her görev için branch açma protokolü, commit/PR formatı ve bu dokümanları nasıl okuyup uygulayacağı kurallarını yazacağız. Agent'ın PRD + DESIGN'ı referans alarak kod yazma iş akışı orada netleşecek.
-
-Eğer bu DESIGN'da renk paleti, font seçimi veya herhangi bir ekran layout'unda değişiklik istersen, AGENTS.md'ye geçmeden önce netleştirelim — çünkü agent bu token'ları sabit kabul edecek.
+- Purple or blue gradients, any gradient fill, glassmorphism, blur.
+- Shadows or `elevation`.
+- Cards inside cards.
+- Stock icon libraries used as-is (Lucide, MaterialIcons, etc.). Glyphs are drawn here.
+- Default React Native UI look: bordered `TextInput`, `TouchableOpacity` fade, platform
+  `Switch`.
+- Emoji as icons or decoration.
+- Centered-everything layouts. Text is left-aligned. Only the big number may center
+  within its block.
+- Hard-coded colors, sizes, or font names outside `src/shared/theme/`.
+- Lorem ipsum, "Click here", or any placeholder copy.
