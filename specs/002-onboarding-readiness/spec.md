@@ -8,6 +8,15 @@
 
 **Input**: User description: "Onboarding and readiness. Make sure every alarm can actually ring on the user's phone, and earn the user's trust on first launch (constitution Principles II and VI): first-launch onboarding that explains each ringing permission before asking; battery and manufacturer guidance, including Xiaomi/MIUI Autostart (verified: with it off, boot broadcasts are not delivered and alarms are lost after a reboot until the app is opened); a test alarm through the real ring path; a 'Ready?' line on home that names the single most important problem and offers one fix, replacing the 001 permission notice; skippable, resumable, never blocks setting an alarm."
 
+## Clarifications
+
+### Session 2026-12-04
+
+- Q: How should onboarding flow? → A: One step per screen: one or two sentences of explanation plus one action. Satisfied or inapplicable steps are skipped.
+- Q: Should the readiness line show when everything is fine? → A: Yes, always. When fine it says the alarms will ring and when the last successful test was.
+- Q: How insistent is the onboarding test alarm? → A: Offered as the main action of the last step, with a quiet "Not now". If no test ever succeeded, the readiness line gently suggests one once everything else is fine.
+- Q: What does fixing a low alarm volume do? → A: Only when the user taps the fix, the app raises the alarm volume to 70%. It never changes the volume by itself.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A first launch that sets the phone up for alarms (Priority: P1)
@@ -74,7 +83,8 @@ At the top of home, one sentence tells the user either that their alarms can rin
 
 **Acceptance Scenarios**:
 
-1. **Given** everything is in order, **When** the user opens home, **Then** the readiness line says the alarms will ring, in the "ready" style.
+1. **Given** everything is in order, **When** the user opens home, **Then** the readiness line says the alarms will ring, in the "ready" style, together with when the last successful test was.
+6. **Given** everything is in order but no test has ever succeeded, **When** the user opens home, **Then** the readiness line suggests running a test alarm, with the test as its action.
 2. **Given** one or more problems, **When** the user opens home, **Then** only the most important problem is shown, with one action that fixes it or opens the place to fix it.
 3. **Given** the alarm volume is muted or very low, **When** the user opens home, **Then** the readiness line says so, and its action raises the alarm volume to a sensible level or opens volume settings.
 4. **Given** the user fixes the problem outside the app, **When** they return, **Then** the line updates without a restart.
@@ -116,7 +126,9 @@ A user who skipped onboarding, or changed phones, can open it again from home an
 
 **Onboarding**
 - **FR-001**: On first launch, the app MUST show onboarding before home. It MUST open with a short introduction stating that the app is free, has no ads, works offline, and keeps everything on the phone.
-- **FR-002**: Each onboarding step that concerns a permission or setting MUST explain, in at most two sentences, what goes wrong without it, before any system prompt or settings screen opens.
+- **FR-002**: Onboarding MUST show one step per screen.
+  - Each permission or setting step explains, in at most two sentences, what goes wrong without it, before any system prompt or settings screen opens.
+  - Each step offers one main action and a quiet skip.
 - **FR-003**: Onboarding MUST cover, in this order, every item from FR-010 that applies to the phone.
 - **FR-004**: Steps that are already satisfied, or that do not apply to this Android version or manufacturer, MUST NOT be shown.
 - **FR-005**: Every step MUST be skippable. Onboarding as a whole MUST be skippable from any step and MUST never block setting an alarm.
@@ -138,15 +150,21 @@ A user who skipped onboarding, or changed phones, can open it again from home an
 
 **Test alarm**
 - **FR-012**: The user MUST be able to start a test alarm from the last onboarding step and from home. It rings about one minute later through the same ring path as a real alarm.
+  - In onboarding, the test is the main action of the last step, with a quiet "Not now".
+  - If no test has ever succeeded, then once every FR-010 item is fine, the readiness line suggests running one, with the test as its action.
 - **FR-013**: A test alarm MUST NOT appear in the alarm list and MUST NOT affect real alarms, their schedule, or their snooze.
 - **FR-014**: The ring screen of a test alarm MUST say that it is a test. Stopping a test alarm MUST record a successful test, with the time it was stopped.
 - **FR-015**: A pending test alarm MUST be cancellable. A test MUST NOT start while a real alarm is ringing or snoozed. If a real alarm falls due, it MUST take precedence and the test is cancelled.
 
 **Readiness**
-- **FR-016**: Home MUST show one readiness sentence at the top. It either says the alarms will ring, or names the single highest-priority open item from FR-010 with one action that fixes it or opens its settings.
+- **FR-016**: Home MUST always show one readiness sentence at the top. It does one of two things:
+  - When everything is fine, it says the alarms will ring and when the last successful test was.
+  - Otherwise, it names the single highest-priority open item from FR-010, with one action that fixes it or opens its settings.
 - **FR-017**: Readiness MUST be re-evaluated when the app returns to the foreground and after any fix action.
 - **FR-018**: The readiness line MUST replace the plain permission notice from feature 001. The two MUST NOT both be shown.
-- **FR-019**: Alarm volume MUST count as an open item when it is zero or below 30% of its maximum. The fix action raises it to 70% of maximum, or opens volume settings if that is not possible.
+- **FR-019**: Alarm volume MUST count as an open item when it is zero or below 30% of its maximum.
+  - The fix action raises it to 70% of maximum, or opens volume settings if that is not possible.
+  - The app changes the volume only when the user taps the fix, never on its own.
 - **FR-020**: If readiness cannot be determined, the line MUST be hidden rather than claim the alarms will ring.
 
 **Foundation**
