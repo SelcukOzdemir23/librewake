@@ -26,7 +26,7 @@ US5 reopen onboarding.
 
 - [ ] T003 [P] Write `BootEvidenceTest.kt`, then implement `modules/alarm-core/android/src/main/java/app/librewake/alarmcore/BootEvidence.kt`. It derives `autostartFailed` from `data-model.md` `BootEvidence.firstSeenBootCount`, `BootEvidence.receiverBootCount` and `BootEvidence.lastCheckedBootCount`, with no false alarm right after install.
 - [ ] T004 [P] Write `ManufacturersTest.kt`, then implement `Manufacturers.kt`: profile table, matching on manufacturer and brand, and screen candidates per research R3. Resolution falls back to the app details page.
-- [ ] T005 Extend `AlarmStore.kt` with versioned JSON records for `data-model.md` OnboardingProgress (`OnboardingProgress.status`, `OnboardingProgress.steps`, `OnboardingProgress.updatedAt`), ManufacturerConfirmation (`ManufacturerConfirmation.autostartConfirmed`, `ManufacturerConfirmation.confirmedAt`), BootEvidence, and TestAlarm (`TestAlarm.state`, `TestAlarm.at`, `TestAlarm.lastSuccessAt`).
+- [ ] T005 Extend `AlarmStore.kt` with versioned JSON records for `data-model.md` OnboardingProgress (`OnboardingProgress.status`, `OnboardingProgress.steps`, `OnboardingProgress.updatedAt`), ManufacturerConfirmation (`ManufacturerConfirmation.family`, `ManufacturerConfirmation.autostartConfirmed`, `ManufacturerConfirmation.confirmedAt`), BootEvidence, and TestAlarm (`TestAlarm.state`, `TestAlarm.at`, `TestAlarm.lastSuccessAt`).
 - [ ] T006 Update `BootReceiver.kt` to record `receiverBootCount`. Update the module's `OnCreate` to set `firstSeenBootCount` once and to update `lastCheckedBootCount`.
 - [ ] T007 Implement `Readiness.kt`. It gathers the facts in `contracts/alarm-core-additions.md` ReadinessFacts: the 001 permissions, battery exemption, autostart state (evidence plus confirmation), alarm volume, and test info.
 - [ ] T008 Add to `AlarmCoreModule.kt`, `modules/alarm-core/index.ts`, `src/AlarmCore.types.ts` and the Jest fake (`modules/alarm-core/__mocks__/index.ts`): `getReadiness`, `openReadinessFix`, `raiseAlarmVolume`, `confirmAutostart`, `getOnboarding`, `saveOnboarding`, and the `onReadinessChanged` event.
@@ -41,7 +41,7 @@ US5 reopen onboarding.
 
 - [ ] T011 [P] [US1] Write `src/features/onboarding/__tests__/buildSteps.test.ts`, then implement `src/features/onboarding/buildSteps.ts`. It turns facts and progress into the visible steps: satisfied or inapplicable steps are skipped (FR-004), and the order follows FR-003.
 - [ ] T012 [P] [US1] Write `src/features/onboarding/useOnboarding.ts`, which loads and saves `data-model.md` OnboardingProgress and handles the status transitions.
-- [ ] T013 [US1] Write the step components in `src/features/onboarding/steps/`: `IntroStep.tsx` and `PermissionStep.tsx` (notifications, exact alarms, full screen, overlay). Each has one or two sentences, one main action and a quiet skip. Notifications use the runtime request; the others use `openReadinessFix`.
+- [ ] T013 [US1] Write the step components in `src/features/onboarding/steps/`: `IntroStep.tsx` and `PermissionStep.tsx` (notifications, exact alarms, full screen, overlay). Each has one or two sentences, one main action and a quiet skip. Notifications use the runtime request. If the permission is denied permanently, the step opens the app's notification settings instead and says in one sentence where to tap (spec edge case). The others use `openReadinessFix`.
 - [ ] T014 [US1] Write `app/onboarding.tsx`: one step per screen, a step indicator, a re-check on return from settings (`AppState` active), and skip-all.
 - [ ] T015 [US1] Update `app/_layout.tsx` to redirect to `/onboarding` while `OnboardingProgress.status` is `not_started` or `in_progress`. It never blocks home after a skip (FR-005).
 - [ ] T016 [US1] Write the component test `src/features/onboarding/__tests__/OnboardingFlow.test.tsx`. Cover: the intro shows first, granted steps are skipped, skipping one step moves on, skip-all lands on home, and progress resumes after a remount.
@@ -72,6 +72,7 @@ US5 reopen onboarding.
   - When fine: "ready" style with the last test time.
   - When something is open: the item's sentence, one fix slot, and the test suggestion where it applies.
   - Volume fix: `raiseAlarmVolume`, falling back to `openReadinessFix('volume')`.
+  - Readiness is re-evaluated right after any in-app fix (FR-017).
 - [ ] T025 [US4] Replace `PermissionNotice` with `ReadinessLine` in `app/index.tsx`. Delete `src/features/permissions/` and its tests (FR-018), and keep `requestNotificationsIfNeeded` in readiness.
 - [ ] T026 [US4] Write the component test `ReadinessLine.test.tsx`. Cover: the ready line with the last test time, each item's copy and action, volume raise with fallback, hidden when the facts are unknown, and the test suggestion.
 
@@ -83,7 +84,7 @@ US5 reopen onboarding.
 ## Phase 8: Polish
 
 - [ ] T029 [P] Update `docs/ROADMAP.md` (002 status), `docs/DECISIONS.md` (boot evidence, test alarm as a reserved occurrence), and the README feature list.
-- [ ] T030 Device checks from quickstart.md, recorded in `specs/002-onboarding-readiness/checklists/device-validation.md`. These include closing 001 row 5: restart with Autostart on, before unlock.
+- [ ] T030 Device checks from quickstart.md, recorded in `specs/002-onboarding-readiness/checklists/device-validation.md`. These include closing 001 row 5 (restart with Autostart on, before unlock) and timing SC-001: onboarding under 90 s without the test, under 3 min with it.
 - [ ] T031 Final gates: `npm ci && npx tsc --noEmit && npm run lint && npm test && (cd android && ./gradlew :alarm-core:testDebugUnitTest assembleRelease)`.
 
 ## Dependencies
