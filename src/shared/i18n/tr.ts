@@ -5,9 +5,9 @@ import type { Catalog } from './en';
  * {timeSuffix} is the locative suffix after a time ('de/'da/'te/'ta), see trSuffix.ts.
  */
 export const tr: Catalog = {
-  'home.next.today': 'Bugün [[time]]{timeSuffix} kalkıyorsun. {duration} sonra.',
-  'home.next.tomorrow': 'Yarın [[time]]{timeSuffix} kalkıyorsun. {duration} uykun var.',
-  'home.next.weekday': '{weekday} [[time]]{timeSuffix} kalkıyorsun. {duration} sonra.',
+  'home.next.today': 'Sonraki alarm bugün [[time]]{timeSuffix}. {duration} sonra çalacak.',
+  'home.next.tomorrow': 'Sonraki alarm yarın [[time]]{timeSuffix}. {duration} sonra çalacak.',
+  'home.next.weekday': 'Sonraki alarm {weekday} [[time]]{timeSuffix}. {duration} sonra çalacak.',
   'home.next.snoozed': 'Ertelendi. [[time]]{timeSuffix} tekrar çalacak, {duration} sonra.',
   'home.none': 'Açık alarm yok. [[add]]',
   'home.none.add': 'Bir tane kur',
@@ -40,6 +40,7 @@ export const tr: Catalog = {
   'editor.saved': 'Tamam, {duration} sonra çalacak.',
   'editor.delete': 'Alarmı sil',
   'editor.close': 'Kaydetmeden kapat',
+  'editor.hint': 'Değiştirmek için vurgulu kısımlara dokun.',
   'editor.slot.time.a11y': 'Alarm saatini değiştir, şu an {value}',
   'editor.slot.days.a11y': 'Tekrar günlerini değiştir, şu an {value}',
   'editor.slot.snooze.a11y': 'Ertelemeyi değiştir, şu an {value}',

@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { Segment } from '@/src/shared/i18n';
-import { slotUnderline, touchTarget, typography, type TypeVariant } from '@/src/shared/theme/tokens';
+import { slotUnderline, type TypeVariant } from '@/src/shared/theme/tokens';
 import { useTheme } from '@/src/shared/theme/useTheme';
 import { Text } from './Text';
 
@@ -27,20 +27,24 @@ function Slot({ text, a11yLabel, onPress, testID, variant, color }: SlotProps & 
   color: SentenceProps['color'];
 }) {
   const { colors } = useTheme();
-  const lineHeight = typography[variant].lineHeight;
-  const extra = Math.max(0, (touchTarget - lineHeight) / 2);
+  // Grow the touch area only into half of the row gap, so stacked lines never overlap.
+  const extra = slotUnderline.rowGap / 2;
   return (
     <Pressable
       testID={testID}
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={a11yLabel}
-      hitSlop={{ top: extra, bottom: extra, left: 4, right: 4 }}
-      style={[styles.slot, { borderBottomColor: colors[color ?? 'ink'] }]}
+      hitSlop={{ top: extra, bottom: extra, left: 2, right: 2 }}
+      style={({ pressed }) => [
+        styles.slot,
+        { backgroundColor: pressed ? colors.line : colors.slot },
+      ]}
     >
       <Text variant={variant} color={color}>
         {text}
       </Text>
+      <View style={[styles.underline, { backgroundColor: colors[color ?? 'ink'] }]} />
     </Pressable>
   );
 }
@@ -93,12 +97,22 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    alignItems: 'flex-end',
+    alignItems: 'center',
+    rowGap: slotUnderline.rowGap,
   },
   slot: {
-    borderBottomWidth: slotUnderline.width,
-    paddingBottom: slotUnderline.offset,
-    marginBottom: -(slotUnderline.width + slotUnderline.offset),
+    borderRadius: slotUnderline.radius,
+    paddingHorizontal: slotUnderline.padX,
+    paddingTop: slotUnderline.padY,
+    paddingBottom: slotUnderline.padY + slotUnderline.width,
+  },
+  underline: {
+    position: 'absolute',
+    left: slotUnderline.padX,
+    right: slotUnderline.padX,
+    bottom: slotUnderline.padY,
+    height: slotUnderline.width,
+    borderRadius: slotUnderline.width / 2,
   },
   srOnly: {
     position: 'absolute',

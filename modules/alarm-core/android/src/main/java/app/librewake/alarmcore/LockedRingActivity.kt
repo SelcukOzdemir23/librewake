@@ -108,11 +108,17 @@ class LockedRingActivity : Activity() {
           text = getString(R.string.locked_snooze, minutes)
           typeface = font("Archivo-SemiBold")
           setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
-          setTextColor(color(R.color.lw_ink_dim))
-          gravity = Gravity.CENTER_VERTICAL
-          minHeight = dp(48f).toInt()
+          setTextColor(color(R.color.lw_ink))
+          gravity = Gravity.CENTER
+          minHeight = dp(52f).toInt()
+          background =
+            GradientDrawable().apply {
+              cornerRadius = dp(12f)
+              setStroke(dp(2f).toInt(), color(R.color.lw_ink))
+            }
           setOnClickListener { snoozeAlarm() }
-        }
+        },
+        LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(32f).toInt() },
       )
     }
 

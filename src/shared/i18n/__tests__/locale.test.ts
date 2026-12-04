@@ -41,6 +41,6 @@ describe('time formatting (FR-029)', () => {
       .sentence('home.next.tomorrow', { ...tr.timeParams(7, 0), duration: '7 saat 20 dakika' })
       .map((s) => (s.kind === 'text' ? s.text : '07:00'))
       .join('');
-    expect(text).toBe("Yarın 07:00'de kalkıyorsun. 7 saat 20 dakika uykun var.");
+    expect(text).toBe("Sonraki alarm yarın 07:00'de. 7 saat 20 dakika sonra çalacak.");
   });
 });

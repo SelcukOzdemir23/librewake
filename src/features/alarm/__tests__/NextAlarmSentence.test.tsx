@@ -32,21 +32,21 @@ describe('NextAlarmSentence', () => {
   it('tomorrow: names the time and the sleep left', async () => {
     await show([alarm({})], monday2340);
     expect(
-      screen.getByLabelText("You're up at 07:00 tomorrow. That's 7 h 20 min of sleep."),
+      screen.getByLabelText('Next alarm tomorrow at 07:00. Rings in 7 h 20 min.'),
     ).toBeOnTheScreen();
     expect(sentenceOf()).toBeTruthy();
   });
 
   it('today: uses "in" for the remaining time', async () => {
     await show([alarm({ hour: 9, minute: 30 })], new Date(2026, 11, 7, 8, 0));
-    expect(screen.getByLabelText("You're up at 09:30 today. That's in 1 h 30 min.")).toBeOnTheScreen();
+    expect(screen.getByLabelText('Next alarm today at 09:30. Rings in 1 h 30 min.')).toBeOnTheScreen();
   });
 
   it('later in the week: names the weekday', async () => {
     // Weekend alarm seen on Monday night → Saturday.
     await show([alarm({ repeatDays: [6, 7] })], monday2340);
     expect(
-      screen.getByLabelText("You're up at 07:00 on Saturday. That's in 4 d 7 h."),
+      screen.getByLabelText('Next alarm on Saturday at 07:00. Rings in 4 d 7 h.'),
     ).toBeOnTheScreen();
   });
 
@@ -55,7 +55,7 @@ describe('NextAlarmSentence', () => {
       [alarm({ id: 'off', hour: 6, enabled: false }), alarm({ id: 'on', hour: 8 })],
       monday2340,
     );
-    expect(screen.getByLabelText(/up at 08:00 tomorrow/)).toBeOnTheScreen();
+    expect(screen.getByLabelText(/tomorrow at 08:00/)).toBeOnTheScreen();
   });
 
   it('none: says nothing is on and offers to set one', async () => {

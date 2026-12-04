@@ -63,7 +63,8 @@ export function RingScreen() {
         styles.container,
         {
           backgroundColor: colors.bg,
-          paddingTop: insets.top + spacing[8],
+          // Leave room for the alarm notification banner Android may show on top.
+          paddingTop: insets.top + BANNER_SPACE,
           paddingBottom: insets.bottom + spacing[5],
         },
       ]}
@@ -73,6 +74,15 @@ export function RingScreen() {
           {formatTime(now.getHours(), now.getMinutes())}
         </Text>
         {ring?.label ? <Text variant="sentenceM">{ring.label}</Text> : null}
+        {ring?.snoozeAvailable && snoozeMinutes != null ? (
+          <View style={styles.snooze}>
+            <Button
+              variant="secondary"
+              label={t('ring.snooze', { minutes: snoozeMinutes })}
+              onPress={() => run(() => AlarmCore.snooze())}
+            />
+          </View>
+        ) : null}
       </View>
 
       <View style={styles.bottom}>
@@ -80,13 +90,6 @@ export function RingScreen() {
           <Text variant="body" color="danger" accessibilityLiveRegion="polite">
             {t('error.generic')}
           </Text>
-        ) : null}
-        {ring?.snoozeAvailable && snoozeMinutes != null ? (
-          <Button
-            variant="quiet"
-            label={t('ring.snooze', { minutes: snoozeMinutes })}
-            onPress={() => run(() => AlarmCore.snooze())}
-          />
         ) : null}
         <HoldButton
           label={t('ring.stop.hint')}
@@ -98,6 +101,9 @@ export function RingScreen() {
   );
 }
 
+/** Height of a heads-up notification, so it never covers the time. */
+const BANNER_SPACE = 120;
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -106,6 +112,9 @@ const styles = StyleSheet.create({
   },
   top: {
     gap: spacing[3],
+  },
+  snooze: {
+    marginTop: spacing[7],
   },
   bottom: {
     gap: spacing[3],

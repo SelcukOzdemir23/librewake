@@ -13,7 +13,7 @@ export interface NextAlarmSentenceProps {
   onAdd: () => void;
 }
 
-/** "Yarın 07:00'de kalkıyorsun. 7 saat 20 dakika uykun var." (FR-018). */
+/** "Sonraki alarm yarın 07:00'de. 7 saat 20 dakika sonra çalacak." (FR-018). */
 export function NextAlarmSentence({ alarms, ring, now, onEdit, onAdd }: NextAlarmSentenceProps) {
   const i18n = useI18n();
   const { t, sentence, formatTime, timeParams } = i18n;

@@ -63,6 +63,9 @@ export function EditorSentence({ alarm, onChange }: EditorSentenceProps) {
           },
         }}
       />
+      <Text variant="caption" color="inkDim" style={styles.hint}>
+        {t('editor.hint')}
+      </Text>
 
       <BottomSheet
         visible={sheet === 'time'}
@@ -159,5 +162,6 @@ const styles = StyleSheet.create({
   },
   hint: {
     flex: 1,
+    marginTop: spacing[4],
   },
 });

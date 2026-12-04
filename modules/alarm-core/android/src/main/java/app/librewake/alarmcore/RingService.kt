@@ -18,6 +18,7 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import android.provider.Settings
+import android.util.Log
 import androidx.core.app.ServiceCompat
 
 /**
@@ -67,6 +68,7 @@ class RingService : Service() {
       stopSelf()
       return START_NOT_STICKY
     }
+    Log.i(AlarmEngine.TAG, "ring service: alerting")
     Notifications.ensureChannels(this)
     Notifications.clearSnoozed(this)
     ServiceCompat.startForeground(
@@ -166,6 +168,7 @@ class RingService : Service() {
   }
 
   override fun onDestroy() {
+    Log.i(AlarmEngine.TAG, "ring service: stopped")
     handler.removeCallbacksAndMessages(null)
     player?.let {
       try {

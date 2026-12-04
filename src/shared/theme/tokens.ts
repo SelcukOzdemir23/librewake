@@ -9,6 +9,7 @@ export type ColorName =
   | 'ink'
   | 'inkDim'
   | 'line'
+  | 'slot'
   | 'onMission'
   | 'onMissionDim'
   | 'missionLight'
@@ -27,6 +28,7 @@ export const palettes: { light: Palette; dark: Palette } = {
     ink: '#1E2230',
     inkDim: '#5C6372',
     line: '#D9DDE3',
+    slot: '#DCE3EE',
     onMission: '#161A24',
     onMissionDim: '#4A4330',
     missionLight: '#FFCF3F',
@@ -42,6 +44,7 @@ export const palettes: { light: Palette; dark: Palette } = {
     ink: '#F1F2F6',
     inkDim: '#9CA3B6',
     line: '#2C3146',
+    slot: '#2E3550',
     onMission: '#161A24',
     onMissionDim: '#3F3A2A',
     missionLight: '#E9BC33',
@@ -143,4 +146,4 @@ export const motion = {
 } as const;
 
 /** Underline used by sentence slots (DESIGN.md §5). */
-export const slotUnderline = { width: 3, offset: 2 } as const;
+export const slotUnderline = { width: 2, padX: 6, padY: 3, radius: 6, rowGap: 8 } as const;

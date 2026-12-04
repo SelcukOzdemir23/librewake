@@ -1,6 +1,7 @@
 package app.librewake.alarmcore
 
 import android.content.Context
+import android.util.Log
 import java.time.ZoneId
 import java.time.ZonedDateTime
 
@@ -68,6 +69,7 @@ class AlarmEngine(context: Context) {
       val planned = Planner.plan(store.alarms(), store.occurrences(), now())
       val late = store.lateRing()
       val trigger = if (late != null && (planned == null || late.at <= planned.at)) late else planned
+      Log.i(TAG, "reschedule -> ${trigger?.let { "at=${it.at} ids=${it.alarmIds.size} snooze=${it.isSnooze}" } ?: "none"}")
       store.write(trigger = trigger, clearTrigger = trigger == null, computedAt = System.currentTimeMillis())
       scheduler.schedule(trigger)
       return trigger
@@ -82,6 +84,7 @@ class AlarmEngine(context: Context) {
     synchronized(LOCK) {
       val trigger = store.pendingTrigger()
       val nowMs = System.currentTimeMillis()
+      Log.i(TAG, "trigger fired: pending=${trigger?.at} now=$nowMs")
       if (trigger == null || trigger.at > nowMs + EARLY_TOLERANCE_MS) {
         reschedule()
         return null
@@ -101,6 +104,7 @@ class AlarmEngine(context: Context) {
   /** Starts a ring for [alarmIds] (also used for a late ring after boot). */
   fun startRing(alarmIds: List<String>, scheduledAt: Long, isSnooze: Boolean): RingState? {
     synchronized(LOCK) {
+      Log.i(TAG, "ring start: ids=${alarmIds.size} snooze=$isSnooze")
       val transition = RingLogic.startRing(store.occurrences(), alarmIds, scheduledAt, isSnooze)
       val alarms = RingLogic.endRing(store.alarms(), transition.ended)
       store.write(alarms = alarms, occurrences = transition.occurrences)
@@ -121,6 +125,7 @@ class AlarmEngine(context: Context) {
     synchronized(LOCK) {
       val decision =
         BootDecision.decide(store.alarms(), store.occurrences(), store.lastComputedAt(), now())
+      Log.i(TAG, "system event: late=${decision.lateRing.size} missed=${decision.missed.size}")
       val alarms = BootDecision.applyMissed(store.alarms(), decision.missed)
       // Missed snoozes end; their ring is over.
       val missedIds = decision.missed.map { it.id }.toSet()
@@ -159,6 +164,7 @@ class AlarmEngine(context: Context) {
   fun stop() {
     synchronized(LOCK) {
       val transition = RingLogic.stop(store.occurrences())
+      Log.i(TAG, "stop: ended=${transition.ended.size}")
       val alarms = RingLogic.endRing(store.alarms(), transition.ended)
       store.write(alarms = alarms, occurrences = transition.occurrences)
       reschedule()
@@ -170,6 +176,7 @@ class AlarmEngine(context: Context) {
   fun snooze(): Long {
     synchronized(LOCK) {
       val primary = ringState()?.alarm
+      Log.i(TAG, "snooze requested: minutes=${primary?.snoozeMinutes}")
       val transition = RingLogic.snooze(store.occurrences(), primary, System.currentTimeMillis())
       store.write(occurrences = transition.occurrences)
       reschedule()
@@ -186,6 +193,8 @@ class AlarmEngine(context: Context) {
   private fun notFound(id: String) = AlarmCoreException(ErrorCode.NOT_FOUND, "no alarm $id")
 
   companion object {
+    /** Local logcat only; no user data beyond counts and times. */
+    const val TAG = "LibreWake"
     val LOCK = Any()
 
     /** setAlarmClock may deliver slightly early; anything later than this is stale. */

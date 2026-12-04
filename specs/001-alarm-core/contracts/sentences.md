@@ -10,9 +10,9 @@ Sentences follow DESIGN.md §1 and §5.
 
 | Key | TR | EN |
 |---|---|---|
-| `home.next.today` | Bugün [[time]]'de kalkıyorsun. {duration} sonra. | You're up at [[time]] today. That's in {duration}. |
-| `home.next.tomorrow` | Yarın [[time]]'de kalkıyorsun. {duration} uykun var. | You're up at [[time]] tomorrow. That's {duration} of sleep. |
-| `home.next.weekday` | {weekday} [[time]]'de kalkıyorsun. | You're up at [[time]] on {weekday}. |
+| `home.next.today` | Sonraki alarm bugün [[time]]'de. {duration} sonra çalacak. | Next alarm today at [[time]]. Rings in {duration}. |
+| `home.next.tomorrow` | Sonraki alarm yarın [[time]]'de. {duration} sonra çalacak. | Next alarm tomorrow at [[time]]. Rings in {duration}. |
+| `home.next.weekday` | Sonraki alarm {weekday} [[time]]'de. {duration} sonra çalacak. | Next alarm on {weekday} at [[time]]. Rings in {duration}. |
 | `home.none` | Kurulu alarm yok. [[add]] | No alarm is set. [[add]] |
 | `home.empty` | Henüz alarm yok. İlkini kuralım mı? | No alarms yet. Shall we set the first one? |
 | `editor.sentence` | [[days]] [[time]]'de çal, [[snooze]]. [[label]] | Ring at [[time]] [[days]], [[snooze]]. [[label]] |

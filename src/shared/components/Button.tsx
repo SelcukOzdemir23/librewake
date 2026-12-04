@@ -6,14 +6,14 @@ import { Text } from './Text';
 export interface ButtonProps {
   label: string;
   onPress: () => void;
-  variant?: 'primary' | 'quiet';
+  variant?: 'primary' | 'secondary' | 'quiet';
   disabled?: boolean;
   accessibilityLabel?: string;
   accessibilityHint?: string;
   testID?: string;
 }
 
-/** Primary (ink fill) or quiet (text only). At most one primary per screen. */
+/** Primary (ink fill), secondary (ink outline) or quiet (text). At most one primary per screen. */
 export function Button({
   label,
   onPress,
@@ -25,6 +25,7 @@ export function Button({
 }: ButtonProps) {
   const { colors } = useTheme();
   const primary = variant === 'primary';
+  const secondary = variant === 'secondary';
   return (
     <Pressable
       testID={testID}
@@ -36,14 +37,15 @@ export function Button({
       accessibilityState={{ disabled }}
       style={({ pressed }) => [
         styles.base,
-        primary ? styles.primary : styles.quiet,
+        primary || secondary ? styles.primary : styles.quiet,
         primary && { backgroundColor: disabled ? colors.line : colors.ink },
+        secondary && [styles.secondary, { borderColor: disabled ? colors.line : colors.ink }],
         pressed && !disabled && styles.pressed,
       ]}
     >
       <Text
-        variant={primary ? 'title' : 'label'}
-        color={primary ? (disabled ? 'inkDim' : 'bg') : 'inkDim'}
+        variant={primary || secondary ? 'title' : 'label'}
+        color={primary ? (disabled ? 'inkDim' : 'bg') : secondary ? 'ink' : 'inkDim'}
       >
         {label}
       </Text>
@@ -61,6 +63,9 @@ const styles = StyleSheet.create({
     borderRadius: radius.button,
     paddingHorizontal: spacing[5],
     alignItems: 'center',
+  },
+  secondary: {
+    borderWidth: 2,
   },
   quiet: {
     paddingHorizontal: spacing[1],

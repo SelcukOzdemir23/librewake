@@ -3,9 +3,9 @@
  * {name} = plain value, [[name]] = tappable slot (contracts/sentences.md).
  */
 export const en = {
-  'home.next.today': "You're up at [[time]] today. That's in {duration}.",
-  'home.next.tomorrow': "You're up at [[time]] tomorrow. That's {duration} of sleep.",
-  'home.next.weekday': "You're up at [[time]] on {weekday}. That's in {duration}.",
+  'home.next.today': 'Next alarm today at [[time]]. Rings in {duration}.',
+  'home.next.tomorrow': 'Next alarm tomorrow at [[time]]. Rings in {duration}.',
+  'home.next.weekday': 'Next alarm on {weekday} at [[time]]. Rings in {duration}.',
   'home.next.snoozed': 'Snoozed. Ringing again at [[time]], in {duration}.',
   'home.none': 'No alarm is on. [[add]]',
   'home.none.add': 'Set one',
@@ -38,6 +38,7 @@ export const en = {
   'editor.saved': 'Done. It rings in {duration}.',
   'editor.delete': 'Delete alarm',
   'editor.close': 'Close without saving',
+  'editor.hint': 'Tap a highlighted part to change it.',
   'editor.slot.time.a11y': 'Change alarm time, now {value}',
   'editor.slot.days.a11y': 'Change repeat days, now {value}',
   'editor.slot.snooze.a11y': 'Change snooze, now {value}',
