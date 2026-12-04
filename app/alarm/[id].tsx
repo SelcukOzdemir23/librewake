@@ -110,7 +110,7 @@ export default function AlarmEditor() {
           </Text>
         ) : null}
         {!isNew && draft ? (
-          <Button variant="quiet" label={t('editor.delete')} onPress={() => setConfirmDelete(true)} />
+          <Button variant="danger" label={t('editor.delete')} onPress={() => setConfirmDelete(true)} />
         ) : null}
         <Button label={t('editor.save')} onPress={onSave} disabled={!draft || busy} testID="save" />
       </View>

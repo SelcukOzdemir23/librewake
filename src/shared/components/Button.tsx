@@ -6,14 +6,14 @@ import { Text } from './Text';
 export interface ButtonProps {
   label: string;
   onPress: () => void;
-  variant?: 'primary' | 'secondary' | 'quiet';
+  variant?: 'primary' | 'secondary' | 'danger' | 'quiet';
   disabled?: boolean;
   accessibilityLabel?: string;
   accessibilityHint?: string;
   testID?: string;
 }
 
-/** Primary (ink fill), secondary (ink outline) or quiet (text). At most one primary per screen. */
+/** Primary (ink fill), secondary (ink outline), danger (red outline) or quiet (text). */
 export function Button({
   label,
   onPress,
@@ -26,6 +26,8 @@ export function Button({
   const { colors } = useTheme();
   const primary = variant === 'primary';
   const secondary = variant === 'secondary';
+  const danger = variant === 'danger';
+  const outlined = secondary || danger;
   return (
     <Pressable
       testID={testID}
@@ -37,15 +39,18 @@ export function Button({
       accessibilityState={{ disabled }}
       style={({ pressed }) => [
         styles.base,
-        primary || secondary ? styles.primary : styles.quiet,
+        primary || outlined ? styles.primary : styles.quiet,
         primary && { backgroundColor: disabled ? colors.line : colors.ink },
-        secondary && [styles.secondary, { borderColor: disabled ? colors.line : colors.ink }],
+        outlined && [
+          styles.secondary,
+          { borderColor: disabled ? colors.line : danger ? colors.danger : colors.ink },
+        ],
         pressed && !disabled && styles.pressed,
       ]}
     >
       <Text
-        variant={primary || secondary ? 'title' : 'label'}
-        color={primary ? (disabled ? 'inkDim' : 'bg') : secondary ? 'ink' : 'inkDim'}
+        variant={primary || outlined ? 'title' : 'label'}
+        color={primary ? (disabled ? 'inkDim' : 'bg') : danger ? 'danger' : secondary ? 'ink' : 'inkDim'}
       >
         {label}
       </Text>

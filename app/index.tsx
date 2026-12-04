@@ -99,6 +99,7 @@ export default function Home() {
             }
             onToggle={(enabled) => attempt(setEnabled(item.id, enabled))}
             onEdit={() => edit(item.id)}
+            onDelete={() => attempt(remove(item.id))}
             onRequestDelete={() => setToDelete(item)}
           />
         )}

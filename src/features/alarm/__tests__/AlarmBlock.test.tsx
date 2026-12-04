@@ -37,6 +37,7 @@ describe('AlarmBlock', () => {
         snoozedUntil={null}
         onToggle={onToggle}
         onEdit={jest.fn()}
+        onDelete={jest.fn()}
         onRequestDelete={jest.fn()}
       />,
     );
@@ -48,18 +49,44 @@ describe('AlarmBlock', () => {
   it('disabled alarms use the dashed style, enabled ones do not (FR-019)', async () => {
     await renderWithProviders(
       <>
-        <AlarmBlock alarm={alarm} snoozedUntil={null} onToggle={jest.fn()} onEdit={jest.fn()} onRequestDelete={jest.fn()} />
+        <AlarmBlock
+          alarm={alarm}
+          snoozedUntil={null}
+          onToggle={jest.fn()}
+          onEdit={jest.fn()}
+          onDelete={jest.fn()}
+          onRequestDelete={jest.fn()}
+        />
         <AlarmBlock
           alarm={{ ...alarm, id: 'off', enabled: false }}
           snoozedUntil={null}
           onToggle={jest.fn()}
           onEdit={jest.fn()}
+          onDelete={jest.fn()}
           onRequestDelete={jest.fn()}
         />
       </>,
     );
     expect(borderStyleOf('alarm-off')).toBe('dashed');
     expect(borderStyleOf('alarm-a1')).not.toBe('dashed');
+  });
+});
+
+describe('Swipe delete action', () => {
+  it('the revealed delete button deletes right away', async () => {
+    const onDelete = jest.fn();
+    await renderWithProviders(
+      <AlarmBlock
+        alarm={alarm}
+        snoozedUntil={null}
+        onToggle={jest.fn()}
+        onEdit={jest.fn()}
+        onDelete={onDelete}
+        onRequestDelete={jest.fn()}
+      />,
+    );
+    await fireEvent.press(screen.getByTestId('delete-a1', { includeHiddenElements: true }));
+    expect(onDelete).toHaveBeenCalledTimes(1);
   });
 });
 

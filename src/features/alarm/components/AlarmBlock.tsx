@@ -13,34 +13,56 @@ export interface AlarmBlockProps {
   snoozedUntil: number | null;
   onToggle: (enabled: boolean) => void;
   onEdit: () => void;
+  /** Delete right away: the swipe plus the revealed button is the confirmation. */
+  onDelete: () => void;
+  /** Ask first (screen-reader action), via the confirmation sheet. */
   onRequestDelete: () => void;
 }
 
-const SWIPE_DELETE = 96;
+/** Width of the delete action revealed behind the block. */
+const ACTION_WIDTH = 104;
+/** Swipe distance after which the action stays open. */
+const OPEN_AT = 56;
 
 /**
- * One alarm on home (FR-019): time, repeat pattern in words, label, on/off. Tap edits;
- * swiping left asks to delete (delete is also on the edit screen).
+ * One alarm on home (FR-019): time, repeat pattern in words, label, on/off.
+ * Tap edits. Swipe left reveals a large delete button; delete is also on the edit screen.
  */
-export function AlarmBlock({ alarm, snoozedUntil, onToggle, onEdit, onRequestDelete }: AlarmBlockProps) {
+export function AlarmBlock({
+  alarm,
+  snoozedUntil,
+  onToggle,
+  onEdit,
+  onDelete,
+  onRequestDelete,
+}: AlarmBlockProps) {
   const i18n = useI18n();
   const { t, formatTime } = i18n;
   const { colors, reduceMotion } = useTheme();
   const shift = useRef(new Animated.Value(0)).current;
+  const open = useRef(false);
+
+  const settle = (toOpen: boolean) => {
+    open.current = toOpen;
+    Animated.timing(shift, {
+      toValue: toOpen ? -ACTION_WIDTH : 0,
+      duration: reduceMotion ? 0 : motion.quick,
+      useNativeDriver: true,
+    }).start();
+  };
 
   const pan = useRef(
     PanResponder.create({
-      onMoveShouldSetPanResponder: (_, g) => g.dx < -12 && Math.abs(g.dx) > Math.abs(g.dy) * 2,
-      onPanResponderMove: (_, g) => shift.setValue(Math.min(0, g.dx)),
-      onPanResponderRelease: (_, g) => {
-        if (g.dx < -SWIPE_DELETE) onRequestDelete();
-        Animated.timing(shift, {
-          toValue: 0,
-          duration: reduceMotion ? 0 : motion.quick,
-          useNativeDriver: true,
-        }).start();
+      onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 12 && Math.abs(g.dx) > Math.abs(g.dy) * 2,
+      onPanResponderMove: (_, g) => {
+        const base = open.current ? -ACTION_WIDTH : 0;
+        shift.setValue(Math.max(-ACTION_WIDTH * 1.2, Math.min(0, base + g.dx)));
       },
-      onPanResponderTerminate: () => shift.setValue(0),
+      onPanResponderRelease: (_, g) => {
+        const base = open.current ? -ACTION_WIDTH : 0;
+        settle(base + g.dx < -OPEN_AT);
+      },
+      onPanResponderTerminate: () => settle(open.current),
     }),
   ).current;
 
@@ -50,52 +72,81 @@ export function AlarmBlock({ alarm, snoozedUntil, onToggle, onEdit, onRequestDel
   const disabled = !alarm.enabled;
 
   return (
-    <Animated.View {...pan.panHandlers} style={{ transform: [{ translateX: shift }] }}>
-      <View
-        style={[
-          styles.block,
-          disabled
-            ? [styles.disabled, { borderColor: colors.line }]
-            : { backgroundColor: colors.surface, borderColor: colors.line },
-        ]}
+    <View style={styles.wrap}>
+      <Pressable
+        onPress={onDelete}
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        style={[styles.action, { backgroundColor: colors.danger }]}
+        testID={`delete-${alarm.id}`}
       >
-        <Pressable
-          onPress={onEdit}
-          style={styles.main}
-          accessibilityRole="button"
-          accessibilityLabel={t('block.a11y', { time, days, label: alarm.label })}
-          accessibilityActions={[{ name: 'delete', label: t('block.delete') }]}
-          onAccessibilityAction={(e) => {
-            if (e.nativeEvent.actionName === 'delete') onRequestDelete();
-          }}
-          testID={`alarm-${alarm.id}`}
+        <Text variant="title" color="bg" align="center">
+          {t('block.delete')}
+        </Text>
+      </Pressable>
+      <Animated.View {...pan.panHandlers} style={{ transform: [{ translateX: shift }] }}>
+        <View
+          style={[
+            styles.block,
+            disabled
+              ? [styles.disabled, { borderColor: colors.line, backgroundColor: colors.bg }]
+              : { backgroundColor: colors.surface, borderColor: colors.line },
+          ]}
         >
-          <Text variant="timeL" color={disabled ? 'inkDim' : 'ink'}>
-            {time}
-          </Text>
-          <Text variant="label" color="inkDim">
-            {detail}
-          </Text>
-          {snoozedUntil != null ? (
-            <Text variant="label" color="ink">
-              {t('block.snoozed', {
-                time: formatTime(new Date(snoozedUntil).getHours(), new Date(snoozedUntil).getMinutes()),
-              })}
+          <Pressable
+            onPress={() => (open.current ? settle(false) : onEdit())}
+            style={styles.main}
+            accessibilityRole="button"
+            accessibilityLabel={t('block.a11y', { time, days, label: alarm.label })}
+            accessibilityActions={[{ name: 'delete', label: t('block.delete') }]}
+            onAccessibilityAction={(e) => {
+              if (e.nativeEvent.actionName === 'delete') onRequestDelete();
+            }}
+            testID={`alarm-${alarm.id}`}
+          >
+            <Text variant="timeL" color={disabled ? 'inkDim' : 'ink'}>
+              {time}
             </Text>
-          ) : null}
-        </Pressable>
-        <Toggle
-          testID={`toggle-${alarm.id}`}
-          value={alarm.enabled}
-          onValueChange={onToggle}
-          accessibilityLabel={t('block.toggle.a11y', { time })}
-        />
-      </View>
-    </Animated.View>
+            <Text variant="label" color="inkDim">
+              {detail}
+            </Text>
+            {snoozedUntil != null ? (
+              <Text variant="label" color="ink">
+                {t('block.snoozed', {
+                  time: formatTime(
+                    new Date(snoozedUntil).getHours(),
+                    new Date(snoozedUntil).getMinutes(),
+                  ),
+                })}
+              </Text>
+            ) : null}
+          </Pressable>
+          <Toggle
+            testID={`toggle-${alarm.id}`}
+            value={alarm.enabled}
+            onValueChange={onToggle}
+            accessibilityLabel={t('block.toggle.a11y', { time })}
+          />
+        </View>
+      </Animated.View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  wrap: {
+    borderRadius: radius.block,
+    overflow: 'hidden',
+  },
+  action: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    right: 0,
+    width: ACTION_WIDTH,
+    justifyContent: 'center',
+    borderRadius: radius.block,
+  },
   block: {
     flexDirection: 'row',
     alignItems: 'center',
