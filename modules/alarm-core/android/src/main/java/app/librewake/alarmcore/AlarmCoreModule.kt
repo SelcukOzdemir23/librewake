@@ -28,6 +28,19 @@ class AlarmCoreModule : Module() {
 
     Events("onAlarmsChanged", "onRingStateChanged")
 
+    // Some OEMs (MIUI with autostart off) block boot broadcasts entirely. Whenever the app
+    // starts, re-establish the schedule ourselves, with the same late/missed rules as boot.
+    OnCreate {
+      try {
+        val decision = engine.onSystemEvent()
+        decision.missed.forEach { Notifications.showMissed(context, it) }
+      } catch (e: AlarmCoreException) {
+        android.util.Log.w(AlarmEngine.TAG, "startup reschedule failed: ${e.code}")
+      } catch (e: Exceptions.ReactContextLost) {
+        // No context yet; the next call into the module schedules on demand.
+      }
+    }
+
     OnStartObserving {
       AlarmEvents.onAlarmsChanged = { sendEvent("onAlarmsChanged", emptyMap<String, Any?>()) }
       AlarmEvents.onRingStateChanged = { state ->
