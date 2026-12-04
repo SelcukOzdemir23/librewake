@@ -118,8 +118,16 @@ object RingLogic {
 
 /** Picks the earliest pending trigger across enabled alarms and live snoozes (research R3). */
 object Planner {
-  fun plan(alarms: List<Alarm>, occurrences: Map<String, Occurrence>, now: ZonedDateTime): Trigger? {
+  fun plan(
+    alarms: List<Alarm>,
+    occurrences: Map<String, Occurrence>,
+    now: ZonedDateTime,
+    testAt: Long? = null,
+  ): Trigger? {
     val candidates = mutableListOf<Triple<Long, String, Boolean>>()
+    if (testAt != null && occurrences[TestLogic.ID]?.isLive != true) {
+      candidates += Triple(testAt, TestLogic.ID, false)
+    }
     val byId = alarms.associateBy { it.id }
     for (occ in occurrences.values) {
       val until = occ.snoozeUntil
@@ -134,7 +142,11 @@ object Planner {
       candidates += Triple(at, alarm.id, false)
     }
     val earliest = candidates.minOfOrNull { it.first } ?: return null
-    val due = candidates.filter { it.first == earliest }
+    // A real alarm due at the same moment wins over the test (FR-015).
+    val due =
+      candidates.filter { it.first == earliest }.let { same ->
+        if (same.any { it.second != TestLogic.ID }) same.filter { it.second != TestLogic.ID } else same
+      }
     return Trigger(earliest, due.map { it.second }.distinct(), due.all { it.third })
   }
 

@@ -37,6 +37,8 @@ export interface RingState {
   snoozeAvailable: boolean;
   snoozeMinutes: number | null;
   snoozeUntil: number | null;
+  /** 002: a test alarm rides the real ring path. */
+  isTest: boolean;
 }
 
 export interface SaveResult {
@@ -54,7 +56,9 @@ export type AlarmCoreErrorCode =
   | 'LIMIT_REACHED'
   | 'SNOOZE_UNAVAILABLE'
   | 'STORAGE_FAILED'
-  | 'SCHEDULE_FAILED';
+  | 'SCHEDULE_FAILED'
+  | 'VOLUME_FAILED'
+  | 'TEST_BLOCKED';
 
 export const MAX_ALARMS = 50;
 export const MAX_LABEL_LENGTH = 40;
@@ -62,7 +66,65 @@ export const SNOOZE_MIN = 1;
 export const SNOOZE_MAX = 10;
 export const SNOOZE_DEFAULT = 5;
 
+// --- 002: readiness, onboarding, test alarm (specs/002-onboarding-readiness/contracts) ---
+
+export type ReadinessKey =
+  | 'notifications'
+  | 'exactAlarms'
+  | 'fullScreen'
+  | 'battery'
+  | 'autostart'
+  | 'overlay'
+  | 'volume';
+
+export type AutostartState = 'ok' | 'confirmed' | 'unknown' | 'failed';
+export type TestState = 'none' | 'pending' | 'ringing' | 'succeeded' | 'cancelled';
+
+export interface GrantFact {
+  applies: boolean;
+  granted: boolean;
+}
+
+export interface ReadinessFacts {
+  notifications: GrantFact;
+  exactAlarms: GrantFact;
+  fullScreen: GrantFact;
+  battery: GrantFact;
+  overlay: GrantFact;
+  autostart: { applies: boolean; family: string | null; state: AutostartState };
+  volume: { level: number; max: number };
+  test: { lastSuccessAt: number | null; state: TestState };
+}
+
+export interface TestAlarm {
+  state: TestState;
+  at: number | null;
+  lastSuccessAt: number | null;
+}
+
+export type StepKey =
+  | 'intro'
+  | 'notifications'
+  | 'exactAlarms'
+  | 'fullScreen'
+  | 'battery'
+  | 'autostart'
+  | 'overlay'
+  | 'volume'
+  | 'test';
+
+export type StepState = 'done' | 'skipped' | 'open';
+
+export interface OnboardingProgress {
+  status: 'not_started' | 'in_progress' | 'completed' | 'skipped';
+  steps: Partial<Record<StepKey, StepState>>;
+  updatedAt: number;
+}
+
+export type FixOpened = 'screen' | 'fallback' | 'none';
+
 export type AlarmCoreEvents = {
   onAlarmsChanged: (event: Record<string, never>) => void;
   onRingStateChanged: (event: { ringState: RingState | null }) => void;
+  onReadinessChanged: (event: Record<string, never>) => void;
 };

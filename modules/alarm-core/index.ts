@@ -3,10 +3,15 @@ import type {
   Alarm,
   AlarmCoreErrorCode,
   AlarmCoreEvents,
+  FixOpened,
+  OnboardingProgress,
   PermissionKey,
   PermissionStatus,
+  ReadinessFacts,
+  ReadinessKey,
   RingState,
   SaveResult,
+  TestAlarm,
 } from './src/AlarmCore.types';
 
 export * from './src/AlarmCore.types';
@@ -21,6 +26,15 @@ declare class AlarmCoreNative extends NativeModule<AlarmCoreEvents> {
   snooze(): Promise<{ snoozeUntil: number }>;
   getPermissions(): Promise<PermissionStatus>;
   openPermissionSettings(key: PermissionKey): Promise<void>;
+  getReadiness(): Promise<ReadinessFacts>;
+  openReadinessFix(key: ReadinessKey): Promise<{ opened: FixOpened }>;
+  raiseAlarmVolume(): Promise<{ level: number; max: number }>;
+  confirmAutostart(on: boolean): Promise<void>;
+  getOnboarding(): Promise<OnboardingProgress | null>;
+  saveOnboarding(progress: OnboardingProgress): Promise<void>;
+  scheduleTest(): Promise<{ at: number }>;
+  cancelTest(): Promise<void>;
+  getTest(): Promise<TestAlarm>;
 }
 
 const native = requireNativeModule<AlarmCoreNative>('AlarmCore');
@@ -32,6 +46,8 @@ const CODES: readonly AlarmCoreErrorCode[] = [
   'SNOOZE_UNAVAILABLE',
   'STORAGE_FAILED',
   'SCHEDULE_FAILED',
+  'VOLUME_FAILED',
+  'TEST_BLOCKED',
 ];
 
 /** Typed error for every rejection of the native module (contracts/alarm-core-module.md). */
@@ -72,6 +88,17 @@ export const AlarmCore = {
   getPermissions: () => call(() => native.getPermissions()),
   openPermissionSettings: (key: PermissionKey) =>
     call(() => native.openPermissionSettings(key)),
+  getReadiness: () => call(() => native.getReadiness()),
+  openReadinessFix: (key: ReadinessKey) => call(() => native.openReadinessFix(key)),
+  raiseAlarmVolume: () => call(() => native.raiseAlarmVolume()),
+  confirmAutostart: (on: boolean) => call(() => native.confirmAutostart(on)),
+  getOnboarding: () => call(() => native.getOnboarding()),
+  saveOnboarding: (progress: OnboardingProgress) => call(() => native.saveOnboarding(progress)),
+  scheduleTest: () => call(() => native.scheduleTest()),
+  cancelTest: () => call(() => native.cancelTest()),
+  getTest: () => call(() => native.getTest()),
+  addReadinessListener: (listener: () => void): EventSubscription =>
+    native.addListener('onReadinessChanged', () => listener()),
   addAlarmsChangedListener: (listener: () => void): EventSubscription =>
     native.addListener('onAlarmsChanged', () => listener()),
   addRingStateListener: (listener: (state: RingState | null) => void): EventSubscription =>

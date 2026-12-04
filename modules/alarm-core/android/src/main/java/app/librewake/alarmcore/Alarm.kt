@@ -11,6 +11,8 @@ enum class ErrorCode {
   SNOOZE_UNAVAILABLE,
   STORAGE_FAILED,
   SCHEDULE_FAILED,
+  VOLUME_FAILED,
+  TEST_BLOCKED,
 }
 
 class AlarmCoreException(val code: ErrorCode, message: String, cause: Throwable? = null) :

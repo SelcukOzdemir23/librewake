@@ -45,6 +45,49 @@ class AlarmStore(context: Context) {
     )
   }
 
+  // --- 002 records (data-model.md) ---
+
+  fun testAlarm(): TestAlarm =
+    prefs.getString(KEY_TEST, null)?.let { TestAlarm.fromJson(JSONObject(it)) } ?: TestAlarm()
+
+  fun saveTestAlarm(test: TestAlarm) = commitString(KEY_TEST, test.toJson().toString())
+
+  fun bootEvidence(): BootEvidence =
+    prefs.getString(KEY_BOOT, null)?.let {
+      val o = JSONObject(it)
+      BootEvidence(o.getInt("first"), o.getInt("receiver"), o.getInt("checked"))
+    } ?: BootEvidence.NONE
+
+  fun saveBootEvidence(e: BootEvidence) =
+    commitString(
+      KEY_BOOT,
+      JSONObject()
+        .put("first", e.firstSeenBootCount)
+        .put("receiver", e.receiverBootCount)
+        .put("checked", e.lastCheckedBootCount)
+        .toString(),
+    )
+
+  /** ManufacturerConfirmation: family, autostartConfirmed, confirmedAt. */
+  fun manufacturerConfirmation(): JSONObject? = prefs.getString(KEY_MAKER, null)?.let { JSONObject(it) }
+
+  fun saveManufacturerConfirmation(family: String, confirmed: Boolean, at: Long) =
+    commitString(
+      KEY_MAKER,
+      JSONObject().put("family", family).put("autostartConfirmed", confirmed).put("confirmedAt", at).toString(),
+    )
+
+  /** OnboardingProgress, stored as the JSON object JS sends. */
+  fun onboarding(): JSONObject? = prefs.getString(KEY_ONBOARDING, null)?.let { JSONObject(it) }
+
+  fun saveOnboarding(progress: JSONObject) = commitString(KEY_ONBOARDING, progress.toString())
+
+  private fun commitString(key: String, value: String) {
+    if (!prefs.edit().putString(key, value).commit()) {
+      throw AlarmCoreException(ErrorCode.STORAGE_FAILED, "could not persist $key")
+    }
+  }
+
   /** A late ring requested after boot, delivered through the normal alarm path (R8). */
   fun lateRing(): Trigger? = readTrigger(KEY_LATE)
 
@@ -90,6 +133,10 @@ class AlarmStore(context: Context) {
 
   companion object {
     private const val KEY_LATE = "late_ring_v1"
+    private const val KEY_TEST = "test_alarm_v1"
+    private const val KEY_BOOT = "boot_evidence_v1"
+    private const val KEY_MAKER = "manufacturer_v1"
+    private const val KEY_ONBOARDING = "onboarding_v1"
     private const val FILE = "librewake_alarm_core"
     private const val KEY_ALARMS = "alarms_v1"
     private const val KEY_OCCURRENCES = "occurrences_v1"

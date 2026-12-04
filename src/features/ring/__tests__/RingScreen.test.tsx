@@ -13,6 +13,7 @@ const ringing: RingState = {
   snoozeAvailable: true,
   snoozeMinutes: 5,
   snoozeUntil: null,
+  isTest: false,
 };
 
 beforeEach(() => {
