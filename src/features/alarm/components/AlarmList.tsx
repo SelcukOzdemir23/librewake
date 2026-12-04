@@ -58,7 +58,6 @@ function SwipeableAlarmItem({
   const missionInfo: Record<string, { label: string; icon: string }> = {
     none: { label: '', icon: '' },
     math: { label: 'Matematik', icon: '∑' },
-    photo: { label: 'Fotoğraf', icon: '◻' },
     step: { label: 'Adım', icon: '↗' },
   };
 
