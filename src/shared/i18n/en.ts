@@ -1,0 +1,105 @@
+/**
+ * English catalog. Its keys define the Catalog type that tr.ts must satisfy.
+ * {name} = plain value, [[name]] = tappable slot (contracts/sentences.md).
+ */
+export const en = {
+  'home.next.today': "You're up at [[time]] today. That's in {duration}.",
+  'home.next.tomorrow': "You're up at [[time]] tomorrow. That's {duration} of sleep.",
+  'home.next.weekday': "You're up at [[time]] on {weekday}. That's in {duration}.",
+  'home.next.snoozed': 'Snoozed. Ringing again at [[time]], in {duration}.',
+  'home.none': 'No alarm is on. [[add]]',
+  'home.none.add': 'Set one',
+  'home.empty.title': 'No alarms yet.',
+  'home.empty.body': 'Shall we set the first one?',
+  'home.add': 'Set alarm',
+  'home.limit': 'You have 50 alarms, the most LibreWake keeps. Delete one to add another.',
+
+  'block.a11y': '{time}, {days}. {label}',
+  'block.toggle.a11y': 'Alarm at {time}',
+  'block.snoozed': 'Snoozed until {time}',
+  'block.delete': 'Delete',
+  'block.delete.title': 'Delete the {time} alarm?',
+  'block.delete.confirm': 'Delete',
+  'block.delete.cancel': 'Keep it',
+
+  'editor.title.new': 'New alarm',
+  'editor.title.edit': 'Edit alarm',
+  'editor.sentence': 'Ring at [[time]] [[days]], [[snooze]]. [[label]]',
+  'editor.snooze.off': 'no snooze',
+  'editor.snooze.on': 'snooze {minutes} min',
+  'editor.days.once': 'once',
+  'editor.days.weekdays': 'on weekdays',
+  'editor.days.weekend': 'on weekends',
+  'editor.days.everyday': 'every day',
+  'editor.days.custom': 'on {days}',
+  'editor.label.empty': 'Add a label',
+  'editor.label.value': 'Label: {label}',
+  'editor.save': 'Save alarm',
+  'editor.saved': 'Done. It rings in {duration}.',
+  'editor.delete': 'Delete alarm',
+  'editor.slot.time.a11y': 'Change alarm time, now {value}',
+  'editor.slot.days.a11y': 'Change repeat days, now {value}',
+  'editor.slot.snooze.a11y': 'Change snooze, now {value}',
+  'editor.slot.label.a11y': 'Change label, now {value}',
+  'editor.slot.add.a11y': 'Set a new alarm',
+  'editor.slot.fix.a11y': 'Open the setting to fix this',
+  'editor.label.none': 'none',
+
+  'sheet.done': 'Done',
+  'sheet.time.title': 'Alarm time',
+  'sheet.time.hour': 'Hour',
+  'sheet.time.minute': 'Minute',
+  'sheet.time.period': 'AM or PM',
+  'sheet.days.title': 'Repeat',
+  'sheet.snooze.title': 'Snooze',
+  'sheet.snooze.off': 'Off',
+  'sheet.snooze.less': 'One minute less',
+  'sheet.snooze.more': 'One minute more',
+  'sheet.snooze.minutes': '{minutes} min',
+  'sheet.label.title': 'Label',
+  'sheet.label.hint': 'Up to 40 characters, e.g. "Gym" or "Flight".',
+  'sheet.label.counter': '{count} / 40',
+
+  'day.short.1': 'Mon',
+  'day.short.2': 'Tue',
+  'day.short.3': 'Wed',
+  'day.short.4': 'Thu',
+  'day.short.5': 'Fri',
+  'day.short.6': 'Sat',
+  'day.short.7': 'Sun',
+  'day.long.1': 'Monday',
+  'day.long.2': 'Tuesday',
+  'day.long.3': 'Wednesday',
+  'day.long.4': 'Thursday',
+  'day.long.5': 'Friday',
+  'day.long.6': 'Saturday',
+  'day.long.7': 'Sunday',
+
+  'duration.hm': '{h} h {m} min',
+  'duration.h': '{h} h',
+  'duration.m': '{m} min',
+  'time.am': 'AM',
+  'time.pm': 'PM',
+
+  'ring.stop.hint': 'Hold to stop',
+  'ring.stop.a11y': 'Stop alarm. Double tap and hold.',
+  'ring.snooze': 'Snooze {minutes} min',
+  'ring.title': 'Alarm',
+
+  'error.storage': "Couldn't save the alarm. Please try again.",
+  'error.schedule': "The alarm was saved but couldn't be scheduled. Check the permissions above.",
+  'error.limit': 'You have 50 alarms, the most LibreWake keeps. Delete one to add another.',
+  'error.generic': 'Something went wrong. Please try again.',
+
+  'permission.notifications':
+    "Notifications are off, so I can't show the alarm when it rings. [[fix]]",
+  'permission.exactAlarms': "Exact alarms are off, so the alarm may ring late. [[fix]]",
+  'permission.fullScreen':
+    "Full-screen alarms are off, so I can't open over the lock screen. [[fix]]",
+  'permission.overlay':
+    'While you use the phone, the alarm can only appear as a banner. [[fix]]',
+  'permission.fix': 'Fix it',
+} as const;
+
+export type MessageKey = keyof typeof en;
+export type Catalog = Record<MessageKey, string>;
