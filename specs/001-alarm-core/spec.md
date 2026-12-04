@@ -8,6 +8,17 @@
 
 **Input**: User description: "Foundation and reliable alarm core (short name: alarm-core). The first v1 feature of LibreWake: a user can create, edit, enable/disable and delete multiple alarms, and an enabled alarm reliably rings at its minute even when the app is killed, the device is idle, or after a reboot. Includes the Sentence home screen, sentence-builder editing, full-screen ringing with volume ramp and one snooze, reliability across kill/idle/reboot/time change/update, the Sentence design system with light/dark themes and bundled fonts, TR + EN localization, and minimal permission handling. Missions, full onboarding, Ready? indicator, test alarm, battery guidance, Are-you-awake check, emergency PIN, custom sounds and wake-up history are later features."
 
+## Clarifications
+
+### Session 2026-12-04
+
+- Q: Is snooze fixed, and can the user disable it? → A: Per alarm: off, or 1–10 whole minutes (default 5); at most once per ring.
+- Q: Does an unanswered alarm ever stop by itself? → A: No. It rings until the user stops it (or snoozes, if allowed).
+- Q: If the phone was off at alarm time and starts up shortly after, should the alarm still ring late? → A: Yes, if startup completes within 10 minutes of the alarm time it rings immediately; later than that it is marked missed.
+- Q: How does the user stop a ringing alarm without risking an accidental one-tap dismiss? → A: Press and hold the stop control for about 1.5 seconds, with visible fill progress; releasing early cancels.
+- Q: Can vibration be turned off per alarm? → A: No. Every alarm always vibrates while ringing; there is no vibration setting.
+- Q: What happens when an alarm rings while the phone is unlocked and in use? → A: The full-screen ringing screen comes to the front immediately, same as when locked; it is not reduced to a banner.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Set an alarm and wake up to it (Priority: P1)
@@ -20,7 +31,7 @@ action.
 matters.
 
 **Independent Test**: Create an alarm for 2 minutes from now, lock the phone, wait. The
-ringing screen appears over the lock screen with sound and vibration; tapping "Stop"
+ringing screen appears over the lock screen with sound and vibration; holding "Stop"
 silences it.
 
 **Acceptance Scenarios**:
@@ -31,14 +42,18 @@ silences it.
 2. **Given** an enabled alarm for the current minute and a locked screen, **When** that
    minute arrives, **Then** a full-screen ringing screen opens over the lock screen, the
    alarm sound plays, and the phone vibrates.
-3. **Given** an alarm is ringing, **When** the user taps the stop action, **Then** sound
-   and vibration stop immediately and the ringing screen closes.
+3. **Given** an alarm is ringing, **When** the user presses and holds stop for about 1.5
+   seconds, **Then** sound and vibration stop immediately and the ringing screen closes;
+   a single tap or a shorter press does not stop it.
 4. **Given** a one-time alarm has rung and been stopped, **When** the user opens the home
    screen, **Then** that alarm is shown as disabled and will not ring again unless
    re-enabled.
 5. **Given** the user picks a time that has already passed today for a one-time alarm,
    **When** they save, **Then** the alarm is set for that time tomorrow and the
    confirmation says so.
+6. **Given** the phone is unlocked and the user is in another app, **When** an alarm
+   minute arrives, **Then** the full-screen ringing screen comes to the front, not a
+   banner.
 
 ---
 
@@ -102,7 +117,7 @@ immediately.
 6. **Given** an existing alarm, **When** the user deletes it and confirms, **Then** it
    disappears from the list and never rings.
 7. **Given** the alarm editor, **When** the user views it, **Then** the alarm is shown as
-   a sentence whose changeable parts (time, days, label) are underlined, and tapping a
+   a sentence whose changeable parts (time, days, snooze, label) are underlined, and tapping a
    part opens a focused picker for just that value.
 
 ---
@@ -198,9 +213,10 @@ with no untranslated text.
 - **Phone call in progress at alarm time**: the alarm still shows and signals in a way
   that does not take over the call (no full-volume sound over the call), and rings
   normally once the call ends if not yet stopped.
-- **Device off at the alarm minute**: when the device next starts, a one-time alarm whose
-  time passed is marked as missed and disabled, and the user is notified it was missed.
-  Repeating alarms schedule their next occurrence.
+- **Device off at the alarm minute**: if the device finishes starting within 10 minutes
+  after the alarm time, the alarm rings immediately (late ring). If later, a one-time
+  alarm is marked as missed and disabled and the user is notified; repeating alarms
+  notify the miss and schedule their next occurrence.
 - **Daylight-saving or manual clock jump skips the alarm minute**: the alarm rings at the
   first minute after the skipped time. **Repeated minute**: it rings only once.
 - **Alarm volume set to zero by the user**: the alarm still vibrates and shows the
@@ -238,19 +254,23 @@ with no untranslated text.
 - **FR-007**: An enabled alarm MUST ring within the same minute as its scheduled time when
   the app is closed, removed from recents, or the device is idle.
 - **FR-008**: When an alarm rings, the app MUST show a full-screen ringing screen, over
-  the lock screen if locked.
+  the lock screen if locked, and in front of any other app if the phone is unlocked and
+  in use (never only a banner).
   - The screen MUST show the current time, the alarm label if set, and the available
     actions.
   - Text MUST be high-contrast and large.
 - **FR-009**: The alarm sound MUST play on the device's alarm volume channel, ramping from
-  low to the alarm volume within 60 seconds, together with vibration.
+  low to the alarm volume within 60 seconds. Vibration MUST always accompany ringing;
+  there is no per-alarm vibration setting.
 - **FR-010**: An alarm MUST keep ringing until the user stops or snoozes it.
 - **FR-011**: The ringing screen MUST offer snooze only if the alarm's snooze setting is
   on and it has not been snoozed during this occurrence. Snooze MUST silence the alarm and
   ring it again after the alarm's snooze duration. With snooze off, no snooze action is
   shown.
-- **FR-012**: The ringing screen MUST offer a stop action. In this feature, stop dismisses
-  immediately; later features add missions before stop.
+- **FR-012**: The ringing screen MUST offer a stop control that requires a continuous
+  press of about 1.5 seconds, showing its progress; releasing early cancels and the alarm
+  keeps ringing. Screen-reader users MUST be able to trigger it through the standard
+  activate action. Later features add missions before stop.
 - **FR-013**: After stopping, one-time alarms MUST become disabled and repeating alarms
   MUST be scheduled for their next occurrence.
 - **FR-014**: While an alarm is ringing or snoozed, a persistent notification MUST show
@@ -266,8 +286,9 @@ with no untranslated text.
   - time zone change
 - **FR-016**: Alarm times MUST follow local wall-clock time, including after time zone and
   daylight-saving changes.
-- **FR-017**: The system MUST mark a one-time alarm that was missed (device off at the
-  time) as missed and disabled, and notify the user.
+- **FR-017**: After device startup, an occurrence whose time passed no more than 10
+  minutes ago MUST ring immediately. An occurrence missed by more than 10 minutes MUST be
+  reported to the user as missed; a missed one-time alarm MUST become disabled.
 
 **Home screen**
 - **FR-018**: The home screen MUST open with a sentence stating:
@@ -342,7 +363,8 @@ with no untranslated text.
   without instructions.
 - **SC-003**: From the alarm minute to sound playing and the ringing screen visible over
   the lock screen takes under 3 seconds.
-- **SC-004**: Stop silences sound and vibration in under 1 second after the tap.
+- **SC-004**: Stop silences sound and vibration in under 1 second after the hold
+  completes, and no single tap ever stops a ringing alarm.
 - **SC-005**: 100% of user-visible strings in this feature exist in both Turkish and
   English, with zero untranslated strings shown in either language.
 - **SC-006**: Every text/background pair in both themes meets WCAG AA contrast (4.5:1),
