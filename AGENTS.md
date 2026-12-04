@@ -37,9 +37,10 @@ npm test
 - Ağ isteği, analitik, reklam, ücretli SDK yok. Bağımlılıklar MIT veya eşdeğeri.
 
 ## Ortam
-- Android build: Gradle 9.3.1. Gradle'ı çalıştıran JDK 25 olabilir
-  (`JAVA_HOME=/opt/android-studio/jbr`); sistem JDK'sı 27'yi Gradle 9.3 desteklemez.
-- React Native Gradle eklentisi `jvmToolchain(17)` ister: JDK 17 sistemde
-  kurulu olmalı (`/usr/lib/jvm/java-17-openjdk`). Gradle onu kendisi bulur;
-  otomatik indirme (foojay 0.5.0) Gradle 9 ile çöker.
+- Android build: Gradle 9.3.1 + **JDK 17**. `JAVA_HOME` bir JDK 17'yi göstermeli
+  (bu makinede `~/.local/opt/jdk-17.0.21+9`), `ANDROID_HOME=~/Android/Sdk`.
+  - RN Gradle eklentisi `jvmToolchain(17)` ister; JDK 17 bulunamazsa otomatik
+    indirme (foojay 0.5.0) Gradle 9'da çöker.
+  - JDK 24+ ile CMake adımı "restricted method" uyarısıyla kırılır.
+  - Makineye özel `org.gradle.java.home` repoya yazılmaz.
 - Sensör ve alarm testleri fiziksel Android cihazda yapılır.
