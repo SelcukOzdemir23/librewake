@@ -8,7 +8,7 @@ features, each one going spec → plan → tasks → implement → PR → merge.
 
 | # | Feature | Status |
 |---|---|---|
-| 001 | Foundation and reliable alarm core: design system, TR/EN, native scheduling and ringing, snooze, hold-to-stop, reboot and clock-change handling, permission notices | Implemented; device validation pending |
+| 001 | Foundation and reliable alarm core: design system, TR/EN, native scheduling and ringing, snooze, hold-to-stop, reboot and clock-change handling, permission notices | Merged. Verified on device: ring locked/unlocked, snooze, update. Open (to run later): reboot with Autostart on, overnight Doze, recents, late/missed boot, time zone, call, permissions (`specs/001-alarm-core/checklists/device-validation.md`) |
 | 002 | Onboarding that earns trust: guided permissions, battery-optimization and manufacturer guidance, test alarm, "Ready?" indicator | Planned. Must detect and guide MIUI **Autostart**: verified on a POCO C40 (MIUI 13) that with it off, boot broadcasts are not delivered and alarms are lost after a reboot until the app is opened |
 | 003 | Missions: Light, Math, Step; sensor-failure fallback to emergency dismiss | Planned |
 | 004 | "Are you awake?" check, with re-ring if it is not confirmed | Planned |
