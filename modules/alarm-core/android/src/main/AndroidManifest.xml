@@ -1,3 +1,15 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-  <application />
+
+  <!-- Exact alarms: auto-granted for alarm apps on 33+, user-granted on 31-32 (research R3). -->
+  <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+  <uses-permission
+    android:name="android.permission.SCHEDULE_EXACT_ALARM"
+    android:maxSdkVersion="32" />
+
+  <application>
+    <receiver
+      android:name=".AlarmReceiver"
+      android:directBootAware="true"
+      android:exported="false" />
+  </application>
 </manifest>

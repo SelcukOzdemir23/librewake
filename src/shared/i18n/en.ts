@@ -90,6 +90,9 @@ export const en = {
   'error.schedule': "The alarm was saved but couldn't be scheduled. Check the permissions above.",
   'error.limit': 'You have 50 alarms, the most LibreWake keeps. Delete one to add another.',
   'error.generic': 'Something went wrong. Please try again.',
+  'crash.title': 'This screen ran into a problem.',
+  'crash.body': 'Your alarms are safe and will still ring.',
+  'crash.retry': 'Try again',
 
   'permission.notifications':
     "Notifications are off, so I can't show the alarm when it rings. [[fix]]",

@@ -92,6 +92,9 @@ export const tr: Catalog = {
   'error.schedule': 'Alarm kaydedildi ama kurulamadı. Yukarıdaki izinlere bir bak.',
   'error.limit': '50 alarmın var, LibreWake en fazla bu kadarını tutuyor. Yenisi için birini sil.',
   'error.generic': 'Bir şeyler ters gitti. Bir daha dener misin?',
+  'crash.title': 'Bu ekranda bir sorun çıktı.',
+  'crash.body': 'Alarmların güvende, yine çalacaklar.',
+  'crash.retry': 'Tekrar dene',
 
   'permission.notifications':
     'Bildirim izni kapalı, alarm çalınca ekranda görünemem. [[fix]]',

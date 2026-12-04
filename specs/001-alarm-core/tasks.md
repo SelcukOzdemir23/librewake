@@ -30,26 +30,26 @@ Expo app at the repo root (`app/`, `src/`), local native module at `modules/alar
 **Purpose**: Clear out the legacy code, set up CNG, fonts, dependencies, and the
 skeleton of the native module.
 
-- [ ] T001 Delete the legacy files listed in research.md R14: `app/ring.tsx`, `app/settings.tsx`, `app/alarm/create.tsx`, `src/features/missions/{engine,math/MathMission*.tsx,step}`, `src/features/missions/index.ts`, `src/features/settings/`, `src/features/system/`, `src/features/alarm/{hooks,components,index.ts,__tests__/scheduler.test.ts}`, `src/shared/components/{AntiHalfAwake,EmergencyPinModal,BottomSheet,Card,Row,Stack}.tsx` with their tests, `src/types/index.ts`. Keep `src/features/missions/math/questions.ts`, `src/shared/utils/pinHash.ts`, and their tests.
-- [ ] T002 Update dependencies in `package.json`.
+- [X] T001 Delete the legacy files listed in research.md R14: `app/ring.tsx`, `app/settings.tsx`, `app/alarm/create.tsx`, `src/features/missions/{engine,math/MathMission*.tsx,step}`, `src/features/missions/index.ts`, `src/features/settings/`, `src/features/system/`, `src/features/alarm/{hooks,components,index.ts,__tests__/scheduler.test.ts}`, `src/shared/components/{AntiHalfAwake,EmergencyPinModal,BottomSheet,Card,Row,Stack}.tsx` with their tests, `src/types/index.ts`. Keep `src/features/missions/math/questions.ts`, `src/shared/utils/pinHash.ts`, and their tests.
+- [X] T002 Update dependencies in `package.json`.
   - Remove `react-native-alarmageddon`, `expo-audio`, `expo-haptics`, and `expo-secure-store` (only if nothing imports it after T001).
   - Add `expo-localization`, `expo-build-properties`, and `react-native-svg` (MIT, for the DESIGN.md glyphs) via `npx expo install`.
   - Regenerate `package-lock.json` so `npm ci` passes.
-- [ ] T003 Move to CNG.
+- [X] T003 Move to CNG.
   - Add `android/` to `.gitignore` and `git rm -r --cached android`.
   - Update `app.json`:
     - `name` "LibreWake", `userInterfaceStyle` "automatic", remove the dark `backgroundColor`
     - `expo-build-properties` with `android.minSdkVersion` 29, `buildArchs` ["arm64-v8a"], `enableMinifyInReleaseBuilds` true, `enableShrinkResourcesInReleaseBuilds` true
     - `blockedPermissions` for `RECORD_AUDIO`, `READ_EXTERNAL_STORAGE`, `WRITE_EXTERNAL_STORAGE`
     - remove the `expo-audio` and `expo-secure-store` plugins
-- [ ] T004 [P] Create the config plugin `plugins/withReleaseNoInternet.js`. It adds `src/release/AndroidManifest.xml` with `<uses-permission android:name="android.permission.INTERNET" tools:node="remove"/>`, then register it in `app.json` (research R10).
-- [ ] T005 [P] Create `scripts/build-fonts.sh`. It downloads the OFL Archivo variable TTF from github.com/google/fonts (`ofl/archivo`) into a temporary directory and runs `uvx --from fonttools fonttools varLib.instancer` to produce the 5 static files named in DESIGN.md front matter (`typography.files`) into `assets/fonts/`, plus `assets/fonts/OFL.txt`. Run it, commit the TTFs, delete `SpaceGrotesk-Variable.ttf` and `Manrope-Variable.ttf`, and register the new files in the `expo-font` plugin config in `app.json`.
-- [ ] T006 [P] Create the JS entry `index.ts`. It imports `expo-router/entry` and calls `AppRegistry.registerComponent('LibreWakeRing', () => RingRoot)`, where `RingRoot` is `src/features/ring/RingRoot.tsx` (a placeholder rendering nothing until T041). Set `"main": "index.ts"` in `package.json`.
-- [ ] T007 [P] Scaffold the local module `modules/alarm-core/`.
+- [X] T004 [P] Create the config plugin `plugins/withReleaseNoInternet.js`. It adds `src/release/AndroidManifest.xml` with `<uses-permission android:name="android.permission.INTERNET" tools:node="remove"/>`, then register it in `app.json` (research R10).
+- [X] T005 [P] Create `scripts/build-fonts.sh`. It downloads the OFL Archivo variable TTF from github.com/google/fonts (`ofl/archivo`) into a temporary directory and runs `uvx --from fonttools fonttools varLib.instancer` to produce the 5 static files named in DESIGN.md front matter (`typography.files`) into `assets/fonts/`, plus `assets/fonts/OFL.txt`. Run it, commit the TTFs, delete `SpaceGrotesk-Variable.ttf` and `Manrope-Variable.ttf`, and register the new files in the `expo-font` plugin config in `app.json`.
+- [X] T006 [P] Create the JS entry `index.ts`. It imports `expo-router/entry` and calls `AppRegistry.registerComponent('LibreWakeRing', () => RingRoot)`, where `RingRoot` is `src/features/ring/RingRoot.tsx` (a placeholder rendering nothing until T041). Set `"main": "index.ts"` in `package.json`.
+- [X] T007 [P] Scaffold the local module `modules/alarm-core/`.
   - Files: `expo-module.config.json` (android module `app.librewake.alarmcore.AlarmCoreModule`), `android/build.gradle`, `android/src/main/AndroidManifest.xml` (empty application node), and an empty `AlarmCoreModule.kt` definition named `AlarmCore`.
   - Enable JUnit in `android/build.gradle` and add `org.json` test support.
   - Confirm autolinking with `npx expo prebuild --platform android --clean` and `./gradlew assembleDebug`.
-- [ ] T008 [P] Update `jest.config.js` (roots include `modules/`; map `@/` and `alarm-core`) and add `jest.setup.ts` with a typed manual mock for the alarm-core module at `modules/alarm-core/__mocks__/index.ts`.
+- [X] T008 [P] Update `jest.config.js` (roots include `modules/`; map `@/` and `alarm-core`) and add `jest.setup.ts` with a typed manual mock for the alarm-core module at `modules/alarm-core/__mocks__/index.ts`.
 
 **Checkpoint**: `npm ci`, `tsc` (after Phase 2 stubs), and `assembleDebug` succeed on the clean skeleton.
 
@@ -63,44 +63,44 @@ skeleton of the native module.
 
 ### Theme and i18n
 
-- [ ] T009 [P] Write `src/shared/theme/tokens.ts`, mirroring DESIGN.md front matter exactly: light and dark `colors`, the typography `scale` (mapped to the T005 font files), `spacing`, `radius`, `touchTarget`, `motion`. Write `src/shared/theme/useTheme.ts` (palette from `useColorScheme()`, reduce-motion flag from `AccessibilityInfo`).
-- [ ] T010 [P] Write the test `src/shared/i18n/__tests__/parity.test.ts`. It asserts that `tr` and `en` have identical key sets and identical placeholder and slot names per key (contracts/sentences.md).
-- [ ] T011 [P] Write the test `src/shared/i18n/__tests__/trSuffix.test.ts`. It is a table over hours 0–23 and minutes 0–59, asserting the locative suffix rules in contracts/sentences.md ('de/'da/'te/'ta) for both 24 h and 12 h forms.
-- [ ] T012 Implement the i18n core in `src/shared/i18n/index.ts`.
+- [X] T009 [P] Write `src/shared/theme/tokens.ts`, mirroring DESIGN.md front matter exactly: light and dark `colors`, the typography `scale` (mapped to the T005 font files), `spacing`, `radius`, `touchTarget`, `motion`. Write `src/shared/theme/useTheme.ts` (palette from `useColorScheme()`, reduce-motion flag from `AccessibilityInfo`).
+- [X] T010 [P] Write the test `src/shared/i18n/__tests__/parity.test.ts`. It asserts that `tr` and `en` have identical key sets and identical placeholder and slot names per key (contracts/sentences.md).
+- [X] T011 [P] Write the test `src/shared/i18n/__tests__/trSuffix.test.ts`. It is a table over hours 0–23 and minutes 0–59, asserting the locative suffix rules in contracts/sentences.md ('de/'da/'te/'ta) for both 24 h and 12 h forms.
+- [X] T012 Implement the i18n core in `src/shared/i18n/index.ts`.
   - Locale comes from `expo-localization`: `tr` if the device language is Turkish, else `en`.
   - `uses24hourClock`.
   - `t(key, params)` with named `{placeholders}`.
   - `parseSentence(key)` returns text and `[[slot]]` segments.
   - Pluralization uses `Intl.PluralRules`.
   - Re-evaluate the locale on app foreground.
-- [ ] T013 Implement `src/shared/i18n/trSuffix.ts` to pass T011.
-- [ ] T014 Create `src/shared/i18n/tr.ts` and `src/shared/i18n/en.ts`. Include all keys in contracts/sentences.md plus a11y labels, empty states, errors, and permission copy. `en.ts` exports the `Catalog` type that `tr.ts` must satisfy. Must pass T010.
-- [ ] T015 [P] Write the test `src/features/alarm/__tests__/duration.test.ts` (TR "7 saat 20 dakika", "45 dakika", "1 dakika"; EN "7 h 20 min"), then implement `src/features/alarm/duration.ts`.
-- [ ] T016 [P] Write the test `src/features/alarm/__tests__/nextOccurrence.test.ts`, driven by `specs/001-alarm-core/contracts/next-occurrence.fixtures.json`, with TZ set per case. Then implement `src/features/alarm/nextOccurrence.ts` using `data-model.md` `Alarm.hour`, `Alarm.minute`, and `Alarm.repeatDays` (display only, research R4).
+- [X] T013 Implement `src/shared/i18n/trSuffix.ts` to pass T011.
+- [X] T014 Create `src/shared/i18n/tr.ts` and `src/shared/i18n/en.ts`. Include all keys in contracts/sentences.md plus a11y labels, empty states, errors, and permission copy. `en.ts` exports the `Catalog` type that `tr.ts` must satisfy. Must pass T010.
+- [X] T015 [P] Write the test `src/features/alarm/__tests__/duration.test.ts` (TR "7 saat 20 dakika", "45 dakika", "1 dakika"; EN "7 h 20 min"), then implement `src/features/alarm/duration.ts`.
+- [X] T016 [P] Write the test `src/features/alarm/__tests__/nextOccurrence.test.ts`, driven by `specs/001-alarm-core/contracts/next-occurrence.fixtures.json`, with TZ set per case. Then implement `src/features/alarm/nextOccurrence.ts` using `data-model.md` `Alarm.hour`, `Alarm.minute`, and `Alarm.repeatDays` (display only, research R4).
 
 ### Shared UI primitives (DESIGN.md §5, no stock RN look)
 
-- [ ] T017 [P] `src/shared/components/Text.tsx`: variants from the token type scale, `allowFontScaling`, and `maxFontSizeMultiplier` 1.3 for `number-xl` and `time-xl` only.
-- [ ] T018 [P] `src/shared/components/Button.tsx`: primary (ink fill) and quiet variants, 48dp minimum, accessibility role and label.
-- [ ] T019 [P] `src/shared/components/Toggle.tsx`: custom track and thumb, 48dp hit area, `accessibilityRole="switch"`.
-- [ ] T020 [P] `src/shared/components/Glyph.tsx`: three in-project SVG paths (light, math, step) plus `add` and `close`, 2px stroke, drawn with `react-native-svg`. Each glyph is decorative (hidden from screen readers) because the mission is always also named in text.
-- [ ] T021 [P] Write the test `src/shared/components/__tests__/Sentence.test.tsx`. Slots render as buttons with an a11y label naming the action and current value; plain text is not pressable.
-- [ ] T022 `src/shared/components/Sentence.tsx` and `Slot.tsx`: render a `parseSentence` result, apply the underline style from DESIGN.md, pad hit targets to 48dp. Must pass T021.
-- [ ] T023 [P] `src/shared/components/BottomSheet.tsx`: `Modal`, surface, scrim, `Animated` slide (standard motion, off when reduce motion is set), closes on back and on a downward swipe via `PanResponder`.
+- [X] T017 [P] `src/shared/components/Text.tsx`: variants from the token type scale, `allowFontScaling`, and `maxFontSizeMultiplier` 1.3 for `number-xl` and `time-xl` only.
+- [X] T018 [P] `src/shared/components/Button.tsx`: primary (ink fill) and quiet variants, 48dp minimum, accessibility role and label.
+- [X] T019 [P] `src/shared/components/Toggle.tsx`: custom track and thumb, 48dp hit area, `accessibilityRole="switch"`.
+- [X] T020 [P] `src/shared/components/Glyph.tsx`: three in-project SVG paths (light, math, step) plus `add` and `close`, 2px stroke, drawn with `react-native-svg`. Each glyph is decorative (hidden from screen readers) because the mission is always also named in text.
+- [X] T021 [P] Write the test `src/shared/components/__tests__/Sentence.test.tsx`. Slots render as buttons with an a11y label naming the action and current value; plain text is not pressable.
+- [X] T022 `src/shared/components/Sentence.tsx` and `Slot.tsx`: render a `parseSentence` result, apply the underline style from DESIGN.md, pad hit targets to 48dp. Must pass T021.
+- [X] T023 [P] `src/shared/components/BottomSheet.tsx`: `Modal`, surface, scrim, `Animated` slide (standard motion, off when reduce motion is set), closes on back and on a downward swipe via `PanResponder`.
 
 ### Alarm-core: native storage and logic
 
-- [ ] T024 [P] Write `modules/alarm-core/src/AlarmCore.types.ts`, with `Alarm`, `Occurrence`, `RingState`, `PermissionKey`, `PermissionStatus`, and `AlarmCoreErrorCode` exactly as in data-model.md and contracts/alarm-core-module.md.
-- [ ] T025 [P] Write the JUnit test `modules/alarm-core/android/src/test/java/app/librewake/alarmcore/NextOccurrenceTest.kt`, loading `specs/001-alarm-core/contracts/next-occurrence.fixtures.json` (path passed via a Gradle test system property). Then implement `NextOccurrence.kt` using `java.time` with the DST rules from research R4.
-- [ ] T026 [P] Write the JUnit test `AlarmValidationTest.kt`, covering `data-model.md` `Alarm.label` (0–40 after trim), `Alarm.hour`, `Alarm.minute`, `Alarm.repeatDays` (ISO 1–7, unique, sorted), `Alarm.snoozeMinutes` (null or 1–10), `Alarm.id`, the 50-alarm limit, and the error codes. Then implement `Alarm.kt` (data class, JSON codec, validation), including `data-model.md` `Alarm.enabled` and `Alarm.createdAt` (set once on create, never changed by edits).
-- [ ] T027 Implement `modules/alarm-core/android/src/main/java/app/librewake/alarmcore/AlarmStore.kt`.
+- [X] T024 [P] Write `modules/alarm-core/src/AlarmCore.types.ts`, with `Alarm`, `Occurrence`, `RingState`, `PermissionKey`, `PermissionStatus`, and `AlarmCoreErrorCode` exactly as in data-model.md and contracts/alarm-core-module.md.
+- [X] T025 [P] Write the JUnit test `modules/alarm-core/android/src/test/java/app/librewake/alarmcore/NextOccurrenceTest.kt`, loading `specs/001-alarm-core/contracts/next-occurrence.fixtures.json` (path passed via a Gradle test system property). Then implement `NextOccurrence.kt` using `java.time` with the DST rules from research R4.
+- [X] T026 [P] Write the JUnit test `AlarmValidationTest.kt`, covering `data-model.md` `Alarm.label` (0–40 after trim), `Alarm.hour`, `Alarm.minute`, `Alarm.repeatDays` (ISO 1–7, unique, sorted), `Alarm.snoozeMinutes` (null or 1–10), `Alarm.id`, the 50-alarm limit, and the error codes. Then implement `Alarm.kt` (data class, JSON codec, validation), including `data-model.md` `Alarm.enabled` and `Alarm.createdAt` (set once on create, never changed by edits).
+- [X] T027 Implement `modules/alarm-core/android/src/main/java/app/librewake/alarmcore/AlarmStore.kt`.
   - Storage: device-protected `SharedPreferences`.
   - Format: versioned JSON for alarms and occurrences.
   - Writes: atomic `commit()`. If a write fails, keep the previous state and throw `STORAGE_FAILED` (research R2).
-- [ ] T028 Implement `Scheduler.kt`. It computes the earliest pending trigger across enabled alarms and live snoozes, calls `setAlarmClock` with a broadcast to `AlarmReceiver`, and passes a `showIntent` to `MainActivity`. It cancels the pending alarm when nothing is enabled, and maps `SecurityException` to `SCHEDULE_FAILED` (research R3).
-- [ ] T029 Implement `AlarmCoreModule.kt` functions `getAlarms` (sorted by hour, minute, then `data-model.md` `Alarm.createdAt`), `saveAlarm`, `setEnabled` (`data-model.md` `Alarm.enabled`), and `deleteAlarm` per contracts/alarm-core-module.md (persist first, then schedule), plus the `onAlarmsChanged` event. Then write `modules/alarm-core/index.ts` with the typed JS API and an `AlarmCoreError` class.
-- [ ] T030 Write the test `src/features/alarm/__tests__/store.test.ts` against the module mock: load, save, toggle, delete, and refresh on the `onAlarmsChanged` event; errors surface to the caller. Then implement `src/features/alarm/store.ts` as a Zustand cache over alarm-core, with no persistence.
-- [ ] T031 Rewrite `app/_layout.tsx`.
+- [X] T028 Implement `Scheduler.kt`. It computes the earliest pending trigger across enabled alarms and live snoozes, calls `setAlarmClock` with a broadcast to `AlarmReceiver`, and passes a `showIntent` to `MainActivity`. It cancels the pending alarm when nothing is enabled, and maps `SecurityException` to `SCHEDULE_FAILED` (research R3).
+- [X] T029 Implement `AlarmCoreModule.kt` functions `getAlarms` (sorted by hour, minute, then `data-model.md` `Alarm.createdAt`), `saveAlarm`, `setEnabled` (`data-model.md` `Alarm.enabled`), and `deleteAlarm` per contracts/alarm-core-module.md (persist first, then schedule), plus the `onAlarmsChanged` event. Then write `modules/alarm-core/index.ts` with the typed JS API and an `AlarmCoreError` class.
+- [X] T030 Write the test `src/features/alarm/__tests__/store.test.ts` against the module mock: load, save, toggle, delete, and refresh on the `onAlarmsChanged` event; errors surface to the caller. Then implement `src/features/alarm/store.ts` as a Zustand cache over alarm-core, with no persistence.
+- [X] T031 Rewrite `app/_layout.tsx`.
   - Fonts are embedded, so no loading gate.
   - Wrap in theme and i18n providers and `SafeAreaProvider`.
   - `Stack` routes: `index` and `alarm/[id]`.
