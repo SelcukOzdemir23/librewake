@@ -3,7 +3,8 @@ import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { MissionConfig } from '@/src/features/missions/engine';
 
-export type MissionType = 'none' | 'math' | 'photo' | 'step';
+export type MissionType = 'none' | 'math' | 'step';
+const MISSION_TYPES: readonly MissionType[] = ['none', 'math', 'step'];
 
 export interface Alarm {
   id: string;
@@ -127,7 +128,9 @@ export const useAlarmStore = create<AlarmState>()(
           minute: a.minute ?? 0,
           label: a.label ?? '',
           repeatDays: a.repeatDays ?? [],
-          missionType: a.missionType ?? 'none' as const,
+          missionType: MISSION_TYPES.includes(a.missionType as MissionType)
+            ? (a.missionType as MissionType)
+            : ('none' as const),
           missionConfig: a.missionConfig ?? { difficulty: 'medium' },
           soundUri: a.soundUri ?? 'default',
           isActive: a.isActive ?? true,

@@ -7,7 +7,6 @@ LibreWake is a privacy-first alarm application built with React Native and Expo.
 ## Features
 
 - **Mission-Based Alarms:** Dismiss your alarm by completing a task:
-  - **Photo Mission:** Take a photo of a pre-registered spot (e.g., your bathroom sink)
   - **Step Mission:** Walk a set number of steps to prove you're up
   - **Math Mission:** Solve math problems before the alarm stops
 - **Anti-Half-Awake:** A 15-second post-mission screen prevents you from crawling back to bed
@@ -25,7 +24,7 @@ LibreWake is a privacy-first alarm application built with React Native and Expo.
 - Zustand (State Management)
 - Expo Router (Navigation)
 - react-native-alarmageddon (Native alarm scheduling)
-- expo-camera, expo-sensors, expo-audio
+- expo-sensors, expo-audio
 
 ## Philosophy
 

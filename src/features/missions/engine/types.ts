@@ -36,7 +36,7 @@ export interface MissionRingProps {
  * otomatik olarak listelenir.
  */
 export interface Mission {
-  /** Benzersiz tanımlayıcı (örn: 'math', 'photo', 'step') */
+  /** Benzersiz tanımlayıcı (örn: 'math', 'step', 'light') */
   id: string;
   /** Kullanıcıya görünen ad (örn: 'Matematik') */
   title: string;
