@@ -37,6 +37,7 @@ export const en = {
   'editor.save': 'Save alarm',
   'editor.saved': 'Done. It rings in {duration}.',
   'editor.delete': 'Delete alarm',
+  'editor.close': 'Close without saving',
   'editor.slot.time.a11y': 'Change alarm time, now {value}',
   'editor.slot.days.a11y': 'Change repeat days, now {value}',
   'editor.slot.snooze.a11y': 'Change snooze, now {value}',

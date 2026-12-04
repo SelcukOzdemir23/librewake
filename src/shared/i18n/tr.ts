@@ -39,6 +39,7 @@ export const tr: Catalog = {
   'editor.save': 'Alarmı kaydet',
   'editor.saved': 'Tamam, {duration} sonra çalacak.',
   'editor.delete': 'Alarmı sil',
+  'editor.close': 'Kaydetmeden kapat',
   'editor.slot.time.a11y': 'Alarm saatini değiştir, şu an {value}',
   'editor.slot.days.a11y': 'Tekrar günlerini değiştir, şu an {value}',
   'editor.slot.snooze.a11y': 'Ertelemeyi değiştir, şu an {value}',

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Native text (research R11). Turkish lives in values-tr. -->
+<resources>
+  <string name="channel_ring">Ringing alarm</string>
+  <string name="channel_ring_desc">Shows the alarm while it rings.</string>
+  <string name="channel_status">Alarm status</string>
+  <string name="channel_status_desc">Snoozed and missed alarms.</string>
+  <string name="ring_title">Alarm %1$s</string>
+  <string name="ring_text">Open to stop it.</string>
+  <string name="snoozed_title">Snoozed until %1$s</string>
+  <string name="snoozed_text">It will ring again then.</string>
+  <string name="missed_title">Missed alarm %1$s</string>
+  <string name="missed_text">The phone was off when it was due.</string>
+  <string name="locked_hold">Hold to stop</string>
+  <string name="locked_hold_a11y">Stop alarm. Double tap and hold.</string>
+  <string name="locked_snooze">Snooze %1$d min</string>
+</resources>

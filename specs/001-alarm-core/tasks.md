@@ -120,14 +120,14 @@ skeleton of the native module.
 
 ### Tests for User Story 1
 
-- [ ] T032 [P] [US1] Write the JUnit test `OccurrenceStateTest.kt` for transitions in data-model.md: `scheduled→ringing→stopped`; after stop a one-time alarm is disabled (`Alarm.enabled`) and a repeating one gets its next `Occurrence.scheduledAt`; a new due alarm replaces the ringing one; two alarms due in the same minute produce one ring, and stopping it marks both as stopped.
-- [ ] T033 [P] [US1] Write the component test `src/features/ring/__tests__/RingScreen.test.tsx`: a tap and a 1.0 s press do not call `stopRinging`; a 1.5 s hold calls it once; the screen reader activate action calls it; the label shows when set.
+- [X] T032 [P] [US1] Write the JUnit test `OccurrenceStateTest.kt` for transitions in data-model.md: `scheduled→ringing→stopped`; after stop a one-time alarm is disabled (`Alarm.enabled`) and a repeating one gets its next `Occurrence.scheduledAt`; a new due alarm replaces the ringing one; two alarms due in the same minute produce one ring, and stopping it marks both as stopped.
+- [X] T033 [P] [US1] Write the component test `src/features/ring/__tests__/RingScreen.test.tsx`: a tap and a 1.0 s press do not call `stopRinging`; a 1.5 s hold calls it once; the screen reader activate action calls it; the label shows when set.
 
 ### Implementation for User Story 1
 
-- [ ] T034 [US1] Implement `OccurrenceState.kt` (pure state machine over `data-model.md` `Occurrence.state` and `Occurrence.alarmId`) to pass T032, and wire it into `AlarmStore`.
-- [ ] T035 [US1] Implement `AlarmReceiver.kt`. On trigger it marks the occurrence `ringing` and starts `RingService` as a foreground service. Register it in the module `AndroidManifest.xml`.
-- [ ] T036 [US1] Implement `RingService.kt`.
+- [X] T034 [US1] Implement `OccurrenceState.kt` (pure state machine over `data-model.md` `Occurrence.state` and `Occurrence.alarmId`) to pass T032, and wire it into `AlarmStore`.
+- [X] T035 [US1] Implement `AlarmReceiver.kt`. On trigger it marks the occurrence `ringing` and starts `RingService` as a foreground service. Register it in the module `AndroidManifest.xml`.
+- [X] T036 [US1] Implement `RingService.kt`.
   - Run as a foreground service of type `mediaPlayback` and hold a partial wake lock.
   - Play `MediaPlayer` with `USAGE_ALARM`, looping `res/raw/alarm_default`, at full player volume (the ramp comes in US4).
   - Vibrate with a repeating waveform and alarm attributes.
@@ -135,20 +135,20 @@ skeleton of the native module.
   - If `Settings.canDrawOverlays`, also call `startActivity` (research R5).
   - All native text (channel names, notification text) comes from `res/values/strings.xml` (EN) and `res/values-tr/strings.xml` (TR) in the module (research R11).
   - Declare the permissions `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, `WAKE_LOCK`, `VIBRATE`, `USE_FULL_SCREEN_INTENT`, `POST_NOTIFICATIONS`, `USE_EXACT_ALARM`, `SCHEDULE_EXACT_ALARM` (maxSdkVersion 32), and `SYSTEM_ALERT_WINDOW`.
-- [ ] T037 [US1] Move `assets/sounds/alarm_default.wav` to `modules/alarm-core/android/src/main/res/raw/alarm_default.wav`. Verify its license; if it cannot be verified, replace it with a CC0 alarm sound and record the source in `assets/sounds/SOURCES.md`.
-- [ ] T038 [US1] Implement `RingActivity.kt`.
+- [X] T037 [US1] Move `assets/sounds/alarm_default.wav` to `modules/alarm-core/android/src/main/res/raw/alarm_default.wav`. Verify its license; if it cannot be verified, replace it with a CC0 alarm sound and record the source in `assets/sounds/SOURCES.md`.
+- [X] T038 [US1] Implement `RingActivity.kt`.
   - It extends `ReactActivity` with main component `LibreWakeRing`.
   - Manifest attributes: `showWhenLocked`, `turnScreenOn`, `excludeFromRecents`, `singleTask` with its own `taskAffinity`.
   - It finishes when the ring state becomes null.
   - Direct Boot fallback (research R6): while `UserManager.isUserUnlocked()` is false, show the native `LockedRingView.kt` instead of the React root. It has the time, label, a 1.5 s hold-to-stop, and snooze if available, using token colors from `res/values/colors.xml`. Verify it with quickstart row 5.
-- [ ] T039 [US1] Add `getRingState` and `stopRinging` to `AlarmCoreModule.kt` and `index.ts`, plus the `onRingStateChanged` event. `stopRinging` stops audio, vibration, and the service, then applies OccurrenceState and reschedules.
-- [ ] T040 [P] [US1] `src/shared/components/HoldButton.tsx`: `Pressable` with a 1500 ms hold and an `Animated` fill; releasing early resets it. Supports `accessibilityActions` activate. Ink style, 52dp tall.
-- [ ] T041 [US1] Implement `src/features/ring/RingRoot.tsx` and `RingScreen.tsx` with theme and i18n providers. Layout follows DESIGN.md: current time (`time-xl`), label, instruction sentence (`ring.stop.hint`), and HoldButton. No missions yet. Must pass T033.
-- [ ] T042 [US1] Implement the minimal editor route `app/alarm/[id].tsx` with the `editor.sentence` rendered via `Sentence`, plus a time slot opening `src/shared/components/TimePicker.tsx`.
+- [X] T039 [US1] Add `getRingState` and `stopRinging` to `AlarmCoreModule.kt` and `index.ts`, plus the `onRingStateChanged` event. `stopRinging` stops audio, vibration, and the service, then applies OccurrenceState and reschedules.
+- [X] T040 [P] [US1] `src/shared/components/HoldButton.tsx`: `Pressable` with a 1500 ms hold and an `Animated` fill; releasing early resets it. Supports `accessibilityActions` activate. Ink style, 52dp tall.
+- [X] T041 [US1] Implement `src/features/ring/RingRoot.tsx` and `RingScreen.tsx` with theme and i18n providers. Layout follows DESIGN.md: current time (`time-xl`), label, instruction sentence (`ring.stop.hint`), and HoldButton. No missions yet. Must pass T033.
+- [X] T042 [US1] Implement the minimal editor route `app/alarm/[id].tsx` with the `editor.sentence` rendered via `Sentence`, plus a time slot opening `src/shared/components/TimePicker.tsx`.
   - TimePicker: scroll-snapping hour and minute columns, plus an AM/PM column when 12 h.
   - The remaining slots render with defaults: days once, snooze 5, empty label. Their pickers come in US3 and US4.
   - Save calls `store.saveAlarm`, then shows `editor.saved` with the `duration` to `nextTriggerAt`, and navigates back. Errors show plain copy in `danger`. `LIMIT_REACHED` shows its own message (50 alarms).
-- [ ] T043 [US1] Write the minimal home `app/index.tsx`: a "set alarm" primary button navigating to `alarm/new`, and a plain list of alarm times (full home comes in US3).
+- [X] T043 [US1] Write the minimal home `app/index.tsx`: a "set alarm" primary button navigating to `alarm/new`, and a plain list of alarm times (full home comes in US3).
 
 **Checkpoint**: An alarm can be set and rings on a device (quickstart rows 1, 2, 11). This is the MVP.
 

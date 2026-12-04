@@ -6,10 +6,48 @@
     android:name="android.permission.SCHEDULE_EXACT_ALARM"
     android:maxSdkVersion="32" />
 
+  <!-- Ringing (research R5, R7). -->
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+  <uses-permission android:name="android.permission.WAKE_LOCK" />
+  <uses-permission android:name="android.permission.VIBRATE" />
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+  <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+  <!-- Lets the ring screen come to the front while the phone is in use (FR-008). -->
+  <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
   <application>
     <receiver
       android:name=".AlarmReceiver"
       android:directBootAware="true"
       android:exported="false" />
+
+    <service
+      android:name=".RingService"
+      android:directBootAware="true"
+      android:exported="false"
+      android:foregroundServiceType="mediaPlayback" />
+
+    <activity
+      android:name=".RingActivity"
+      android:directBootAware="false"
+      android:excludeFromRecents="true"
+      android:exported="false"
+      android:launchMode="singleTask"
+      android:showWhenLocked="true"
+      android:taskAffinity="app.librewake.ring"
+      android:theme="@style/Theme.LibreWake.Ring"
+      android:turnScreenOn="true" />
+
+    <activity
+      android:name=".LockedRingActivity"
+      android:directBootAware="true"
+      android:excludeFromRecents="true"
+      android:exported="false"
+      android:launchMode="singleTask"
+      android:showWhenLocked="true"
+      android:taskAffinity="app.librewake.ring.locked"
+      android:theme="@style/Theme.LibreWake.Ring"
+      android:turnScreenOn="true" />
   </application>
 </manifest>

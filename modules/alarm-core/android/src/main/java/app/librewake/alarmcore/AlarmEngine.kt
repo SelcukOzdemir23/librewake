@@ -72,9 +72,114 @@ class AlarmEngine(context: Context) {
     }
   }
 
+  /**
+   * The system alarm fired. Starts the ring for every alarm due at that trigger and returns
+   * the ring state, or null if the trigger was stale (nothing due).
+   */
+  fun onTrigger(): RingState? {
+    synchronized(LOCK) {
+      val trigger = store.pendingTrigger()
+      val nowMs = System.currentTimeMillis()
+      if (trigger == null || trigger.at > nowMs + EARLY_TOLERANCE_MS) {
+        reschedule()
+        return null
+      }
+      val alarmsById = store.alarms().associateBy { it.id }
+      val due = trigger.alarmIds.filter { alarmsById[it]?.enabled == true }
+      if (due.isEmpty()) {
+        reschedule()
+        return null
+      }
+      return startRing(due, trigger.at, trigger.isSnooze)
+    }
+  }
+
+  /** Starts a ring for [alarmIds] (also used for a late ring after boot). */
+  fun startRing(alarmIds: List<String>, scheduledAt: Long, isSnooze: Boolean): RingState? {
+    synchronized(LOCK) {
+      val transition = RingLogic.startRing(store.occurrences(), alarmIds, scheduledAt, isSnooze)
+      val alarms = RingLogic.endRing(store.alarms(), transition.ended)
+      store.write(alarms = alarms, occurrences = transition.occurrences)
+      reschedule()
+      val state = ringState()
+      notifyChanged(alarmsChanged = transition.ended.isNotEmpty())
+      return state
+    }
+  }
+
+  fun ringState(): RingState? {
+    synchronized(LOCK) {
+      val occurrences = store.occurrences()
+      val live = occurrences.values.filter { it.isLive }
+      if (live.isEmpty()) return null
+      val alarms = store.alarms().associateBy { it.id }
+      val primary =
+        live.mapNotNull { alarms[it.alarmId] }.minWithOrNull(compareBy({ it.createdAt }, { it.id }))
+          ?: return null
+      val occ = occurrences.getValue(primary.id)
+      return RingState(
+        alarm = primary,
+        state = occ.state,
+        snoozeAvailable = RingLogic.canSnooze(occurrences, primary),
+        snoozeUntil = occ.snoozeUntil,
+      )
+    }
+  }
+
+  /** Hold-to-stop completed: end the ring, disable one-time alarms, plan the next. */
+  fun stop() {
+    synchronized(LOCK) {
+      val transition = RingLogic.stop(store.occurrences())
+      val alarms = RingLogic.endRing(store.alarms(), transition.ended)
+      store.write(alarms = alarms, occurrences = transition.occurrences)
+      reschedule()
+      notifyChanged(alarmsChanged = true)
+    }
+  }
+
+  /** Returns the time the alarm rings again. */
+  fun snooze(): Long {
+    synchronized(LOCK) {
+      val primary = ringState()?.alarm
+      val transition = RingLogic.snooze(store.occurrences(), primary, System.currentTimeMillis())
+      store.write(occurrences = transition.occurrences)
+      reschedule()
+      notifyChanged(alarmsChanged = true)
+      return transition.occurrences.getValue(primary!!.id).snoozeUntil!!
+    }
+  }
+
+  private fun notifyChanged(alarmsChanged: Boolean) {
+    if (alarmsChanged) AlarmEvents.onAlarmsChanged?.invoke()
+    AlarmEvents.onRingStateChanged?.invoke(ringState()?.toMap())
+  }
+
   private fun notFound(id: String) = AlarmCoreException(ErrorCode.NOT_FOUND, "no alarm $id")
 
   companion object {
     val LOCK = Any()
+
+    /** setAlarmClock may deliver slightly early; anything later than this is stale. */
+    private const val EARLY_TOLERANCE_MS = 60_000L
   }
+}
+
+/** What the ring screen shows (contracts/alarm-core-module.md RingState). */
+data class RingState(
+  val alarm: Alarm,
+  val state: OccurrenceState,
+  val snoozeAvailable: Boolean,
+  val snoozeUntil: Long?,
+) {
+  fun toMap(): Map<String, Any?> =
+    mapOf(
+      "alarmId" to alarm.id,
+      "hour" to alarm.hour,
+      "minute" to alarm.minute,
+      "label" to alarm.label,
+      "state" to if (state == OccurrenceState.SNOOZED) "snoozed" else "ringing",
+      "snoozeAvailable" to snoozeAvailable,
+      "snoozeMinutes" to alarm.snoozeMinutes,
+      "snoozeUntil" to snoozeUntil?.toDouble(),
+    )
 }

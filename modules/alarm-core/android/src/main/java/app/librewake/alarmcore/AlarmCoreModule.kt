@@ -54,5 +54,26 @@ class AlarmCoreModule : Module() {
     }
 
     AsyncFunction("deleteAlarm") { id: String -> bridged { engine.delete(id) } }
+
+    AsyncFunction("getRingState") { bridged { engine.ringState()?.toMap() } }
+
+    AsyncFunction("stopRinging") {
+      bridged {
+        engine.stop()
+        RingService.stop(context)
+        Notifications.clearSnoozed(context)
+        RingUi.closeAll()
+      }
+    }
+
+    AsyncFunction("snooze") {
+      bridged {
+        val until = engine.snooze()
+        RingService.stop(context)
+        Notifications.showSnoozed(context, until)
+        RingUi.closeAll()
+        mapOf("snoozeUntil" to until.toDouble())
+      }
+    }
   }
 }

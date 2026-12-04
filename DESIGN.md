@@ -103,8 +103,10 @@ Everything else stays quiet: neutral grounds, ink text, no shadows, no decoratio
 
   They are never used for buttons, headers, backgrounds of whole screens, or emphasis.
 - **Text on a mission color is always `on-mission`**, a dark ink. Never white.
-- An alarm with no mission, or a disabled alarm, is drawn with a dashed `line` border and
-  `ink-dim` text, with no fill.
+- An enabled alarm with no mission sits on `surface` with a 1px solid `line` border and
+  `ink` text.
+- A disabled alarm, with or without a mission, is drawn with a dashed `line` border and
+  `ink-dim` text, with no fill. This keeps disabled alarms distinct (spec FR-019).
 - `danger` is only for destructive actions and real problems. `ready` is only for the
   readiness indicator.
 - **Dark theme:** mission colors are slightly deeper so they don't glare at night.
@@ -181,7 +183,7 @@ underlined and tappable.
   - one `label` line in sentence form ("Hafta içi · ışığı açınca susar")
   - mission glyph
   - the on/off toggle
-- Disabled alarms use the dashed style.
+- Disabled alarms use the dashed style; enabled alarms without a mission use the solid surface style.
 - Swipe to delete is allowed but must also be reachable from the edit screen.
 
 **Mission glyphs.** Three custom SVGs, drawn in-project at 2px stroke:
