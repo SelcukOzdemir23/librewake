@@ -84,11 +84,11 @@ At the top of home, one sentence tells the user either that their alarms can rin
 **Acceptance Scenarios**:
 
 1. **Given** everything is in order, **When** the user opens home, **Then** the readiness line says the alarms will ring, in the "ready" style, together with when the last successful test was.
-6. **Given** everything is in order but no test has ever succeeded, **When** the user opens home, **Then** the readiness line suggests running a test alarm, with the test as its action.
 2. **Given** one or more problems, **When** the user opens home, **Then** only the most important problem is shown, with one action that fixes it or opens the place to fix it.
 3. **Given** the alarm volume is muted or very low, **When** the user opens home, **Then** the readiness line says so, and its action raises the alarm volume to a sensible level or opens volume settings.
 4. **Given** the user fixes the problem outside the app, **When** they return, **Then** the line updates without a restart.
 5. **Given** no alarm is enabled, **When** the user opens home, **Then** the readiness line still reports problems, so the phone is ready before an alarm is set.
+6. **Given** everything is in order but no test has ever succeeded, **When** the user opens home, **Then** the readiness line suggests running a test alarm, with the test as its action.
 
 ---
 
