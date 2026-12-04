@@ -253,9 +253,12 @@ with no untranslated text.
 **Ringing**
 - **FR-007**: An enabled alarm MUST ring within the same minute as its scheduled time when
   the app is closed, removed from recents, or the device is idle.
-- **FR-008**: When an alarm rings, the app MUST show a full-screen ringing screen, over
-  the lock screen if locked, and in front of any other app if the phone is unlocked and
-  in use (never only a banner).
+- **FR-008**: When an alarm rings, the app MUST show a full-screen ringing screen.
+  - If the phone is locked, it appears over the lock screen.
+  - If the phone is unlocked and in use, it appears in front of any other app, never
+    only a banner. This requires the "display over other apps" permission. While that
+    permission is missing, the alarm still rings and appears as a banner, and FR-025
+    tells the user.
   - The screen MUST show the current time, the alarm label if set, and the available
     actions.
   - Text MUST be high-contrast and large.
@@ -315,8 +318,11 @@ with no untranslated text.
   purpose and current value.
 
 **Permissions**
-- **FR-024**: The app MUST detect when any permission or setting needed for ringing on
-  time, showing the ringing screen, or posting the alarm notification is missing.
+- **FR-024**: The app MUST detect when any permission or setting needed for these is
+  missing:
+  - ringing on time (exact alarms)
+  - showing the ringing screen (full-screen notifications, display over other apps)
+  - posting the alarm notification (notifications)
 - **FR-025**: When a needed permission is missing, the app MUST show a plain message
   naming what is missing, with an action that opens the matching system screen.
 - **FR-026**: The permission state MUST be re-checked whenever the app returns to the
@@ -372,7 +378,9 @@ with no untranslated text.
 - **SC-007**: With any one ringing-related permission revoked, users see a message
   naming it within 1 second of returning to the app, and its fix action opens the right
   system screen in 100% of cases.
-- **SC-008**: The app performs zero network requests during the full test matrix.
+- **SC-008**: The app performs zero network requests during the full test matrix. This
+  is verified by the release build declaring no internet permission, which makes network
+  access impossible.
 
 ## Assumptions
 

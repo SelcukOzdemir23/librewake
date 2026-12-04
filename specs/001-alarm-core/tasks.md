@@ -92,13 +92,13 @@ skeleton of the native module.
 
 - [ ] T024 [P] Write `modules/alarm-core/src/AlarmCore.types.ts`, with `Alarm`, `Occurrence`, `RingState`, `PermissionKey`, `PermissionStatus`, and `AlarmCoreErrorCode` exactly as in data-model.md and contracts/alarm-core-module.md.
 - [ ] T025 [P] Write the JUnit test `modules/alarm-core/android/src/test/java/app/librewake/alarmcore/NextOccurrenceTest.kt`, loading `specs/001-alarm-core/contracts/next-occurrence.fixtures.json` (path passed via a Gradle test system property). Then implement `NextOccurrence.kt` using `java.time` with the DST rules from research R4.
-- [ ] T026 [P] Write the JUnit test `AlarmValidationTest.kt`, covering `data-model.md` `Alarm.label` (0–40 after trim), `Alarm.hour`, `Alarm.minute`, `Alarm.repeatDays` (ISO 1–7, unique, sorted), `Alarm.snoozeMinutes` (null or 1–10), `Alarm.id`, the 50-alarm limit, and the error codes. Then implement `Alarm.kt` (data class, JSON codec, validation).
+- [ ] T026 [P] Write the JUnit test `AlarmValidationTest.kt`, covering `data-model.md` `Alarm.label` (0–40 after trim), `Alarm.hour`, `Alarm.minute`, `Alarm.repeatDays` (ISO 1–7, unique, sorted), `Alarm.snoozeMinutes` (null or 1–10), `Alarm.id`, the 50-alarm limit, and the error codes. Then implement `Alarm.kt` (data class, JSON codec, validation), including `data-model.md` `Alarm.enabled` and `Alarm.createdAt` (set once on create, never changed by edits).
 - [ ] T027 Implement `modules/alarm-core/android/src/main/java/app/librewake/alarmcore/AlarmStore.kt`.
   - Storage: device-protected `SharedPreferences`.
   - Format: versioned JSON for alarms and occurrences.
   - Writes: atomic `commit()`. If a write fails, keep the previous state and throw `STORAGE_FAILED` (research R2).
 - [ ] T028 Implement `Scheduler.kt`. It computes the earliest pending trigger across enabled alarms and live snoozes, calls `setAlarmClock` with a broadcast to `AlarmReceiver`, and passes a `showIntent` to `MainActivity`. It cancels the pending alarm when nothing is enabled, and maps `SecurityException` to `SCHEDULE_FAILED` (research R3).
-- [ ] T029 Implement `AlarmCoreModule.kt` functions `getAlarms`, `saveAlarm`, `setEnabled`, and `deleteAlarm` per contracts/alarm-core-module.md (persist first, then schedule), plus the `onAlarmsChanged` event. Then write `modules/alarm-core/index.ts` with the typed JS API and an `AlarmCoreError` class.
+- [ ] T029 Implement `AlarmCoreModule.kt` functions `getAlarms` (sorted by hour, minute, then `data-model.md` `Alarm.createdAt`), `saveAlarm`, `setEnabled` (`data-model.md` `Alarm.enabled`), and `deleteAlarm` per contracts/alarm-core-module.md (persist first, then schedule), plus the `onAlarmsChanged` event. Then write `modules/alarm-core/index.ts` with the typed JS API and an `AlarmCoreError` class.
 - [ ] T030 Write the test `src/features/alarm/__tests__/store.test.ts` against the module mock: load, save, toggle, delete, and refresh on the `onAlarmsChanged` event; errors surface to the caller. Then implement `src/features/alarm/store.ts` as a Zustand cache over alarm-core, with no persistence.
 - [ ] T031 Rewrite `app/_layout.tsx`.
   - Fonts are embedded, so no loading gate.
@@ -120,7 +120,7 @@ skeleton of the native module.
 
 ### Tests for User Story 1
 
-- [ ] T032 [P] [US1] Write the JUnit test `OccurrenceStateTest.kt` for transitions in data-model.md: `scheduled→ringing→stopped`; after stop a one-time alarm is disabled (`Alarm.enabled`) and a repeating one gets its next `Occurrence.scheduledAt`; a new due alarm replaces the ringing one.
+- [ ] T032 [P] [US1] Write the JUnit test `OccurrenceStateTest.kt` for transitions in data-model.md: `scheduled→ringing→stopped`; after stop a one-time alarm is disabled (`Alarm.enabled`) and a repeating one gets its next `Occurrence.scheduledAt`; a new due alarm replaces the ringing one; two alarms due in the same minute produce one ring, and stopping it marks both as stopped.
 - [ ] T033 [P] [US1] Write the component test `src/features/ring/__tests__/RingScreen.test.tsx`: a tap and a 1.0 s press do not call `stopRinging`; a 1.5 s hold calls it once; the screen reader activate action calls it; the label shows when set.
 
 ### Implementation for User Story 1
@@ -133,19 +133,21 @@ skeleton of the native module.
   - Vibrate with a repeating waveform and alarm attributes.
   - Post a notification on an alarm channel (importance high, category alarm) with a full-screen intent to `RingActivity`.
   - If `Settings.canDrawOverlays`, also call `startActivity` (research R5).
+  - All native text (channel names, notification text) comes from `res/values/strings.xml` (EN) and `res/values-tr/strings.xml` (TR) in the module (research R11).
   - Declare the permissions `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, `WAKE_LOCK`, `VIBRATE`, `USE_FULL_SCREEN_INTENT`, `POST_NOTIFICATIONS`, `USE_EXACT_ALARM`, `SCHEDULE_EXACT_ALARM` (maxSdkVersion 32), and `SYSTEM_ALERT_WINDOW`.
 - [ ] T037 [US1] Move `assets/sounds/alarm_default.wav` to `modules/alarm-core/android/src/main/res/raw/alarm_default.wav`. Verify its license; if it cannot be verified, replace it with a CC0 alarm sound and record the source in `assets/sounds/SOURCES.md`.
 - [ ] T038 [US1] Implement `RingActivity.kt`.
   - It extends `ReactActivity` with main component `LibreWakeRing`.
   - Manifest attributes: `showWhenLocked`, `turnScreenOn`, `excludeFromRecents`, `singleTask` with its own `taskAffinity`.
   - It finishes when the ring state becomes null.
+  - Direct Boot fallback (research R6): while `UserManager.isUserUnlocked()` is false, show the native `LockedRingView.kt` instead of the React root. It has the time, label, a 1.5 s hold-to-stop, and snooze if available, using token colors from `res/values/colors.xml`. Verify it with quickstart row 5.
 - [ ] T039 [US1] Add `getRingState` and `stopRinging` to `AlarmCoreModule.kt` and `index.ts`, plus the `onRingStateChanged` event. `stopRinging` stops audio, vibration, and the service, then applies OccurrenceState and reschedules.
 - [ ] T040 [P] [US1] `src/shared/components/HoldButton.tsx`: `Pressable` with a 1500 ms hold and an `Animated` fill; releasing early resets it. Supports `accessibilityActions` activate. Ink style, 52dp tall.
 - [ ] T041 [US1] Implement `src/features/ring/RingRoot.tsx` and `RingScreen.tsx` with theme and i18n providers. Layout follows DESIGN.md: current time (`time-xl`), label, instruction sentence (`ring.stop.hint`), and HoldButton. No missions yet. Must pass T033.
 - [ ] T042 [US1] Implement the minimal editor route `app/alarm/[id].tsx` with the `editor.sentence` rendered via `Sentence`, plus a time slot opening `src/shared/components/TimePicker.tsx`.
   - TimePicker: scroll-snapping hour and minute columns, plus an AM/PM column when 12 h.
   - The remaining slots render with defaults: days once, snooze 5, empty label. Their pickers come in US3 and US4.
-  - Save calls `store.saveAlarm`, then shows `editor.saved` with the `duration` to `nextTriggerAt`, and navigates back. Errors show plain copy in `danger`.
+  - Save calls `store.saveAlarm`, then shows `editor.saved` with the `duration` to `nextTriggerAt`, and navigates back. Errors show plain copy in `danger`. `LIMIT_REACHED` shows its own message (50 alarms).
 - [ ] T043 [US1] Write the minimal home `app/index.tsx`: a "set alarm" primary button navigating to `alarm/new`, and a plain list of alarm times (full home comes in US3).
 
 **Checkpoint**: An alarm can be set and rings on a device (quickstart rows 1, 2, 11). This is the MVP.
@@ -164,9 +166,9 @@ skeleton of the native module.
 
 ### Implementation for User Story 2
 
-- [ ] T045 [US2] Implement `BootDecision.kt` (pure) to pass T044, and `Scheduler.rescheduleAll()` that applies it to every enabled alarm.
-- [ ] T046 [US2] Implement `BootReceiver.kt` (`directBootAware`) for `LOCKED_BOOT_COMPLETED`, `BOOT_COMPLETED`, `MY_PACKAGE_REPLACED`, `TIME_SET`, and `TIMEZONE_CHANGED`. It calls `rescheduleAll()` and starts `RingService` for a late ring. Declare `RECEIVE_BOOT_COMPLETED`, and mark `RingService`, `AlarmReceiver`, and `RingActivity` `directBootAware`.
-- [ ] T047 [US2] Post the missed-alarm notification (its own channel, i18n strings passed from JS at save time and stored natively, falling back to EN) and emit `onAlarmsChanged`.
+- [ ] T045 [US2] Implement `BootDecision.kt` (pure) to pass T044, using `data-model.md` `Occurrence.scheduledAt`, and `Scheduler.rescheduleAll()` that applies it to every enabled alarm.
+- [ ] T046 [US2] Implement `BootReceiver.kt` (`directBootAware`) for `LOCKED_BOOT_COMPLETED`, `BOOT_COMPLETED`, `MY_PACKAGE_REPLACED`, `TIME_SET`, and `TIMEZONE_CHANGED`. It calls `rescheduleAll()`. For a late ring it schedules `setAlarmClock` at now + 5 s, never starting `RingService` from the boot broadcast (Android 15 forbids that; research R8). Declare `RECEIVE_BOOT_COMPLETED`, and mark `RingService`, `AlarmReceiver`, and `RingActivity` `directBootAware`.
+- [ ] T047 [US2] Post the missed-alarm notification on its own channel, with text from the module's string resources (TR/EN), and emit `onAlarmsChanged`.
 - [ ] T048 [US2] Make sure that after a repeating alarm is stopped, the next occurrence is scheduled and `onAlarmsChanged` fires. Extend `OccurrenceStateTest.kt` for weekday rollover.
 
 **Checkpoint**: Quickstart rows 3–9 pass on a device.
@@ -195,7 +197,7 @@ skeleton of the native module.
   - Edit mode loads an existing alarm by `Alarm.id`.
   - Add a delete action with confirmation.
   - Must pass T050.
-- [ ] T056 [US3] Complete `app/index.tsx`: NextAlarmSentence, an alarm block list (`FlatList`, up to 50 items), the empty state (`home.empty`) with the add action, and navigation to edit.
+- [ ] T056 [US3] Complete `app/index.tsx`: NextAlarmSentence, an alarm block list (`FlatList`, up to 50 items), the empty state (`home.empty`) with the add action, and navigation to edit. At 50 alarms, the add action is disabled and explains why.
 
 **Checkpoint**: Quickstart US3 scenarios pass in Jest and on a device.
 
@@ -216,7 +218,7 @@ skeleton of the native module.
 
 - [ ] T059 [US4] Add the volume ramp in `RingService.kt`: player volume from 0.15 to 1.0 over 60 s in 1 s steps; the stream volume is never changed (research R7).
 - [ ] T060 [US4] Add call handling in `RingService.kt`. While `AudioManager.mode` is in-call or in-communication, hold the audio and keep vibrating. Start the audio (ramp from the beginning) once the call ends, via an `AudioManager` mode listener on API 31+ and polling on API 29–30.
-- [ ] T061 [US4] Add `snooze()` to `AlarmCoreModule.kt` and `index.ts`. It stops audio, sets the snooze, reschedules, updates the notification to show the re-ring time (FR-014), and rejects with `SNOOZE_UNAVAILABLE` when not allowed.
+- [ ] T061 [US4] Add `snooze()` to `AlarmCoreModule.kt` and `index.ts`. It stops audio, sets `data-model.md` `Occurrence.snoozeUsed` and `Occurrence.snoozeUntil`, reschedules, updates the notification to show the re-ring time (FR-014), and rejects with `SNOOZE_UNAVAILABLE` when not allowed.
 - [ ] T062 [P] [US4] Write `src/shared/components/Stepper.tsx` for snooze minutes 1–10 with an off option, used as the editor's snooze slot sheet in `app/alarm/[id].tsx` (`data-model.md` `Alarm.snoozeMinutes`, default 5).
 - [ ] T063 [US4] Add the snooze button to `RingScreen.tsx`, and show the pending snooze time on home in `NextAlarmSentence.tsx` / `AlarmBlock.tsx` while `Occurrence.state` is `snoozed`.
 
@@ -260,10 +262,19 @@ skeleton of the native module.
 ## Phase 9: Polish & Cross-Cutting Concerns
 
 - [ ] T072 [P] Update `README.md`: features of this milestone, the build steps with JDK 17 and CNG, a "Spec-driven" section linking `specs/` and the constitution, and the privacy claim (no INTERNET in release).
-- [ ] T073 [P] Create `docs/DECISIONS.md` with entries for CNG, the native source of truth, `setAlarmClock` with a single pending alarm, the overlay permission, and in-house primitives (summarized from research.md).
+- [ ] T073 [P] Create `docs/ROADMAP.md`. It lists the v1 features, with this one first and later ones:
+  - onboarding with Ready? and test alarm
+  - missions
+  - Are-you-awake check
+  - emergency PIN
+  - custom sounds
+  - wake-up history
+
+  It also states the release gate: v1 is not released until the constitution items
+  deferred in plan.md Note 1 have landed. Then create `docs/DECISIONS.md` with entries for CNG, the native source of truth, `setAlarmClock` with a single pending alarm, the overlay permission, and in-house primitives (summarized from research.md).
 - [ ] T074 [P] Update `AGENTS.md`: mention `modules/alarm-core`, `npx expo prebuild --clean`, the Kotlin unit test command, and that `android/` is generated.
 - [ ] T075 Release privacy check from quickstart.md: build `assembleRelease` and confirm `aapt2 dump permissions` shows no INTERNET.
-- [ ] T076 Run the full quickstart.md device matrix (20 alarms total), and record measured ring delay and stop latency in `checklists/device-validation.md` (SC-001, SC-003, SC-004).
+- [ ] T076 Run the full quickstart.md device matrix (20 alarms total), and record measured ring delay and stop latency in `checklists/device-validation.md` (SC-001, SC-003, SC-004). Also time a first-run alarm setup by someone new to the app, target under 30 s (SC-002).
 - [ ] T077 Final gates: `npm ci && npx tsc --noEmit && npm run lint && npm test && (cd android && ./gradlew :alarm-core:testDebugUnitTest assembleDebug)`.
 
 ---

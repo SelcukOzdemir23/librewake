@@ -118,6 +118,17 @@ Decisions behind [plan.md](./plan.md). Each entry: decision, rationale, alternat
   - Lock-screen flags apply only to the ring screen, not the whole app.
   - The ring UI still uses the shared design system and i18n.
   - Stop and snooze are executed natively, so they work even if JS crashes.
+- **Direct Boot fallback**: before the first unlock after a reboot, credential-encrypted
+  storage is unavailable. React Native or an Expo module may fail to start then. So:
+  - `RingActivity` checks `UserManager.isUserUnlocked()`.
+  - If the user is still locked, it shows a minimal native Kotlin ring view instead of
+    the React root:
+    - time and label
+    - hold-to-stop (1.5 s)
+    - snooze if available
+    - styled from the same DESIGN.md token values, duplicated in
+      `res/values/colors.xml`
+  - Sound and vibration already run natively, so the user can always stop the alarm.
 - **Alternatives**:
   - Set flags on `MainActivity` at runtime: the whole app could show over the lock screen.
   - Native-only Kotlin ring UI: duplicates the design system, and mission UIs in later
@@ -150,7 +161,13 @@ Decisions behind [plan.md](./plan.md). Each entry: decision, rationale, alternat
     - If it is older, post a "missed" notification. A one-time alarm is also disabled.
   - **Overlap:** the newest due alarm replaces the ringing one. The earlier one is marked
     handled.
-- **Rationale**: Implements FR-011, FR-013, FR-017, and the edge cases.
+- **Late ring path:** a late ring is never started directly from a boot broadcast.
+  Android 15+ forbids starting a `mediaPlayback` foreground service from
+  `BOOT_COMPLETED`. Instead the boot path schedules `setAlarmClock` for now + 5 s, so the
+  ring always goes through the normal `AlarmReceiver` → `RingService` path, which is
+  exempt.
+- **Rationale**: Implements FR-011, FR-013, FR-017, and the edge cases. One ring path for
+  every case keeps behavior identical across Android versions.
 
 ## R9. Boot, time change, update
 
@@ -194,6 +211,12 @@ Decisions behind [plan.md](./plan.md). Each entry: decision, rationale, alternat
   - **Sentences:** each locale writes whole sentence templates with named slots, which
     render as `Slot` components (DESIGN.md §5).
   - **Fallback:** English.
+- **Native strings**: text shown by the native side lives in Android resources inside
+  the module (`res/values/strings.xml` for EN, `res/values-tr/strings.xml` for TR), so
+  Android picks the device language even when JS is not running. This covers:
+  - notification channel names
+  - ring, snooze, and missed notifications
+  - the Direct Boot ring view
 - **Rationale**:
   - Two languages and a few dozen strings do not justify i18next.
   - A typed catalog makes a missing key a compile error (SC-005).

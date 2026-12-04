@@ -145,7 +145,10 @@ modules/alarm-core/                   # Local Expo module (project-owned alarm c
         │   ├── BootReceiver.kt       # boot/locked boot/time/zone/update → rescheduleAll
         │   ├── RingService.kt        # FGS: sound ramp, vibration, FSI notification, call handling
         │   ├── RingActivity.kt       # ReactActivity, showWhenLocked, "LibreWakeRing"
+        │   ├── LockedRingView.kt     # native ring view used before first unlock (Direct Boot)
+        │   ├── BootDecision.kt       # late ring (≤10 min) vs missed
         │   └── Permissions.kt        # PermissionStatus + settings intents
+        ├── main/res/values{,-tr}/strings.xml, values/colors.xml   # native TR/EN text, token colors
         ├── main/res/raw/alarm_default.wav   # current asset; replace with a CC0 sound if provenance is unclear
         └── test/java/app/librewake/alarmcore/   # JUnit: NextOccurrence (fixtures), OccurrenceState
 
