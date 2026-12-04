@@ -16,7 +16,6 @@ import { createAudioPlayer } from 'expo-audio';
 import { colors, spacing, typography, rounded } from '@/src/shared/theme/tokens';
 import { Text, AntiHalfAwake, EmergencyPinModal } from '@/src/shared/components';
 import { useAlarmStore, formatTime } from '@/src/features/alarm/store';
-import { useSettingsStore } from '@/src/features/settings/store';
 import { missionRegistry } from '@/src/features/missions/engine';
 import '@/src/features/missions/math';
 
@@ -36,7 +35,6 @@ export default function RingScreen() {
   const params = useLocalSearchParams<{ alarmId?: string }>();
   const alarms = useAlarmStore((s) => s.alarms);
   const alarm = alarms.find((a) => a.id === params.alarmId);
-  const selectedSound = useSettingsStore((s) => s.selectedSound);
 
   const playerRef = useRef<ReturnType<typeof createAudioPlayer> | null>(null);
   const mountedRef = useRef(true);
@@ -54,9 +52,7 @@ export default function RingScreen() {
   /* ── Alarm sesini çal + titreşim (seçili sesi kullan) ── */
   useEffect(() => {
     try {
-      const soundFile = selectedSound === 'gentle_alarm.wav'
-        ? require('@/assets/sounds/gentle_alarm.wav')
-        : require('@/assets/sounds/alarm_default.wav');
+      const soundFile = require('@/assets/sounds/alarm_default.wav');
 
       const player = createAudioPlayer(soundFile);
       player.loop = true;
@@ -81,7 +77,7 @@ export default function RingScreen() {
         playerRef.current = null;
       }
     };
-  }, [selectedSound]);
+  }, []);
 
   /* ── Alarmı durdurma ──────────────────────────────────── */
   const stopEverything = useCallback(async () => {
