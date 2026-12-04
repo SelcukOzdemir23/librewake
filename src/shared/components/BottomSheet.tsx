@@ -1,83 +1,104 @@
-import { useRef, useEffect } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import {
-  View,
-  Modal,
   Animated,
+  Modal,
+  PanResponder,
   Pressable,
-  Dimensions,
   StyleSheet,
+  View,
+  useWindowDimensions,
 } from 'react-native';
-import { colors, spacing, rounded } from '@/src/shared/theme/tokens';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { motion, radius, spacing } from '@/src/shared/theme/tokens';
+import { useTheme } from '@/src/shared/theme/useTheme';
 import { Text } from './Text';
+import { Button } from './Button';
 
-interface BottomSheetProps {
+export interface BottomSheetProps {
   visible: boolean;
   title: string;
   onClose: () => void;
-  children: React.ReactNode;
+  /** Label of the closing button; the sheet always has one. */
+  doneLabel: string;
+  children: ReactNode;
+  testID?: string;
 }
 
-const SHEET_HEIGHT = Dimensions.get('window').height * 0.6;
+const DISMISS_DISTANCE = 80;
 
-export default function BottomSheet({ visible, title, onClose, children }: BottomSheetProps) {
-  const translateY = useRef(new Animated.Value(SHEET_HEIGHT)).current;
-  const backdropOpacity = useRef(new Animated.Value(0)).current;
+/** Slot editor sheet (DESIGN.md §5): surface ground, scrim behind, back and swipe close it. */
+export function BottomSheet({ visible, title, onClose, doneLabel, children, testID }: BottomSheetProps) {
+  const { colors, reduceMotion } = useTheme();
+  const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
+  const translate = useRef(new Animated.Value(height)).current;
 
   useEffect(() => {
-    if (visible) {
-      Animated.parallel([
-        Animated.timing(translateY, {
-          toValue: 0,
-          duration: 300,
-          useNativeDriver: true,
-        }),
-        Animated.timing(backdropOpacity, {
-          toValue: 1,
-          duration: 300,
-          useNativeDriver: true,
-        }),
-      ]).start();
-    } else {
-      Animated.parallel([
-        Animated.timing(translateY, {
-          toValue: SHEET_HEIGHT,
-          duration: 200,
-          useNativeDriver: true,
-        }),
-        Animated.timing(backdropOpacity, {
-          toValue: 0,
-          duration: 200,
-          useNativeDriver: true,
-        }),
-      ]).start();
+    if (!visible) return;
+    translate.setValue(reduceMotion ? 0 : height);
+    if (!reduceMotion) {
+      Animated.timing(translate, {
+        toValue: 0,
+        duration: motion.standard,
+        useNativeDriver: true,
+      }).start();
     }
-  }, [visible, translateY, backdropOpacity]);
+  }, [visible, reduceMotion, height, translate]);
+
+  const pan = useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_, g) => g.dy > 8 && Math.abs(g.dy) > Math.abs(g.dx),
+      onPanResponderMove: (_, g) => {
+        if (g.dy > 0) translate.setValue(g.dy);
+      },
+      onPanResponderRelease: (_, g) => {
+        if (g.dy > DISMISS_DISTANCE) {
+          onClose();
+        } else {
+          Animated.timing(translate, {
+            toValue: 0,
+            duration: motion.quick,
+            useNativeDriver: true,
+          }).start();
+        }
+      },
+    }),
+  ).current;
 
   return (
-    <Modal visible={visible} transparent animationType="none" onRequestClose={onClose}>
-      <View style={styles.overlay}>
+    <Modal
+      visible={visible}
+      transparent
+      animationType="none"
+      statusBarTranslucent
+      navigationBarTranslucent
+      onRequestClose={onClose}
+    >
+      <View style={styles.root} testID={testID}>
+        <Pressable
+          style={[StyleSheet.absoluteFill, { backgroundColor: colors.scrim }]}
+          onPress={onClose}
+          accessibilityElementsHidden
+          importantForAccessibility="no"
+        />
         <Animated.View
-          style={[
-            styles.backdrop,
-            { opacity: backdropOpacity.interpolate({ inputRange: [0, 1], outputRange: [0, 0.8] }) },
-          ]}
-        >
-          <Pressable style={styles.backdropPress} onPress={onClose} />
-        </Animated.View>
-
-        <Animated.View
+          {...pan.panHandlers}
+          accessibilityViewIsModal
           style={[
             styles.sheet,
-            { transform: [{ translateY }] },
+            {
+              backgroundColor: colors.surface,
+              paddingBottom: insets.bottom + spacing[5],
+              transform: [{ translateY: translate }],
+            },
           ]}
         >
-          <View style={styles.handle} />
-          <Text variant="labelCaps" color="textMuted" style={styles.title}>
+          <View style={[styles.grabber, { backgroundColor: colors.line }]} />
+          <Text variant="title" accessibilityRole="header">
             {title}
           </Text>
-          <View style={styles.content}>
-            {children}
-          </View>
+          <View style={styles.body}>{children}</View>
+          <Button label={doneLabel} onPress={onClose} />
         </Animated.View>
       </View>
     </Modal>
@@ -85,41 +106,24 @@ export default function BottomSheet({ visible, title, onClose, children }: Botto
 }
 
 const styles = StyleSheet.create({
-  overlay: {
+  root: {
     flex: 1,
     justifyContent: 'flex-end',
   },
-  backdrop: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-  },
-  backdropPress: {
-    flex: 1,
-  },
   sheet: {
-    backgroundColor: colors.surfaceElevated,
-    borderTopLeftRadius: rounded.lg,
-    borderTopRightRadius: rounded.lg,
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing['2xl'],
-    maxHeight: SHEET_HEIGHT,
+    borderTopLeftRadius: radius.sheet,
+    borderTopRightRadius: radius.sheet,
+    paddingHorizontal: spacing[5],
+    paddingTop: spacing[3],
+    gap: spacing[4],
   },
-  handle: {
+  grabber: {
+    alignSelf: 'center',
     width: 36,
     height: 4,
-    backgroundColor: colors.borderStrong,
     borderRadius: 2,
-    alignSelf: 'center',
-    marginTop: spacing.sm,
-    marginBottom: spacing.md,
   },
-  title: {
-    marginBottom: spacing.lg,
-  },
-  content: {
-    flex: 1,
+  body: {
+    gap: spacing[3],
   },
 });

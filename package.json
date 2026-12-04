@@ -1,24 +1,22 @@
 {
   "name": "librewake",
   "version": "1.0.0",
-  "main": "expo-router/entry",
+  "main": "index.ts",
   "dependencies": {
-    "@react-native-async-storage/async-storage": "2.2.0",
     "expo": "~56.0.24",
-    "expo-audio": "~56.0.13",
+    "expo-build-properties": "~56.0.27",
     "expo-font": "~56.0.7",
-    "expo-haptics": "~56.0.3",
     "expo-linking": "~56.0.19",
+    "expo-localization": "~56.0.6",
     "expo-router": "~56.2.22",
-    "expo-secure-store": "~56.0.4",
-    "expo-sensors": "~56.0.6",
     "expo-splash-screen": "~56.0.16",
     "expo-status-bar": "~56.0.4",
+    "expo-system-ui": "~56.0.5",
     "react": "19.2.3",
     "react-native": "0.85.3",
-    "react-native-alarmageddon": "^2.1.1",
     "react-native-safe-area-context": "~5.7.0",
     "react-native-screens": "~4.26.0",
+    "react-native-svg": "15.15.4",
     "zustand": "^5.0.14"
   },
   "devDependencies": {
@@ -42,12 +40,12 @@
   "scripts": {
     "start": "expo start",
     "android": "expo run:android",
-    "ios": "expo run:ios",
-    "web": "expo start --web",
-    "lint": "eslint . --ext .ts,.tsx",
-    "lint:fix": "eslint . --ext .ts,.tsx --fix",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
     "format": "prettier --write \"**/*.{ts,tsx,json,md}\"",
-    "test": "jest"
+    "test": "jest",
+    "typecheck": "tsc --noEmit",
+    "test:native": "cd android && ./gradlew :alarm-core:testDebugUnitTest"
   },
   "private": true
 }

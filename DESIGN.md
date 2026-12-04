@@ -12,6 +12,7 @@ colors:
     ink: "#1E2230"
     ink-dim: "#5C6372"
     line: "#D9DDE3"
+    slot: "#DCE3EE"
     on-mission: "#161A24"
     on-mission-dim: "#4A4330"
     mission-light: "#FFCF3F"
@@ -26,6 +27,7 @@ colors:
     ink: "#F1F2F6"
     ink-dim: "#9CA3B6"
     line: "#2C3146"
+    slot: "#2E3550"
     on-mission: "#161A24"
     on-mission-dim: "#3F3A2A"
     mission-light: "#E9BC33"
@@ -77,7 +79,7 @@ tokens; `src/shared/theme/` is their TypeScript mirror and must not drift from i
 LibreWake talks to you. Instead of a dashboard of toggles, each screen opens with one
 plain sentence about what will happen:
 
-> **TR** Yarın <u>07:00</u>'de kalkıyorsun. 7 saat 20 dakika uykun var.
+> **TR** Sonraki alarm yarın <u>07:00</u>'de. 7 saat 20 dakika sonra çalacak.
 > **EN** You're up at <u>7:00</u> tomorrow. That's 7 h 20 min of sleep.
 
 Three ideas carry the whole system:
@@ -103,8 +105,10 @@ Everything else stays quiet: neutral grounds, ink text, no shadows, no decoratio
 
   They are never used for buttons, headers, backgrounds of whole screens, or emphasis.
 - **Text on a mission color is always `on-mission`**, a dark ink. Never white.
-- An alarm with no mission, or a disabled alarm, is drawn with a dashed `line` border and
-  `ink-dim` text, with no fill.
+- An enabled alarm with no mission sits on `surface` with a 1px solid `line` border and
+  `ink` text.
+- A disabled alarm, with or without a mission, is drawn with a dashed `line` border and
+  `ink-dim` text, with no fill. This keeps disabled alarms distinct (spec FR-019).
 - `danger` is only for destructive actions and real problems. `ready` is only for the
   readiness indicator.
 - **Dark theme:** mission colors are slightly deeper so they don't glare at night.
@@ -164,9 +168,14 @@ bundled in `assets/fonts`.
 ## 5. Components
 
 **Sentence + Slot.** A sentence is an i18n template with named slots; slots are
-underlined and tappable.
-- **Visual:** 3px `ink` underline, 2px offset.
-- **Accessibility:** the hit area is padded to 48dp. `accessibilityRole="button"`, with a
+highlighted and tappable.
+- **Visual:** `slot` tint, 6px radius, 6px horizontal padding, plus a 2px `ink`
+  underline. Tint and underline together make it obvious which words can be tapped.
+- **No overlapping touch areas:** wrapped lines are spaced 8px apart, and a slot's
+  touch area never extends past half of that gap. Neighbouring lines cannot steal a tap.
+- **First-use hint:** editing screens show one plain line under the sentence ("Tap a
+  highlighted part to change it.").
+- **Accessibility:** the slot's own padding gives the touch area (no hitSlop into other lines). `accessibilityRole="button"`, with a
   label that names the action and current value: "Alarm saatini değiştir, şu an 07:00".
 - **Templates:**
   - Templates live per locale, because word order differs between TR and EN. Never build
@@ -181,7 +190,7 @@ underlined and tappable.
   - one `label` line in sentence form ("Hafta içi · ışığı açınca susar")
   - mission glyph
   - the on/off toggle
-- Disabled alarms use the dashed style.
+- Disabled alarms use the dashed style; enabled alarms without a mission use the solid surface style.
 - Swipe to delete is allowed but must also be reachable from the edit screen.
 
 **Mission glyphs.** Three custom SVGs, drawn in-project at 2px stroke:
@@ -225,6 +234,8 @@ belongs to no mission.
 ## 6. Voice
 
 Warm, a little playful, always short.
+- **Neutral about purpose.** An alarm can be for waking up, a nap, medicine, or a meeting.
+  Copy never assumes sleep ("Sonraki alarm…", not "kalkıyorsun" / "uykun var").
 - At most two sentences per message, and at most one joke per screen.
 - **Never joke about errors, permissions, or the emergency dismiss.** Those stay plain
   and kind.
@@ -236,7 +247,7 @@ Warm, a little playful, always short.
 
 | Moment | TR | EN |
 |---|---|---|
-| Home | Yarın 07:00'de kalkıyorsun. 7 saat 20 dakika uykun var. | You're up at 7:00 tomorrow. That's 7 h 20 min of sleep. |
+| Home | Sonraki alarm yarın 07:00'de. 7 saat 20 dakika sonra çalacak. | Next alarm tomorrow at 7:00. Rings in 7 h 20 min. |
 | Light mission | Işığı aç. Odan aydınlanınca susarım. | Turn the light on. I'll stop when the room is bright. |
 | Step mission | Günaydın. 20 adım at, mutfağa kadar yeter. | Morning. Take 20 steps, the kitchen will do. |
 | Step hint | Telefonu sallamak sayılmaz, denedik. | Shaking the phone doesn't count. We checked. |

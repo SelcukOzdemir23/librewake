@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="channel_ring">Çalan alarm</string>
+  <string name="channel_ring_desc">Alarm çalarken ekranda gösterir.</string>
+  <string name="channel_status">Alarm durumu</string>
+  <string name="channel_status_desc">Ertelenen ve kaçırılan alarmlar.</string>
+  <string name="ring_title">Alarm %1$s</string>
+  <string name="ring_text">Durdurmak için aç.</string>
+  <string name="snoozed_title">%1$s saatine ertelendi</string>
+  <string name="snoozed_text">O saatte tekrar çalacak.</string>
+  <string name="missed_title">Kaçırılan alarm %1$s</string>
+  <string name="missed_text">Çalma saatinde telefon kapalıydı.</string>
+  <string name="locked_hold">Durdurmak için basılı tut</string>
+  <string name="locked_hold_a11y">Alarmı durdur. İki kez dokun ve basılı tut.</string>
+  <string name="locked_snooze">%1$d dk ertele</string>
+</resources>

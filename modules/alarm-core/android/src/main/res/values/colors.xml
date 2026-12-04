@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DESIGN.md tokens (light). Dark values in values-night. -->
+<resources>
+  <color name="lw_bg">#F2F4F6</color>
+  <color name="lw_ink">#1E2230</color>
+  <color name="lw_ink_dim">#5C6372</color>
+  <color name="lw_line">#D9DDE3</color>
+</resources>

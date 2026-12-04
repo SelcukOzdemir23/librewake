@@ -1,72 +1,70 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
+import { AppState } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import * as Font from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
-const SpaceGroteskFont = require('../assets/fonts/SpaceGrotesk-Variable.ttf');
-const ManropeFont = require('../assets/fonts/Manrope-Variable.ttf');
-import { colors } from '@/src/shared/theme/tokens';
-import ErrorBoundary from '@/src/shared/components/ErrorBoundary';
-import { useBootRescheduler } from '@/src/features/system/hooks/useBootRescheduler';
-import { ensureExactAlarmPermission, showPermissionInfo, openAppSettings } from '@/src/features/system/permissions';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { ThemeProvider, useTheme } from '@/src/shared/theme/useTheme';
+import { I18nProvider } from '@/src/shared/i18n';
+import { ErrorBoundary } from '@/src/shared/components/ErrorBoundary';
+import { useAlarmStore } from '@/src/features/alarm/store';
 
-SplashScreen.preventAutoHideAsync();
+SplashScreen.preventAutoHideAsync().catch(() => {
+  // Already hidden (e.g. fast refresh); nothing to do.
+});
 
-export default function RootLayout() {
-  useBootRescheduler();
-
-  const [fontsLoaded, setFontsLoaded] = useState(false);
-
+/** Loads alarms on start and on every return to the foreground; follows native changes. */
+function useAlarmSync() {
   useEffect(() => {
-    async function checkPermissions() {
-      const granted = await ensureExactAlarmPermission();
-      if (!granted) {
-        showPermissionInfo(
-          () => { openAppSettings(); },
-          () => {},
-        );
-      }
-    }
-    checkPermissions();
+    const { load, subscribe } = useAlarmStore.getState();
+    const refresh = () => {
+      load().catch(() => {
+        // Screens show the last known list; the next foreground retries.
+      });
+    };
+    refresh();
+    const unsubscribe = subscribe();
+    const appState = AppState.addEventListener('change', (state) => {
+      if (state === 'active') refresh();
+    });
+    return () => {
+      unsubscribe();
+      appState.remove();
+    };
   }, []);
+}
 
+function AppStack() {
+  const { colors, scheme } = useTheme();
+  useAlarmSync();
   useEffect(() => {
-    async function loadFonts() {
-      try {
-        await Font.loadAsync({
-          'Space Grotesk': SpaceGroteskFont,
-          'Manrope': ManropeFont,
-        });
-        setFontsLoaded(true);
-      } catch {
-        // eslint-disable-next-line no-console
-      console.warn('Fonts could not be loaded, using system fallback');
-        setFontsLoaded(true);
-      }
-    }
-    loadFonts();
+    // Fonts are embedded at build time, so there is nothing to wait for.
+    SplashScreen.hideAsync().catch(() => undefined);
   }, []);
-
-  useEffect(() => {
-    if (fontsLoaded) {
-      SplashScreen.hideAsync();
-    }
-  }, [fontsLoaded]);
-
-  if (!fontsLoaded) {
-    return null;
-  }
-
   return (
-    <ErrorBoundary>
-      <StatusBar style="light" />
+    <>
+      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <Stack
         screenOptions={{
           headerShown: false,
           animation: 'fade',
-          contentStyle: { backgroundColor: colors.ink },
+          contentStyle: { backgroundColor: colors.bg },
         }}
       />
-    </ErrorBoundary>
+    </>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <SafeAreaProvider>
+      <ThemeProvider>
+        <I18nProvider>
+          <ErrorBoundary>
+            <AppStack />
+          </ErrorBoundary>
+        </I18nProvider>
+      </ThemeProvider>
+    </SafeAreaProvider>
   );
 }

@@ -1,0 +1,15 @@
+{
+  "description": "Shared test vectors for next-occurrence computation. Consumed by Jest (src/features/alarm/__tests__) and JUnit (modules/alarm-core/android/src/test). 'now' and 'expected' are local ISO date-times in 'zone'. repeatDays use ISO weekdays (1=Mon..7=Sun).",
+  "cases": [
+    { "name": "one-time later today", "zone": "Europe/Istanbul", "now": "2026-12-07T06:00:00", "alarm": { "hour": 7, "minute": 0, "repeatDays": [] }, "expected": "2026-12-07T07:00:00" },
+    { "name": "one-time already passed -> tomorrow", "zone": "Europe/Istanbul", "now": "2026-12-07T08:00:00", "alarm": { "hour": 7, "minute": 0, "repeatDays": [] }, "expected": "2026-12-08T07:00:00" },
+    { "name": "one-time same minute -> tomorrow", "zone": "Europe/Istanbul", "now": "2026-12-07T07:00:30", "alarm": { "hour": 7, "minute": 0, "repeatDays": [] }, "expected": "2026-12-08T07:00:00" },
+    { "name": "weekdays on Friday evening -> Monday", "zone": "Europe/Istanbul", "now": "2026-12-11T22:00:00", "alarm": { "hour": 7, "minute": 0, "repeatDays": [1, 2, 3, 4, 5] }, "expected": "2026-12-14T07:00:00" },
+    { "name": "weekend on Saturday early -> same day", "zone": "Europe/Istanbul", "now": "2026-12-12T06:59:00", "alarm": { "hour": 7, "minute": 0, "repeatDays": [6, 7] }, "expected": "2026-12-12T07:00:00" },
+    { "name": "single weekday next week", "zone": "Europe/Istanbul", "now": "2026-12-09T09:00:00", "alarm": { "hour": 8, "minute": 30, "repeatDays": [3] }, "expected": "2026-12-16T08:30:00" },
+    { "name": "midnight alarm", "zone": "Europe/Istanbul", "now": "2026-12-07T23:59:00", "alarm": { "hour": 0, "minute": 0, "repeatDays": [] }, "expected": "2026-12-08T00:00:00" },
+    { "name": "DST gap: skipped minute rings at first valid minute", "zone": "Europe/Berlin", "now": "2027-03-27T22:00:00", "alarm": { "hour": 2, "minute": 30, "repeatDays": [] }, "expected": "2027-03-28T03:30:00" },
+    { "name": "DST overlap: repeated hour rings once (earlier offset)", "zone": "Europe/Berlin", "now": "2027-10-30T22:00:00", "alarm": { "hour": 2, "minute": 30, "repeatDays": [] }, "expected": "2027-10-31T02:30:00", "expectedOffset": "+02:00" },
+    { "name": "year boundary", "zone": "America/New_York", "now": "2026-12-31T23:30:00", "alarm": { "hour": 6, "minute": 15, "repeatDays": [5] }, "expected": "2027-01-01T06:15:00" }
+  ]
+}

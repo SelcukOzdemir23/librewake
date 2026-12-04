@@ -1,67 +1,81 @@
-jest.mock('@react-native-async-storage/async-storage', () =>
-  require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
-);
+import { act } from '@testing-library/react-native';
+import { AlarmCore, AlarmCoreError, type Alarm } from '@/modules/alarm-core';
+import { fakeAlarmCore as __fake } from '@/src/test/fakeAlarmCore';
+import { createAlarmDraft, useAlarmStore } from '../store';
 
-import { useAlarmStore, type Alarm } from '../store';
-
-const mockAlarm: Omit<Alarm, 'id'> = {
+const base: Alarm = {
+  id: 'a1',
   hour: 7,
-  minute: 30,
-  label: 'Test Alarm',
-  repeatDays: [0, 1, 2, 3, 4],
-  missionType: 'math',
-  missionConfig: { difficulty: 'medium' },
-  soundUri: 'default',
-  isActive: true,
+  minute: 0,
+  label: '',
+  repeatDays: [],
+  snoozeMinutes: 5,
+  enabled: true,
+  createdAt: 1,
 };
 
-describe('Alarm Store', () => {
-  beforeEach(() => {
-    useAlarmStore.setState({ alarms: [] });
+beforeEach(() => {
+  __fake.reset();
+  useAlarmStore.setState({ alarms: [], loaded: false });
+});
+
+describe('alarm store', () => {
+  it('loads alarms from the native core', async () => {
+    __fake.seed([base, { ...base, id: 'a0', hour: 6, createdAt: 2 }]);
+    await useAlarmStore.getState().load();
+    expect(useAlarmStore.getState().alarms.map((a) => a.id)).toEqual(['a0', 'a1']);
+    expect(useAlarmStore.getState().loaded).toBe(true);
   });
 
-  it('adds an alarm', () => {
-    const id = useAlarmStore.getState().addAlarm(mockAlarm);
-    const state = useAlarmStore.getState();
-    expect(state.alarms).toHaveLength(1);
-    expect(state.alarms[0].id).toBe(id);
-    expect(state.alarms[0].hour).toBe(7);
-    expect(state.alarms[0].label).toBe('Test Alarm');
-  });
-
-  it('removes an alarm by id', () => {
-    const id = useAlarmStore.getState().addAlarm(mockAlarm);
+  it('saves a new alarm and returns the next trigger', async () => {
+    const draft = createAlarmDraft(7, 30, () => 1000);
+    const result = await useAlarmStore.getState().save(draft);
+    expect(result.nextTriggerAt).toEqual(expect.any(Number));
     expect(useAlarmStore.getState().alarms).toHaveLength(1);
-
-    useAlarmStore.getState().removeAlarm(id);
-    expect(useAlarmStore.getState().alarms).toHaveLength(0);
+    expect(AlarmCore.saveAlarm).toHaveBeenCalledWith(draft);
   });
 
-  it('toggles an alarm active state', () => {
-    const id = useAlarmStore.getState().addAlarm({ ...mockAlarm, isActive: true });
-    expect(useAlarmStore.getState().alarms[0].isActive).toBe(true);
-
-    useAlarmStore.getState().toggleAlarm(id);
-    expect(useAlarmStore.getState().alarms[0].isActive).toBe(false);
-
-    useAlarmStore.getState().toggleAlarm(id);
-    expect(useAlarmStore.getState().alarms[0].isActive).toBe(true);
+  it('new drafts default to one-time, snooze 5 minutes, enabled', () => {
+    const draft = createAlarmDraft(6, 45, () => 42);
+    expect(draft).toMatchObject({
+      hour: 6,
+      minute: 45,
+      label: '',
+      repeatDays: [],
+      snoozeMinutes: 5,
+      enabled: true,
+      createdAt: 42,
+    });
+    expect(draft.id).toMatch(/^[0-9a-f-]{36}$/);
+    expect(createAlarmDraft(6, 45).id).not.toBe(draft.id);
   });
 
-  it('updates an alarm', () => {
-    const id = useAlarmStore.getState().addAlarm(mockAlarm);
-    useAlarmStore.getState().updateAlarm(id, { label: 'Updated', hour: 8 });
-    const updated = useAlarmStore.getState().alarms[0];
-    expect(updated.label).toBe('Updated');
-    expect(updated.hour).toBe(8);
-    expect(updated.minute).toBe(30); // unchanged
+  it('toggles and deletes', async () => {
+    __fake.seed([base]);
+    await useAlarmStore.getState().load();
+    await useAlarmStore.getState().setEnabled('a1', false);
+    expect(useAlarmStore.getState().alarms[0].enabled).toBe(false);
+    await useAlarmStore.getState().remove('a1');
+    expect(useAlarmStore.getState().alarms).toEqual([]);
   });
 
-  it('handles multiple alarms', () => {
-    useAlarmStore.getState().addAlarm(mockAlarm);
-    useAlarmStore.getState().addAlarm({ ...mockAlarm, hour: 8, label: 'Second' });
-    useAlarmStore.getState().addAlarm({ ...mockAlarm, hour: 9, label: 'Third' });
+  it('surfaces native errors to the caller and keeps state', async () => {
+    __fake.seed([base]);
+    await useAlarmStore.getState().load();
+    __fake.failNext('STORAGE_FAILED');
+    await expect(useAlarmStore.getState().save({ ...base, hour: 9 })).rejects.toBeInstanceOf(
+      AlarmCoreError,
+    );
+    expect(useAlarmStore.getState().alarms[0].hour).toBe(7);
+  });
 
-    expect(useAlarmStore.getState().alarms).toHaveLength(3);
+  it('refreshes when the native side changes alarms', async () => {
+    const unsubscribe = useAlarmStore.getState().subscribe();
+    __fake.seed([base]);
+    await act(async () => {
+      __fake.emitAlarmsChanged();
+    });
+    expect(useAlarmStore.getState().alarms).toHaveLength(1);
+    unsubscribe();
   });
 });

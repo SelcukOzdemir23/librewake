@@ -1,87 +1,59 @@
-import React from 'react';
-import { View, StyleSheet, Pressable } from 'react-native';
-import { colors, spacing, layout, rounded } from '@/src/shared/theme/tokens';
+import { Component, type ErrorInfo, type ReactNode } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { useI18n } from '@/src/shared/i18n';
+import { spacing } from '@/src/shared/theme/tokens';
+import { useTheme } from '@/src/shared/theme/useTheme';
+import { Button } from './Button';
 import { Text } from './Text';
 
-interface ErrorBoundaryProps {
-  children: React.ReactNode;
+function CrashScreen({ onRetry }: { onRetry: () => void }) {
+  const { t } = useI18n();
+  const { colors } = useTheme();
+  return (
+    <View style={[styles.container, { backgroundColor: colors.bg }]}>
+      <Text variant="sentenceL" accessibilityRole="header">
+        {t('crash.title')}
+      </Text>
+      <Text variant="body" color="inkDim">
+        {t('crash.body')}
+      </Text>
+      <Button label={t('crash.retry')} onPress={onRetry} />
+    </View>
+  );
 }
 
-interface ErrorBoundaryState {
+interface State {
   hasError: boolean;
-  error: Error | null;
 }
 
 /**
- * Global Error Boundary — UI hatalarını yakalar, uygulamanın çökmesini engeller.
+ * Catches render errors so a UI bug never hides the app. Alarms live natively and keep
+ * ringing regardless. The error is reported to the console for development.
  */
-export default class ErrorBoundary extends React.Component<
-  ErrorBoundaryProps,
-  ErrorBoundaryState
-> {
-  constructor(props: ErrorBoundaryProps) {
-    super(props);
-    this.state = { hasError: false, error: null };
+export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
+  state: State = { hasError: false };
+
+  static getDerivedStateFromError(): State {
+    return { hasError: true };
   }
 
-  static getDerivedStateFromError(error: Error): ErrorBoundaryState {
-    return { hasError: true, error };
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    // eslint-disable-next-line no-console
+    console.error('Render error', error, info.componentStack);
   }
 
-  componentDidCatch(error: Error, info: React.ErrorInfo) {
-    console.warn('ErrorBoundary caught:', error.message, info.componentStack);
-  }
-
-  handleReset = () => {
-    this.setState({ hasError: false, error: null });
-  };
+  private reset = () => this.setState({ hasError: false });
 
   render() {
-    if (this.state.hasError) {
-      return (
-        <View style={styles.container}>
-          <Text variant="h2" color="textPrimary" style={{ marginBottom: spacing.sm }}>
-            Bir hata oluştu
-          </Text>
-          <Text
-            variant="bodySm"
-            color="textMuted"
-            style={{ marginBottom: spacing.xl, textAlign: 'center' }}
-          >
-            {this.state.error?.message ?? 'Beklenmeyen bir hata meydana geldi.'}
-          </Text>
-          <Pressable
-            style={({ pressed }) => [
-              styles.button,
-              pressed && { opacity: 0.8 },
-            ]}
-            onPress={this.handleReset}
-          >
-            <Text variant="bodyMd" color="accent">
-              Tekrar Dene
-            </Text>
-          </Pressable>
-        </View>
-      );
-    }
-
-    return this.props.children;
+    return this.state.hasError ? <CrashScreen onRetry={this.reset} /> : this.props.children;
   }
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.ink,
     justifyContent: 'center',
-    alignItems: 'center',
-    padding: layout.edgePadding,
-  },
-  button: {
-    paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.md,
-    borderRadius: rounded.md,
-    borderWidth: 1,
-    borderColor: colors.accent,
+    paddingHorizontal: spacing[5],
+    gap: spacing[4],
   },
 });

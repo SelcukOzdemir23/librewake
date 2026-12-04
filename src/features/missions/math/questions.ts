@@ -6,7 +6,7 @@
  * Doğru cevap her zaman pozitif tam sayı olacak şekilde garanti edilir.
  */
 
-import type { Difficulty } from '@/src/features/missions/engine';
+export type Difficulty = 'easy' | 'medium' | 'hard';
 
 export interface Question {
   a: number;

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Ring screens: no action bar, token background, shown over the lock screen. -->
+  <style name="Theme.LibreWake.Ring" parent="Theme.AppCompat.DayNight.NoActionBar">
+    <item name="android:windowBackground">@color/lw_bg</item>
+    <item name="android:statusBarColor">@color/lw_bg</item>
+    <item name="android:navigationBarColor">@color/lw_bg</item>
+  </style>
+</resources>

@@ -1,139 +1,158 @@
-import { useRef, useEffect, useState } from 'react';
-import { View, StyleSheet, Pressable, Animated, SafeAreaView } from 'react-native';
-import { useRouter } from 'expo-router';
-import { colors, layout, rounded, spacing } from '@/src/shared/theme/tokens';
-import { Text, Stack } from '@/src/shared/components';
+import { useEffect, useState } from 'react';
+import { FlatList, StyleSheet, View } from 'react-native';
+import { router } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { MAX_ALARMS, type Alarm } from '@/modules/alarm-core';
+import { useI18n } from '@/src/shared/i18n';
+import { spacing } from '@/src/shared/theme/tokens';
+import { useTheme } from '@/src/shared/theme/useTheme';
+import { BottomSheet } from '@/src/shared/components/BottomSheet';
+import { Button } from '@/src/shared/components/Button';
+import { Text } from '@/src/shared/components/Text';
+import { AlarmBlock } from '@/src/features/alarm/components/AlarmBlock';
+import { NextAlarmSentence } from '@/src/features/alarm/components/NextAlarmSentence';
+import { formatDuration } from '@/src/features/alarm/duration';
+import { useFlash } from '@/src/features/alarm/flash';
 import { useAlarmStore } from '@/src/features/alarm/store';
-import { AlarmList } from '@/src/features/alarm/components/AlarmList';
-import { useAlarmScheduler } from '@/src/features/alarm/hooks/useAlarmScheduler';
-import '@/src/features/missions';
+import { useNow, useRingState } from '@/src/features/alarm/useRingState';
+import { PermissionNotice } from '@/src/features/permissions/PermissionNotice';
+import { usePermissions } from '@/src/features/permissions/usePermissions';
 
-export default function IndexScreen() {
-  useAlarmScheduler();
-  const router = useRouter();
-  const alarms = useAlarmStore((s) => s.alarms);
+const FLASH_MS = 6000;
 
-  /* ── FAB pulse animasyonu ──────────────────────────── */
-  const fabPulse = useRef(new Animated.Value(1)).current;
-  const [hasNoAlarms] = useState(alarms.length === 0);
-
+function SavedFlash({ now }: { now: Date }) {
+  const i18n = useI18n();
+  const at = useFlash((s) => s.savedNextTriggerAt);
+  const clear = useFlash((s) => s.clear);
   useEffect(() => {
-    if (hasNoAlarms) {
-      const pulse = Animated.loop(
-        Animated.sequence([
-          Animated.timing(fabPulse, { toValue: 0.8, duration: 1000, useNativeDriver: true }),
-          Animated.timing(fabPulse, { toValue: 1, duration: 1000, useNativeDriver: true }),
-        ]),
-      );
-      pulse.start();
-      return () => pulse.stop();
-    }
-  }, [hasNoAlarms, fabPulse]);
-
+    if (at == null) return;
+    const id = setTimeout(clear, FLASH_MS);
+    return () => clearTimeout(id);
+  }, [at, clear]);
+  if (at == null) return null;
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <View style={styles.container}>
-        {/* Header with settings button */}
-        <View style={styles.header}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Text variant="labelCaps" color="textMuted">ALARM</Text>
-            <Pressable onPress={() => router.push('/settings')}>
-              <Text variant="bodySm" color="textSecondary">Ayarlar</Text>
-            </Pressable>
-          </View>
-          <Text variant="clockDisplay" color="textPrimary">
-            {new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}
+    <Text variant="body" color="ready" accessibilityLiveRegion="polite" testID="saved-flash">
+      {i18n.t('editor.saved', { duration: formatDuration(i18n, at - now.getTime()) })}
+    </Text>
+  );
+}
+
+export default function Home() {
+  const { t, formatTime } = useI18n();
+  const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
+  const alarms = useAlarmStore((s) => s.alarms);
+  const loaded = useAlarmStore((s) => s.loaded);
+  const setEnabled = useAlarmStore((s) => s.setEnabled);
+  const remove = useAlarmStore((s) => s.remove);
+  const ring = useRingState();
+  const now = useNow();
+  const { missing } = usePermissions();
+  const [toDelete, setToDelete] = useState<Alarm | null>(null);
+  const [error, setError] = useState(false);
+
+  const atLimit = alarms.length >= MAX_ALARMS;
+  const add = () => router.push('/alarm/new');
+  const edit = (id: string) => router.push({ pathname: '/alarm/[id]', params: { id } });
+
+  const attempt = (action: Promise<unknown>) => {
+    setError(false);
+    action.catch(() => setError(true));
+  };
+
+  const header = (
+    <View style={styles.header}>
+      <PermissionNotice missing={missing} />
+      {alarms.length > 0 ? (
+        <NextAlarmSentence alarms={alarms} ring={ring} now={now} onEdit={edit} onAdd={add} />
+      ) : (
+        <View style={styles.empty}>
+          <Text variant="sentenceL" accessibilityRole="header">
+            {t('home.empty.title')}
+          </Text>
+          <Text variant="sentenceL" color="inkDim">
+            {t('home.empty.body')}
           </Text>
         </View>
+      )}
+      <SavedFlash now={now} />
+      {error ? (
+        <Text variant="body" color="danger" accessibilityLiveRegion="polite">
+          {t('error.generic')}
+        </Text>
+      ) : null}
+    </View>
+  );
 
-        {alarms.length === 0 ? (
-          <View style={styles.emptyState}>
-            <Stack gap="md">
-              <Text variant="bodyMd" color="textSecondary" style={styles.emptyText}>
-                Henüz alarm yok.
-              </Text>
-              <Text variant="bodySm" color="textSecondary" style={styles.emptyText}>
-                Aşağıdaki + butonuna dokun.
-              </Text>
-            </Stack>
-          </View>
-        ) : (
-          <AlarmList />
+  return (
+    <View style={[styles.screen, { backgroundColor: colors.bg, paddingTop: insets.top + spacing[6] }]}>
+      <FlatList
+        data={loaded ? alarms : []}
+        keyExtractor={(a) => a.id}
+        ListHeaderComponent={header}
+        contentContainerStyle={styles.list}
+        renderItem={({ item }) => (
+          <AlarmBlock
+            alarm={item}
+            snoozedUntil={
+              ring?.state === 'snoozed' && ring.alarmId === item.id ? ring.snoozeUntil : null
+            }
+            onToggle={(enabled) => attempt(setEnabled(item.id, enabled))}
+            onEdit={() => edit(item.id)}
+            onDelete={() => attempt(remove(item.id))}
+            onRequestDelete={() => setToDelete(item)}
+          />
         )}
-
-        {/* FAB */}
-        <Animated.View style={{ opacity: fabPulse }}>
-          <Pressable
-            style={({ pressed }) => [
-              styles.fab,
-              pressed && { backgroundColor: colors.accentPressed },
-            ]}
-            onPress={() => router.push('/alarm/create')}
-            accessibilityLabel="Yeni alarm ekle"
-            accessibilityRole="button"
-          >
-            <View style={styles.fabIcon}>
-              <View style={styles.fabPlusH} />
-              <View style={styles.fabPlusV} />
-            </View>
-          </Pressable>
-        </Animated.View>
+      />
+      <View style={[styles.footer, { paddingBottom: insets.bottom + spacing[5] }]}>
+        {atLimit ? (
+          <Text variant="label" color="inkDim">
+            {t('home.limit')}
+          </Text>
+        ) : null}
+        <Button label={t('home.add')} onPress={add} disabled={atLimit} testID="add-alarm" />
       </View>
-    </SafeAreaView>
+
+      <BottomSheet
+        visible={toDelete != null}
+        title={
+          toDelete ? t('block.delete.title', { time: formatTime(toDelete.hour, toDelete.minute) }) : ''
+        }
+        doneLabel={t('block.delete.cancel')}
+        onClose={() => setToDelete(null)}
+      >
+        <Button
+          label={t('block.delete.confirm')}
+          testID="confirm-delete"
+          onPress={() => {
+            if (toDelete) attempt(remove(toDelete.id));
+            setToDelete(null);
+          }}
+        />
+      </BottomSheet>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
+  screen: {
     flex: 1,
-    backgroundColor: colors.ink,
   },
-  container: {
-    flex: 1,
-    paddingHorizontal: layout.edgePadding,
+  list: {
+    paddingHorizontal: spacing[5],
+    paddingBottom: spacing[6],
+    gap: spacing[3],
   },
   header: {
-    paddingTop: spacing.lg,
-    marginBottom: spacing.xl,
+    gap: spacing[4],
+    marginBottom: spacing[5],
   },
-  emptyState: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingBottom: 80,
+  empty: {
+    gap: spacing[1],
   },
-  emptyText: {
-    textAlign: 'center',
-  },
-  fab: {
-    position: 'absolute',
-    bottom: 32,
-    right: layout.edgePadding,
-    width: 56,
-    height: 56,
-    borderRadius: rounded.pill,
-    backgroundColor: colors.accent,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  fabIcon: {
-    width: 24,
-    height: 24,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  fabPlusH: {
-    position: 'absolute',
-    width: 20,
-    height: 2.5,
-    backgroundColor: colors.ink,
-    borderRadius: 1,
-  },
-  fabPlusV: {
-    position: 'absolute',
-    width: 2.5,
-    height: 20,
-    backgroundColor: colors.ink,
-    borderRadius: 1,
+  footer: {
+    paddingHorizontal: spacing[5],
+    paddingTop: spacing[3],
+    gap: spacing[2],
   },
 });

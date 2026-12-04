@@ -1,0 +1,167 @@
+import { useState } from 'react';
+import { StyleSheet, TextInput, View } from 'react-native';
+import { MAX_LABEL_LENGTH, type Alarm } from '@/modules/alarm-core';
+import { useI18n } from '@/src/shared/i18n';
+import { fonts, radius, spacing, touchTarget, typography } from '@/src/shared/theme/tokens';
+import { useTheme } from '@/src/shared/theme/useTheme';
+import { BottomSheet } from '@/src/shared/components/BottomSheet';
+import { DayPicker } from '@/src/shared/components/DayPicker';
+import { Sentence } from '@/src/shared/components/Sentence';
+import { SnoozeStepper } from '@/src/shared/components/Stepper';
+import { Text } from '@/src/shared/components/Text';
+import { TimePicker } from '@/src/shared/components/TimePicker';
+import { describeDays, describeSnooze } from '../describe';
+
+type SheetName = 'time' | 'days' | 'snooze' | 'label' | null;
+
+export interface EditorSentenceProps {
+  alarm: Alarm;
+  onChange: (next: Alarm) => void;
+}
+
+/**
+ * The alarm as one sentence whose parts open focused pickers (FR-022, FR-023):
+ * "Hafta içi 07:00'de çal, 5 dk ertelenebilir. Etiket ekle"
+ */
+export function EditorSentence({ alarm, onChange }: EditorSentenceProps) {
+  const i18n = useI18n();
+  const { t, formatTime, sentence, timeParams } = i18n;
+  const { colors } = useTheme();
+  const [sheet, setSheet] = useState<SheetName>(null);
+
+  const time = formatTime(alarm.hour, alarm.minute);
+  const days = describeDays(i18n, alarm.repeatDays);
+  const snooze = describeSnooze(i18n, alarm.snoozeMinutes);
+  const label = alarm.label ? t('editor.label.value', { label: alarm.label }) : t('editor.label.empty');
+  const labelValue = alarm.label || t('editor.label.none');
+
+  return (
+    <View>
+      <Sentence
+        testID="editor-sentence"
+        segments={sentence('editor.sentence', timeParams(alarm.hour, alarm.minute))}
+        slots={{
+          time: {
+            text: time,
+            a11yLabel: t('editor.slot.time.a11y', { value: time }),
+            onPress: () => setSheet('time'),
+          },
+          days: {
+            text: days,
+            a11yLabel: t('editor.slot.days.a11y', { value: days }),
+            onPress: () => setSheet('days'),
+          },
+          snooze: {
+            text: snooze,
+            a11yLabel: t('editor.slot.snooze.a11y', { value: snooze }),
+            onPress: () => setSheet('snooze'),
+          },
+          label: {
+            text: label,
+            a11yLabel: t('editor.slot.label.a11y', { value: labelValue }),
+            onPress: () => setSheet('label'),
+          },
+        }}
+      />
+      <Text variant="caption" color="inkDim" style={styles.hint}>
+        {t('editor.hint')}
+      </Text>
+
+      <BottomSheet
+        visible={sheet === 'time'}
+        title={t('sheet.time.title')}
+        doneLabel={t('sheet.done')}
+        onClose={() => setSheet(null)}
+      >
+        <TimePicker
+          hour={alarm.hour}
+          minute={alarm.minute}
+          uses24h={i18n.uses24h}
+          onChange={(hour, minute) => onChange({ ...alarm, hour, minute })}
+          labels={{
+            hour: t('sheet.time.hour'),
+            minute: t('sheet.time.minute'),
+            period: t('sheet.time.period'),
+            am: t('time.am'),
+            pm: t('time.pm'),
+          }}
+        />
+      </BottomSheet>
+
+      <BottomSheet
+        visible={sheet === 'days'}
+        title={t('sheet.days.title')}
+        doneLabel={t('sheet.done')}
+        onClose={() => setSheet(null)}
+      >
+        <DayPicker
+          value={alarm.repeatDays}
+          onChange={(repeatDays) => onChange({ ...alarm, repeatDays })}
+        />
+      </BottomSheet>
+
+      <BottomSheet
+        visible={sheet === 'snooze'}
+        title={t('sheet.snooze.title')}
+        doneLabel={t('sheet.done')}
+        onClose={() => setSheet(null)}
+      >
+        <SnoozeStepper
+          value={alarm.snoozeMinutes}
+          onChange={(snoozeMinutes) => onChange({ ...alarm, snoozeMinutes })}
+        />
+      </BottomSheet>
+
+      <BottomSheet
+        visible={sheet === 'label'}
+        title={t('sheet.label.title')}
+        doneLabel={t('sheet.done')}
+        onClose={() => setSheet(null)}
+      >
+        <TextInput
+          testID="label-input"
+          value={alarm.label}
+          onChangeText={(text) => onChange({ ...alarm, label: text.slice(0, MAX_LABEL_LENGTH) })}
+          maxLength={MAX_LABEL_LENGTH}
+          accessibilityLabel={t('sheet.label.title')}
+          accessibilityHint={t('sheet.label.hint')}
+          autoFocus
+          returnKeyType="done"
+          onSubmitEditing={() => setSheet(null)}
+          selectionColor={colors.ink}
+          style={[
+            styles.input,
+            { backgroundColor: colors.bg, color: colors.ink, borderColor: colors.line },
+          ]}
+        />
+        <View style={styles.inputMeta}>
+          <Text variant="caption" color="inkDim" style={styles.hint}>
+            {t('sheet.label.hint')}
+          </Text>
+          <Text variant="caption" color="inkDim">
+            {t('sheet.label.counter', { count: alarm.label.length })}
+          </Text>
+        </View>
+      </BottomSheet>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  input: {
+    minHeight: touchTarget + spacing[2],
+    borderWidth: 1,
+    borderRadius: radius.input,
+    paddingHorizontal: spacing[4],
+    fontFamily: fonts.regular,
+    fontSize: typography.body.fontSize,
+  },
+  inputMeta: {
+    flexDirection: 'row',
+    gap: spacing[3],
+  },
+  hint: {
+    flex: 1,
+    marginTop: spacing[4],
+  },
+});

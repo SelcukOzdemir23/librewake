@@ -21,12 +21,22 @@ Spec'te olmayan bir şeyi kodlama. Belirsizlik varsa dur, kullanıcıya sor.
 - Conventional Commits: `feat(scope): …`, `fix`, `refactor`, `test`, `chore`, `docs`.
 - Branch bitince: push → PR → kullanıcı onayı → `main`'e merge → branch silinir.
 
+## Yapı
+- `app/`: Expo Router ekranları (ana ekran, `alarm/[id]` düzenleyici).
+- `src/features/*`: özellik mantığı; `src/shared/*`: tema, i18n, ortak bileşenler.
+- `modules/alarm-core/`: projeye ait Kotlin alarm çekirdeği (yerel Expo modülü).
+  Alarmların tek doğruluk kaynağı burası; JS tarafı sadece önbellek.
+- `android/` **üretilir** (`npx expo prebuild --platform android --clean`), commit edilmez.
+  Native ayarlar `app.json`, `plugins/` ve modülün manifest'inde.
+
 ## Merge öncesi zorunlu kontroller
 ```bash
 npm ci
 npx tsc --noEmit
 npm run lint
 npm test
+# native değişiklik varsa:
+(cd android && ./gradlew :alarm-core:testDebugUnitTest assembleDebug)
 ```
 
 ## Kod kuralları

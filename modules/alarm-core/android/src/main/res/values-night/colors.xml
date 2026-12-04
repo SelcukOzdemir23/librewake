@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="lw_bg">#161926</color>
+  <color name="lw_ink">#F1F2F6</color>
+  <color name="lw_ink_dim">#9CA3B6</color>
+  <color name="lw_line">#2C3146</color>
+</resources>
