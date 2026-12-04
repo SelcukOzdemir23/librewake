@@ -76,6 +76,8 @@ export const en = {
   'day.long.6': 'Saturday',
   'day.long.7': 'Sunday',
 
+  'duration.dh': '{d} d {h} h',
+  'duration.d': '{d} d',
   'duration.hm': '{h} h {m} min',
   'duration.h': '{h} h',
   'duration.m': '{m} min',

@@ -62,6 +62,26 @@ describe('RingScreen', () => {
     expect(AlarmCore.stopRinging).toHaveBeenCalledTimes(1);
   });
 
+  it('offers snooze with the alarm minutes and snoozes on press (T058)', async () => {
+    await renderWithProviders(<RingScreen />);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Snooze 5 min' }));
+    expect(AlarmCore.snooze).toHaveBeenCalledTimes(1);
+  });
+
+  it('hides snooze when it is not available', async () => {
+    fakeAlarmCore.ring({ ...ringing, snoozeAvailable: false });
+    await renderWithProviders(<RingScreen />);
+    await screen.findByText('Gym');
+    expect(screen.queryByRole('button', { name: /Snooze/ })).not.toBeOnTheScreen();
+  });
+
+  it('hides snooze when the alarm has snooze off', async () => {
+    fakeAlarmCore.ring({ ...ringing, snoozeAvailable: false, snoozeMinutes: null });
+    await renderWithProviders(<RingScreen />);
+    await screen.findByText('Gym');
+    expect(screen.queryByRole('button', { name: /Snooze/ })).not.toBeOnTheScreen();
+  });
+
   it('stops through the screen reader activate action', async () => {
     await renderWithProviders(<RingScreen />);
     await screen.findByText('Gym');

@@ -79,6 +79,62 @@ class OccurrenceStateTest {
     assertNull(Planner.plan(listOf(oneTime), ring.occurrences, at("2026-12-07T07:00:10")))
   }
 
+  // --- Snooze (T057): Alarm.snoozeMinutes, Occurrence.snoozeUsed, Occurrence.snoozeUntil ---
+
+  @Test
+  fun snoozeSetsUntilAndUsesItsOnlyChance() {
+    val ring = RingLogic.startRing(emptyMap(), listOf("once"), ms("2026-12-07T07:00:00"), false)
+    assertTrue(RingLogic.canSnooze(ring.occurrences, oneTime))
+    val snoozed = RingLogic.snooze(ring.occurrences, oneTime, ms("2026-12-07T07:00:30"))
+    val occ = snoozed.occurrences.getValue("once")
+    assertEquals(OccurrenceState.SNOOZED, occ.state)
+    assertTrue(occ.snoozeUsed)
+    assertEquals(ms("2026-12-07T07:05:30"), occ.snoozeUntil)
+    // The snooze is the next trigger.
+    val plan = Planner.plan(listOf(oneTime), snoozed.occurrences, at("2026-12-07T07:01:00"))!!
+    assertEquals(ms("2026-12-07T07:05:30"), plan.at)
+    assertTrue(plan.isSnooze)
+  }
+
+  @Test
+  fun reRingAfterSnoozeOffersNoSecondSnooze() {
+    val ring = RingLogic.startRing(emptyMap(), listOf("once"), ms("2026-12-07T07:00:00"), false)
+    val snoozed = RingLogic.snooze(ring.occurrences, oneTime, ms("2026-12-07T07:00:30"))
+    val again = RingLogic.startRing(snoozed.occurrences, listOf("once"), ms("2026-12-07T07:05:30"), true)
+    assertEquals(OccurrenceState.RINGING, again.occurrences.getValue("once").state)
+    assertFalse(RingLogic.canSnooze(again.occurrences, oneTime))
+    try {
+      RingLogic.snooze(again.occurrences, oneTime, ms("2026-12-07T07:06:00"))
+      org.junit.Assert.fail("second snooze must be refused")
+    } catch (e: AlarmCoreException) {
+      assertEquals(ErrorCode.SNOOZE_UNAVAILABLE, e.code)
+    }
+  }
+
+  @Test
+  fun snoozeOffMeansNoSnooze() {
+    val noSnooze = oneTime.copy(snoozeMinutes = null)
+    val ring = RingLogic.startRing(emptyMap(), listOf("once"), ms("2026-12-07T07:00:00"), false)
+    assertFalse(RingLogic.canSnooze(ring.occurrences, noSnooze))
+  }
+
+  @Test
+  fun snoozeLengthFollowsTheAlarm() {
+    val tenMinutes = oneTime.copy(snoozeMinutes = 10)
+    val ring = RingLogic.startRing(emptyMap(), listOf("once"), ms("2026-12-07T07:00:00"), false)
+    val snoozed = RingLogic.snooze(ring.occurrences, tenMinutes, ms("2026-12-07T07:00:00"))
+    assertEquals(ms("2026-12-07T07:10:00"), snoozed.occurrences.getValue("once").snoozeUntil)
+  }
+
+  @Test
+  fun disablingOrDeletingCancelsAPendingSnooze() {
+    val ring = RingLogic.startRing(emptyMap(), listOf("once"), ms("2026-12-07T07:00:00"), false)
+    val snoozed = RingLogic.snooze(ring.occurrences, oneTime, ms("2026-12-07T07:00:30"))
+    val cancelled = RingLogic.cancel(snoozed.occurrences, "once")
+    assertTrue(cancelled.occurrences.isEmpty())
+    assertNull(Planner.plan(listOf(oneTime.copy(enabled = false)), cancelled.occurrences, at("2026-12-07T07:01:00")))
+  }
+
   @Test
   fun disabledAlarmsAreNeverPlanned() {
     assertNull(Planner.plan(listOf(oneTime.copy(enabled = false)), emptyMap(), at("2026-12-07T06:00:00")))

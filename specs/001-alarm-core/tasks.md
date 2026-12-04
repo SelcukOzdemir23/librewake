@@ -183,21 +183,21 @@ skeleton of the native module.
 
 ### Tests for User Story 3
 
-- [ ] T049 [P] [US3] Write the component test `src/features/alarm/__tests__/NextAlarmSentence.test.tsx`, covering the today, tomorrow, weekday, none, and empty variants. The text updates each minute (fake timers).
-- [ ] T050 [P] [US3] Write the component test `src/features/alarm/__tests__/EditorSentence.test.tsx`: each slot opens its sheet; changing days and label updates the sentence; a label over 40 characters (`data-model.md` `Alarm.label`) is prevented.
-- [ ] T051 [P] [US3] Write the component test `src/features/alarm/__tests__/AlarmBlock.test.tsx`: the toggle calls `setEnabled`; disabled blocks use the dashed style; delete needs confirmation.
+- [X] T049 [P] [US3] Write the component test `src/features/alarm/__tests__/NextAlarmSentence.test.tsx`, covering the today, tomorrow, weekday, none, and empty variants. The text updates each minute (fake timers).
+- [X] T050 [P] [US3] Write the component test `src/features/alarm/__tests__/EditorSentence.test.tsx`: each slot opens its sheet; changing days and label updates the sentence; a label over 40 characters (`data-model.md` `Alarm.label`) is prevented.
+- [X] T051 [P] [US3] Write the component test `src/features/alarm/__tests__/AlarmBlock.test.tsx`: the toggle calls `setEnabled`; disabled blocks use the dashed style; delete needs confirmation.
 
 ### Implementation for User Story 3
 
-- [ ] T052 [P] [US3] Write `src/features/alarm/components/NextAlarmSentence.tsx`, using `home.next.*`, `home.none`, and `duration`, with a 60 s refresh (FR-018, FR-021).
-- [ ] T053 [P] [US3] Write `src/features/alarm/components/AlarmBlock.tsx`. It shows the time (`time-l`), the repeat pattern in words (`editor.days.*`), the label, and the Toggle. A block without a mission uses the neutral or dashed style (DESIGN.md §2). Delete is offered by swipe via `PanResponder`, with confirmation in a BottomSheet.
-- [ ] T054 [P] [US3] Write `src/shared/components/DayPicker.tsx`: presets (once, weekdays, weekend, every day) plus seven day toggles, emitting `data-model.md` `Alarm.repeatDays`.
-- [ ] T055 [US3] Complete `app/alarm/[id].tsx`.
+- [X] T052 [P] [US3] Write `src/features/alarm/components/NextAlarmSentence.tsx`, using `home.next.*`, `home.none`, and `duration`, with a 60 s refresh (FR-018, FR-021).
+- [X] T053 [P] [US3] Write `src/features/alarm/components/AlarmBlock.tsx`. It shows the time (`time-l`), the repeat pattern in words (`editor.days.*`), the label, and the Toggle. A block without a mission uses the neutral or dashed style (DESIGN.md §2). Delete is offered by swipe via `PanResponder`, with confirmation in a BottomSheet.
+- [X] T054 [P] [US3] Write `src/shared/components/DayPicker.tsx`: presets (once, weekdays, weekend, every day) plus seven day toggles, emitting `data-model.md` `Alarm.repeatDays`.
+- [X] T055 [US3] Complete `app/alarm/[id].tsx`.
   - Add the days slot with DayPicker and the label slot with a custom single-line input limited to 40 characters.
   - Edit mode loads an existing alarm by `Alarm.id`.
   - Add a delete action with confirmation.
   - Must pass T050.
-- [ ] T056 [US3] Complete `app/index.tsx`: NextAlarmSentence, an alarm block list (`FlatList`, up to 50 items), the empty state (`home.empty`) with the add action, and navigation to edit. At 50 alarms, the add action is disabled and explains why.
+- [X] T056 [US3] Complete `app/index.tsx`: NextAlarmSentence, an alarm block list (`FlatList`, up to 50 items), the empty state (`home.empty`) with the add action, and navigation to edit. At 50 alarms, the add action is disabled and explains why.
 
 **Checkpoint**: Quickstart US3 scenarios pass in Jest and on a device.
 
@@ -211,16 +211,16 @@ skeleton of the native module.
 
 ### Tests for User Story 4
 
-- [ ] T057 [P] [US4] Extend `OccurrenceStateTest.kt`: snooze allowed only when `data-model.md` `Alarm.snoozeMinutes` is non-null and `Occurrence.snoozeUsed` is false; it sets `Occurrence.snoozeUntil`; on re-ring `snoozeAvailable` is false; disabling or deleting cancels the snooze.
-- [ ] T058 [P] [US4] Extend `src/features/ring/__tests__/RingScreen.test.tsx`: the snooze button shows only when `snoozeAvailable`, its label uses `ring.snooze` with the alarm's minutes, and pressing it calls `snooze()`.
+- [X] T057 [P] [US4] Extend `OccurrenceStateTest.kt`: snooze allowed only when `data-model.md` `Alarm.snoozeMinutes` is non-null and `Occurrence.snoozeUsed` is false; it sets `Occurrence.snoozeUntil`; on re-ring `snoozeAvailable` is false; disabling or deleting cancels the snooze.
+- [X] T058 [P] [US4] Extend `src/features/ring/__tests__/RingScreen.test.tsx`: the snooze button shows only when `snoozeAvailable`, its label uses `ring.snooze` with the alarm's minutes, and pressing it calls `snooze()`.
 
 ### Implementation for User Story 4
 
-- [ ] T059 [US4] Add the volume ramp in `RingService.kt`: player volume from 0.15 to 1.0 over 60 s in 1 s steps; the stream volume is never changed (research R7).
-- [ ] T060 [US4] Add call handling in `RingService.kt`. While `AudioManager.mode` is in-call or in-communication, hold the audio and keep vibrating. Start the audio (ramp from the beginning) once the call ends, via an `AudioManager` mode listener on API 31+ and polling on API 29–30.
-- [ ] T061 [US4] Add `snooze()` to `AlarmCoreModule.kt` and `index.ts`. It stops audio, sets `data-model.md` `Occurrence.snoozeUsed` and `Occurrence.snoozeUntil`, reschedules, updates the notification to show the re-ring time (FR-014), and rejects with `SNOOZE_UNAVAILABLE` when not allowed.
-- [ ] T062 [P] [US4] Write `src/shared/components/Stepper.tsx` for snooze minutes 1–10 with an off option, used as the editor's snooze slot sheet in `app/alarm/[id].tsx` (`data-model.md` `Alarm.snoozeMinutes`, default 5).
-- [ ] T063 [US4] Add the snooze button to `RingScreen.tsx`, and show the pending snooze time on home in `NextAlarmSentence.tsx` / `AlarmBlock.tsx` while `Occurrence.state` is `snoozed`.
+- [X] T059 [US4] Add the volume ramp in `RingService.kt`: player volume from 0.15 to 1.0 over 60 s in 1 s steps; the stream volume is never changed (research R7).
+- [X] T060 [US4] Add call handling in `RingService.kt`. While `AudioManager.mode` is in-call or in-communication, hold the audio and keep vibrating. Start the audio (ramp from the beginning) once the call ends, via an `AudioManager` mode listener on API 31+ and polling on API 29–30.
+- [X] T061 [US4] Add `snooze()` to `AlarmCoreModule.kt` and `index.ts`. It stops audio, sets `data-model.md` `Occurrence.snoozeUsed` and `Occurrence.snoozeUntil`, reschedules, updates the notification to show the re-ring time (FR-014), and rejects with `SNOOZE_UNAVAILABLE` when not allowed.
+- [X] T062 [P] [US4] Write `src/shared/components/Stepper.tsx` for snooze minutes 1–10 with an off option, used as the editor's snooze slot sheet in `app/alarm/[id].tsx` (`data-model.md` `Alarm.snoozeMinutes`, default 5).
+- [X] T063 [US4] Add the snooze button to `RingScreen.tsx`, and show the pending snooze time on home in `NextAlarmSentence.tsx` / `AlarmBlock.tsx` while `Occurrence.state` is `snoozed`.
 
 **Checkpoint**: Quickstart rows 10 and 12 pass.
 

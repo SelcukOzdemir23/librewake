@@ -78,6 +78,8 @@ export const tr: Catalog = {
   'day.long.6': 'Cumartesi',
   'day.long.7': 'Pazar',
 
+  'duration.dh': '{d} gün {h} saat',
+  'duration.d': '{d} gün',
   'duration.hm': '{h} saat {m} dakika',
   'duration.h': '{h} saat',
   'duration.m': '{m} dakika',

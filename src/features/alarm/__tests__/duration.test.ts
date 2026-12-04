@@ -11,6 +11,8 @@ describe('formatDuration', () => {
     [8 * 60, '8 saat', '8 h'],
     [45, '45 dakika', '45 min'],
     [1, '1 dakika', '1 min'],
+    [24 * 60, '1 gün', '1 d'],
+    [4 * 24 * 60 + 7 * 60 + 20, '4 gün 7 saat', '4 d 7 h'],
   ])('%i minutes', (minutes, trText, enText) => {
     expect(formatDuration(tr, minutes * MIN)).toBe(trText);
     expect(formatDuration(en, minutes * MIN)).toBe(enText);
