@@ -252,17 +252,17 @@ skeleton of the native module.
 
 **Independent Test**: Spec US6 and the quickstart manual UX checks.
 
-- [ ] T068 [P] [US6] Write the test `src/shared/i18n/__tests__/locale.test.ts`: Turkish device → `tr`; English, German, or missing → `en`; 12 h and 24 h formatting of times in both locales.
-- [ ] T069 [P] [US6] Write the component test `src/shared/theme/__tests__/useTheme.test.tsx`: the palette switches with the color scheme without remounting the screens.
-- [ ] T070 [US6] Audit pass: no literal colors, sizes, or font names outside `src/shared/theme/`. Add an ESLint rule (`no-restricted-syntax` for hex color literals in `app/` and `src/features/`) and fix any hits.
+- [X] T068 [P] [US6] Write the test `src/shared/i18n/__tests__/locale.test.ts`: Turkish device → `tr`; English, German, or missing → `en`; 12 h and 24 h formatting of times in both locales.
+- [X] T069 [P] [US6] Write the component test `src/shared/theme/__tests__/useTheme.test.tsx`: the palette switches with the color scheme without remounting the screens.
+- [X] T070 [US6] Audit pass: no literal colors, sizes, or font names outside `src/shared/theme/`. Add an ESLint rule (`no-restricted-syntax` for hex color literals in `app/` and `src/features/`) and fix any hits.
 - [ ] T071 [US6] Device pass at the largest font size and with TalkBack on home, editor, and ring. Fix clipping and labels, and record results in `specs/001-alarm-core/checklists/device-validation.md`.
 
 ---
 
 ## Phase 9: Polish & Cross-Cutting Concerns
 
-- [ ] T072 [P] Update `README.md`: features of this milestone, the build steps with JDK 17 and CNG, a "Spec-driven" section linking `specs/` and the constitution, and the privacy claim (no INTERNET in release).
-- [ ] T073 [P] Create `docs/ROADMAP.md`. It lists the v1 features, with this one first and later ones:
+- [X] T072 [P] Update `README.md`: features of this milestone, the build steps with JDK 17 and CNG, a "Spec-driven" section linking `specs/` and the constitution, and the privacy claim (no INTERNET in release).
+- [X] T073 [P] Create `docs/ROADMAP.md`. It lists the v1 features, with this one first and later ones:
   - onboarding with Ready? and test alarm
   - missions
   - Are-you-awake check
@@ -272,10 +272,10 @@ skeleton of the native module.
 
   It also states the release gate: v1 is not released until the constitution items
   deferred in plan.md Note 1 have landed. Then create `docs/DECISIONS.md` with entries for CNG, the native source of truth, `setAlarmClock` with a single pending alarm, the overlay permission, and in-house primitives (summarized from research.md).
-- [ ] T074 [P] Update `AGENTS.md`: mention `modules/alarm-core`, `npx expo prebuild --clean`, the Kotlin unit test command, and that `android/` is generated.
-- [ ] T075 Release privacy check from quickstart.md: build `assembleRelease` and confirm `aapt2 dump permissions` shows no INTERNET.
+- [X] T074 [P] Update `AGENTS.md`: mention `modules/alarm-core`, `npx expo prebuild --clean`, the Kotlin unit test command, and that `android/` is generated.
+- [X] T075 Release privacy check from quickstart.md: build `assembleRelease` and confirm `aapt2 dump permissions` shows no INTERNET.
 - [ ] T076 Run the full quickstart.md device matrix (20 alarms total), and record measured ring delay and stop latency in `checklists/device-validation.md` (SC-001, SC-003, SC-004). Also time a first-run alarm setup by someone new to the app, target under 30 s (SC-002).
-- [ ] T077 Final gates: `npm ci && npx tsc --noEmit && npm run lint && npm test && (cd android && ./gradlew :alarm-core:testDebugUnitTest assembleDebug)`.
+- [X] T077 Final gates: `npm ci && npx tsc --noEmit && npm run lint && npm test && (cd android && ./gradlew :alarm-core:testDebugUnitTest assembleDebug)`.
 
 ---
 
