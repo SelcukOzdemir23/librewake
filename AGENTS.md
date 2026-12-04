@@ -6,7 +6,7 @@ Expo (prebuild) + React Native + TypeScript.
 ## Kaynak sırası
 1. `.specify/memory/constitution.md` — değişmez ilkeler. Çelişkide bu kazanır.
 2. `specs/<NNN-özellik>/` — `spec.md` (ne), `plan.md` (nasıl), `tasks.md` (adımlar).
-3. `DESIGN.md` — görsel dil (yenilenene kadar referans).
+3. `DESIGN.md` — görsel dil ve ses tonu (token'lar, bileşenler, yasaklar).
 
 Spec'te olmayan bir şeyi kodlama. Belirsizlik varsa dur, kullanıcıya sor.
 
