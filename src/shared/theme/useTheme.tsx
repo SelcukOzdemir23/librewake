@@ -30,11 +30,20 @@ function useReduceMotion(): boolean {
   return reduce;
 }
 
-/** Follows the system light/dark setting live (FR-028). */
-export function ThemeProvider({ children }: { children: ReactNode }) {
+/**
+ * Follows the system light/dark setting live (FR-028). [scheme] forces one, used only by
+ * the Light mission so the ring screen's own glow stays low (003 spec Assumptions).
+ */
+export function ThemeProvider({
+  children,
+  scheme: forced,
+}: {
+  children: ReactNode;
+  scheme?: 'light' | 'dark';
+}) {
   const system = useColorScheme();
   const reduceMotion = useReduceMotion();
-  const scheme = system === 'dark' ? 'dark' : 'light';
+  const scheme = forced ?? (system === 'dark' ? 'dark' : 'light');
   const value = useMemo<Theme>(
     () => ({ scheme, colors: palettes[scheme], reduceMotion }),
     [scheme, reduceMotion],

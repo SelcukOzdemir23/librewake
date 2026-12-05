@@ -55,31 +55,31 @@ Stories: US1 choose a mission, US2 math, US3 step, US4 light.
 
 ## Phase 4: US2 - Math mission at ring time (P1)
 
-- [ ] T017 [P] [US2] Rewrite `src/features/missions/math/questions.ts` per FR-010 and research R5, with injectable randomness. Extend `src/features/missions/math/__tests__/questions.test.ts` with a property test over 10,000 problems per level (whole, positive, in range) (SC-003).
-- [ ] T018 [P] [US2] Write `src/features/missions/components/MathPad.tsx`: digits 0–9, backspace and submit, each key a labelled button of at least 48dp (FR-019).
-- [ ] T019 [US2] Write `src/features/missions/components/MathMission.tsx`: one problem, the typed answer, "n / count" progress announced via `accessibilityLiveRegion`. A wrong answer gives a new problem; a correct answer advances; the last one calls `completeMission()`. Each key press calls `reportMissionActivity()`.
-- [ ] T020 [US2] Update `src/features/ring/RingScreen.tsx`: for mission alarms there is no hold-to-stop, only the mission UI. When `emergencyAvailable` is true, the hold control appears labelled "Emergency stop" (FR-008, FR-016, FR-017). Snooze is unchanged.
-- [ ] T021 [US2] Write `src/features/ring/__tests__/RingScreenMission.test.tsx`. Cover: no hold control for a mission alarm, emergency stop when available, math wrong → no progress, three correct → `completeMission` called, and snooze still offered.
+- [X] T017 [P] [US2] Rewrite `src/features/missions/math/questions.ts` per FR-010 and research R5, with injectable randomness. Extend `src/features/missions/math/__tests__/questions.test.ts` with a property test over 10,000 problems per level (whole, positive, in range) (SC-003).
+- [X] T018 [P] [US2] Write `src/features/missions/components/MathPad.tsx`: digits 0–9, backspace and submit, each key a labelled button of at least 48dp (FR-019).
+- [X] T019 [US2] Write `src/features/missions/components/MathMission.tsx`: one problem, the typed answer, "n / count" progress announced via `accessibilityLiveRegion`. A wrong answer gives a new problem; a correct answer advances; the last one calls `completeMission()`. Each key press calls `reportMissionActivity()`.
+- [X] T020 [US2] Update `src/features/ring/RingScreen.tsx`: for mission alarms there is no hold-to-stop, only the mission UI. When `emergencyAvailable` is true, the hold control appears labelled "Emergency stop" (FR-008, FR-016, FR-017). Snooze is unchanged.
+- [X] T021 [US2] Write `src/features/ring/__tests__/RingScreenMission.test.tsx`. Cover: no hold control for a mission alarm, emergency stop when available, math wrong → no progress, three correct → `completeMission` called, and snooze still offered.
 
 ## Phase 5: US3 - Step mission at ring time (P2)
 
-- [ ] T022 [US3] Write `MissionSensors.kt`: register `TYPE_STEP_COUNTER` when permitted, feed the session, and complete via the engine at target (FR-011). Missing sensor or permission → session `sensorAvailable = false`. Unregister on session end.
-- [ ] T023 [US3] Write `src/features/missions/components/MissionProgress.tsx` (step variant): "Take N steps", a large counter "x / N", a bar, the 60 s hint when emergency is available, and the sensor-missing line (FR-013).
-- [ ] T024 [US3] Show the Step UI in `RingScreen.tsx` and extend `RingScreenMission.test.tsx` with step progress and the sensor-missing state.
+- [X] T022 [US3] Write `MissionSensors.kt`: register `TYPE_STEP_COUNTER` when permitted, feed the session, and complete via the engine at target (FR-011). Missing sensor or permission → session `sensorAvailable = false`. Unregister on session end.
+- [X] T023 [US3] Write `src/features/missions/components/MissionProgress.tsx` (step variant): "Take N steps", a large counter "x / N", a bar, the 60 s hint when emergency is available, and the sensor-missing line (FR-013).
+- [X] T024 [US3] Show the Step UI in `RingScreen.tsx` and extend `RingScreenMission.test.tsx` with step progress and the sensor-missing state.
 
 ## Phase 6: US4 - Light mission at ring time (P2)
 
-- [ ] T025 [US4] Add `TYPE_LIGHT` to `MissionSensors.kt`. It feeds lux into the session; rising light counts as progress for ducking.
-- [ ] T026 [US4] Add the light variant to `MissionProgress.tsx`: the instruction sentence, a live brightness bar against 60 lux, and "bright enough" text while counting. Keep the ring screen's top area dark (spec Assumptions). Extend the ring screen test.
+- [X] T025 [US4] Add `TYPE_LIGHT` to `MissionSensors.kt`. It feeds lux into the session; rising light counts as progress for ducking.
+- [X] T026 [US4] Add the light variant to `MissionProgress.tsx`: the instruction sentence, a live brightness bar against 60 lux, and "bright enough" text while counting. Keep the ring screen's top area dark (spec Assumptions). Extend the ring screen test.
 
 ---
 
 ## Phase 7: Polish & Cross-Cutting
 
-- [ ] T027 Update `LockedRingActivity.kt`: sensor missions show their progress as text, and math offers only the emergency stop (research R6). Add strings to `values/` and `values-tr/`.
-- [ ] T028 [P] Write `specs/003-wake-missions/device-validation.md` from quickstart.md, with all rows open (owner policy: batched into the pre-release device session). Add the missing rows 2 and 6 to the "Open before the v1 release" list in `specs/002-onboarding-readiness/device-validation.md`.
-- [ ] T029 [P] Update `docs/ROADMAP.md` (003 status) and `docs/DECISIONS.md` (native sensor missions; interim emergency path until 005).
-- [ ] T030 Run the merge gates from AGENTS.md: `npm ci`, `npx tsc --noEmit`, `npm run lint`, `npm test`, prebuild, then `(cd android && ./gradlew :alarm-core:testDebugUnitTest assembleDebug)` with JDK 17.
+- [X] T027 Update `LockedRingActivity.kt`: sensor missions show their progress as text, and math offers only the emergency stop (research R6). Add strings to `values/` and `values-tr/`.
+- [X] T028 [P] Write `specs/003-wake-missions/checklists/device-validation.md` from quickstart.md, with all rows open (owner policy: batched into the pre-release device session). Add the missing rows 2 and 6 to the "Open before the v1 release" list in `specs/002-onboarding-readiness/device-validation.md`.
+- [X] T029 [P] Update `docs/ROADMAP.md` (003 status) and `docs/DECISIONS.md` (native sensor missions; interim emergency path until 005).
+- [X] T030 Run the merge gates from AGENTS.md: `npm ci`, `npx tsc --noEmit`, `npm run lint`, `npm test`, prebuild, then `(cd android && ./gradlew :alarm-core:testDebugUnitTest assembleDebug)` with JDK 17.
 
 ---
 
