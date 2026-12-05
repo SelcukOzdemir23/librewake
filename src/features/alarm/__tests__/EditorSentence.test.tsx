@@ -47,7 +47,9 @@ describe('EditorSentence', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Change repeat days, now once' }));
     await fireEvent.press(screen.getByTestId('days-weekdays'));
     expect(latest.repeatDays).toEqual([1, 2, 3, 4, 5]);
-    expect(screen.getByRole('button', { name: 'Change repeat days, now on weekdays' })).toBeOnTheScreen();
+    expect(
+      screen.getByRole('button', { name: 'Change repeat days, now on weekdays' }),
+    ).toBeOnTheScreen();
   });
 
   it('single days can be combined and are kept sorted', async () => {
@@ -55,7 +57,9 @@ describe('EditorSentence', () => {
     await fireEvent.press(screen.getByTestId('day-5'));
     await fireEvent.press(screen.getByTestId('day-1'));
     expect(latest.repeatDays).toEqual([1, 5]);
-    expect(screen.getByRole('button', { name: 'Change repeat days, now on Mon, Fri' })).toBeOnTheScreen();
+    expect(
+      screen.getByRole('button', { name: 'Change repeat days, now on Mon, Fri' }),
+    ).toBeOnTheScreen();
   });
 
   it('snooze can be turned off', async () => {

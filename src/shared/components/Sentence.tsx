@@ -22,7 +22,14 @@ export interface SentenceProps {
   testID?: string;
 }
 
-function Slot({ text, a11yLabel, onPress, testID, variant, color }: SlotProps & {
+function Slot({
+  text,
+  a11yLabel,
+  onPress,
+  testID,
+  variant,
+  color,
+}: SlotProps & {
   variant: TypeVariant;
   color: SentenceProps['color'];
 }) {
@@ -53,7 +60,13 @@ function Slot({ text, a11yLabel, onPress, testID, variant, color }: SlotProps & 
  * A sentence from an i18n template. Words wrap like text; [[slots]] are underlined,
  * tappable buttons (DESIGN.md §5). Missing slots render nothing.
  */
-export function Sentence({ segments, slots, variant = 'sentenceL', color = 'ink', testID }: SentenceProps) {
+export function Sentence({
+  segments,
+  slots,
+  variant = 'sentenceL',
+  color = 'ink',
+  testID,
+}: SentenceProps) {
   const fullText = segments
     .map((s) => (s.kind === 'text' ? s.text : (slots[s.name]?.text ?? '')))
     .join('')
@@ -67,12 +80,34 @@ export function Sentence({ segments, slots, variant = 'sentenceL', color = 'ink'
       {segments.map((segment, i) => {
         if (segment.kind === 'slot') {
           const slot = slots[segment.name];
-          return slot ? (
+          if (!slot) return null;
+          // A suffix written right after the slot ("12:12'de") must not wrap away from it.
+          const next = segments[i + 1];
+          const glued =
+            next?.kind === 'text' && next.text.length > 0 && !/^\s/.test(next.text)
+              ? next.text.split(/(?<=\s)/)[0]
+              : null;
+          return glued ? (
+            <View key={`s${i}`} style={styles.glued}>
+              <Slot {...slot} variant={variant} color={color} />
+              <Text
+                variant={variant}
+                color={color}
+                accessibilityElementsHidden
+                importantForAccessibility="no"
+              >
+                {glued}
+              </Text>
+            </View>
+          ) : (
             <Slot key={`s${i}`} {...slot} variant={variant} color={color} />
-          ) : null;
+          );
         }
         // Split into words so the sentence wraps naturally; keep trailing spaces on words.
+        const prev = segments[i - 1];
         const words = segment.text.split(/(?<=\s)/);
+        // The first word was already rendered next to the preceding slot.
+        if (prev?.kind === 'slot' && slots[prev.name] && !/^\s/.test(segment.text)) words.shift();
         return (
           <Fragment key={`t${i}`}>
             {words.map((word, j) => (
@@ -113,6 +148,10 @@ const styles = StyleSheet.create({
     bottom: slotUnderline.padY,
     height: slotUnderline.width,
     borderRadius: slotUnderline.width / 2,
+  },
+  glued: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   srOnly: {
     position: 'absolute',

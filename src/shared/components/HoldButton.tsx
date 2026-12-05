@@ -79,10 +79,7 @@ export function HoldButton({
       style={[styles.button, { backgroundColor: colors.ink }]}
     >
       <Animated.View
-        style={[
-          styles.fill,
-          { backgroundColor: colors.inkDim, transform: [{ scaleX: progress }] },
-        ]}
+        style={[styles.fill, { backgroundColor: colors.inkDim, transform: [{ scaleX: progress }] }]}
       />
       <View style={styles.labelWrap} pointerEvents="none">
         <Text variant="title" color="bg" align="center">

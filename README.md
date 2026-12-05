@@ -21,7 +21,7 @@ Android · React Native + Expo (prebuild) · Kotlin alarm core · MIT
    07:00'de kalkıyorsun. 7 saat 20 dakika uykun var.", and the underlined words are the
    parts you can change.
 
-## What works today (milestone 001)
+## What works today (milestones 001–002)
 
 - **Alarms:** multiple alarms, each one-time or on chosen weekdays, with an optional
   label.
@@ -36,8 +36,14 @@ Android · React Native + Expo (prebuild) · Kotlin alarm core · MIT
 - **Snooze:** chosen per alarm, either off or 1–10 minutes, at most once per ring.
 - **Missed alarms:** if the phone was off at alarm time and starts within 10 minutes, the
   alarm still rings; later than that, you get a "missed" notification.
-- **Permissions:** if a permission would stop the alarm from ringing, the home screen
-  says which one and opens the right settings page.
+- **Onboarding:** one step per screen. Each permission is explained before it is asked,
+  steps that are already fine are skipped, and everything can be skipped. On Xiaomi,
+  Redmi and POCO phones it guides you to Autostart. It ends with a test alarm that rings
+  a minute later through the real alarm path.
+- **"Ready?" line:** the top of home says your alarms will ring, with when the last test
+  was. If something would stop them, it names the most important problem and offers one
+  fix: permissions, battery saving, Autostart (checked against real restarts), or a muted
+  alarm volume.
 - **Language and theme:** Turkish and English, light and dark theme following the
   system, and the 12/24-hour format from the device.
 

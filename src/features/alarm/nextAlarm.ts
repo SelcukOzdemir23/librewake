@@ -9,7 +9,11 @@ export interface NextAlarm {
 }
 
 /** The next time anything will ring: a pending snooze or the earliest enabled alarm. */
-export function findNextAlarm(alarms: Alarm[], ring: RingState | null, now: Date): NextAlarm | null {
+export function findNextAlarm(
+  alarms: Alarm[],
+  ring: RingState | null,
+  now: Date,
+): NextAlarm | null {
   let best: NextAlarm | null = null;
   for (const alarm of alarms) {
     if (!alarm.enabled) continue;

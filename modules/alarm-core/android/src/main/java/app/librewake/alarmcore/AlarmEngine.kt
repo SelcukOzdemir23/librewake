@@ -9,6 +9,7 @@ import java.time.ZonedDateTime
 object AlarmEvents {
   @Volatile var onAlarmsChanged: (() -> Unit)? = null
   @Volatile var onRingStateChanged: ((Map<String, Any?>?) -> Unit)? = null
+  @Volatile var onReadinessChanged: (() -> Unit)? = null
 }
 
 /**
@@ -66,7 +67,8 @@ class AlarmEngine(context: Context) {
   /** Recomputes and installs the single system alarm. */
   fun reschedule(): Trigger? {
     synchronized(LOCK) {
-      val planned = Planner.plan(store.alarms(), store.occurrences(), now())
+      val planned =
+        Planner.plan(store.alarms(), store.occurrences(), now(), TestLogic.pendingAt(store.testAlarm()))
       val late = store.lateRing()
       val trigger = if (late != null && (planned == null || late.at <= planned.at)) late else planned
       Log.i(TAG, "reschedule -> ${trigger?.let { "at=${it.at} ids=${it.alarmIds.size} snooze=${it.isSnooze}" } ?: "none"}")
@@ -93,6 +95,18 @@ class AlarmEngine(context: Context) {
       if (store.lateRing()?.at == trigger.at) store.write(clearLateRing = true)
       val alarmsById = store.alarms().associateBy { it.id }
       val due = trigger.alarmIds.filter { alarmsById[it]?.enabled == true }
+      val test = store.testAlarm()
+      val testDue = TestLogic.ID in trigger.alarmIds && test.state == TestState.PENDING
+      if (due.isEmpty() && testDue) {
+        // Never start a test over a live real alarm (FR-015).
+        if (store.occurrences().values.any { it.isLive && it.alarmId != TestLogic.ID }) {
+          store.saveTestAlarm(TestLogic.cancel(test))
+          reschedule()
+          AlarmEvents.onReadinessChanged?.invoke()
+          return null
+        }
+        return startRing(listOf(TestLogic.ID), trigger.at, false)
+      }
       if (due.isEmpty()) {
         reschedule()
         return null
@@ -108,6 +122,12 @@ class AlarmEngine(context: Context) {
       val transition = RingLogic.startRing(store.occurrences(), alarmIds, scheduledAt, isSnooze)
       val alarms = RingLogic.endRing(store.alarms(), transition.ended)
       store.write(alarms = alarms, occurrences = transition.occurrences)
+      val test = store.testAlarm()
+      val nextTest = TestLogic.onRingStart(test, alarmIds, transition.ended)
+      if (nextTest != test) {
+        store.saveTestAlarm(nextTest)
+        AlarmEvents.onReadinessChanged?.invoke()
+      }
       reschedule()
       val state = ringState()
       notifyChanged(alarmsChanged = transition.ended.isNotEmpty())
@@ -128,8 +148,13 @@ class AlarmEngine(context: Context) {
       Log.i(TAG, "system event: late=${decision.lateRing.size} missed=${decision.missed.size}")
       val alarms = BootDecision.applyMissed(store.alarms(), decision.missed)
       // Missed snoozes end; their ring is over.
-      val missedIds = decision.missed.map { it.id }.toSet()
+      val missedIds = decision.missed.map { it.id }.toSet() + TestLogic.ID
       val occurrences = store.occurrences().filterKeys { it !in missedIds }
+      // A test cannot survive a restart: it is cancelled, never reported as a success.
+      val test = store.testAlarm()
+      if (test.state == TestState.PENDING || test.state == TestState.RINGING) {
+        store.saveTestAlarm(TestLogic.cancel(test))
+      }
       val late =
         decision.lateRing
           .takeIf { it.isNotEmpty() }
@@ -147,8 +172,10 @@ class AlarmEngine(context: Context) {
       val live = occurrences.values.filter { it.isLive }
       if (live.isEmpty()) return null
       val alarms = store.alarms().associateBy { it.id }
+      val testOcc = occurrences[TestLogic.ID]
       val primary =
         live.mapNotNull { alarms[it.alarmId] }.minWithOrNull(compareBy({ it.createdAt }, { it.id }))
+          ?: testOcc?.takeIf { it.isLive }?.let { TestLogic.syntheticAlarm(it.scheduledAt, ZoneId.systemDefault()) }
           ?: return null
       val occ = occurrences.getValue(primary.id)
       return RingState(
@@ -156,6 +183,7 @@ class AlarmEngine(context: Context) {
         state = occ.state,
         snoozeAvailable = RingLogic.canSnooze(occurrences, primary),
         snoozeUntil = occ.snoozeUntil,
+        isTest = primary.id == TestLogic.ID,
       )
     }
   }
@@ -167,8 +195,30 @@ class AlarmEngine(context: Context) {
       Log.i(TAG, "stop: ended=${transition.ended.size}")
       val alarms = RingLogic.endRing(store.alarms(), transition.ended)
       store.write(alarms = alarms, occurrences = transition.occurrences)
+      val test = store.testAlarm()
+      val nextTest = TestLogic.onStop(test, transition.ended, System.currentTimeMillis())
+      if (nextTest != test) store.saveTestAlarm(nextTest)
       reschedule()
       notifyChanged(alarmsChanged = true)
+      if (nextTest != test) AlarmEvents.onReadinessChanged?.invoke()
+    }
+  }
+
+  /** 002 FR-012: a test alarm one minute ahead, through the real ring path. */
+  fun scheduleTest(): Long {
+    synchronized(LOCK) {
+      val test = TestLogic.schedule(store.testAlarm(), store.occurrences(), System.currentTimeMillis())
+      store.saveTestAlarm(test)
+      reschedule()
+      return test.at!!
+    }
+  }
+
+  fun cancelTest() {
+    synchronized(LOCK) {
+      store.saveTestAlarm(TestLogic.cancel(store.testAlarm()))
+      reschedule()
+      AlarmEvents.onReadinessChanged?.invoke()
     }
   }
 
@@ -209,6 +259,7 @@ data class RingState(
   val state: OccurrenceState,
   val snoozeAvailable: Boolean,
   val snoozeUntil: Long?,
+  val isTest: Boolean = false,
 ) {
   fun toMap(): Map<String, Any?> =
     mapOf(
@@ -220,5 +271,6 @@ data class RingState(
       "snoozeAvailable" to snoozeAvailable,
       "snoozeMinutes" to alarm.snoozeMinutes,
       "snoozeUntil" to snoozeUntil?.toDouble(),
+      "isTest" to isTest,
     )
 }

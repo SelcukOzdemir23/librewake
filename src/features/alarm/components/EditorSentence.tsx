@@ -32,7 +32,9 @@ export function EditorSentence({ alarm, onChange }: EditorSentenceProps) {
   const time = formatTime(alarm.hour, alarm.minute);
   const days = describeDays(i18n, alarm.repeatDays);
   const snooze = describeSnooze(i18n, alarm.snoozeMinutes);
-  const label = alarm.label ? t('editor.label.value', { label: alarm.label }) : t('editor.label.empty');
+  const label = alarm.label
+    ? t('editor.label.value', { label: alarm.label })
+    : t('editor.label.empty');
   const labelValue = alarm.label || t('editor.label.none');
 
   return (

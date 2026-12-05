@@ -14,7 +14,14 @@ export interface ChoiceProps {
 }
 
 /** Selectable chip for pickers: ink fill when selected, line border otherwise. */
-export function Choice({ label, selected, onPress, accessibilityLabel, compact, testID }: ChoiceProps) {
+export function Choice({
+  label,
+  selected,
+  onPress,
+  accessibilityLabel,
+  compact,
+  testID,
+}: ChoiceProps) {
   const { colors } = useTheme();
   return (
     <Pressable

@@ -26,12 +26,15 @@ class AlarmCoreModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("AlarmCore")
 
-    Events("onAlarmsChanged", "onRingStateChanged")
+    Events("onAlarmsChanged", "onRingStateChanged", "onReadinessChanged")
 
     // Some OEMs (MIUI with autostart off) block boot broadcasts entirely. Whenever the app
     // starts, re-establish the schedule ourselves, with the same late/missed rules as boot.
     OnCreate {
       try {
+        engine.store.saveBootEvidence(
+          BootEvidence.onAppStart(engine.store.bootEvidence(), Readiness.currentBootCount(context))
+        )
         val decision = engine.onSystemEvent()
         decision.missed.forEach { Notifications.showMissed(context, it) }
       } catch (e: AlarmCoreException) {
@@ -46,11 +49,13 @@ class AlarmCoreModule : Module() {
       AlarmEvents.onRingStateChanged = { state ->
         sendEvent("onRingStateChanged", mapOf("ringState" to state))
       }
+      AlarmEvents.onReadinessChanged = { sendEvent("onReadinessChanged", emptyMap<String, Any?>()) }
     }
 
     OnStopObserving {
       AlarmEvents.onAlarmsChanged = null
       AlarmEvents.onRingStateChanged = null
+      AlarmEvents.onReadinessChanged = null
     }
 
     AsyncFunction("getAlarms") { bridged { engine.alarms().map { it.toMap() } } }
@@ -71,6 +76,51 @@ class AlarmCoreModule : Module() {
     AsyncFunction("getRingState") { bridged { engine.ringState()?.toMap() } }
 
     AsyncFunction("getPermissions") { Permissions.status(context) }
+
+    // --- 002 readiness, onboarding, test alarm (contracts/alarm-core-additions.md) ---
+
+    AsyncFunction("getReadiness") { Readiness.facts(context, engine.store) }
+
+    AsyncFunction("openReadinessFix") { key: String ->
+      val activity = appContext.currentActivity
+      val opened =
+        Readiness.open(context, key) { intent ->
+          if (activity != null) activity.startActivity(intent)
+          else context.startActivity(intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+        }
+      mapOf("opened" to opened)
+    }
+
+    AsyncFunction("raiseAlarmVolume") {
+      bridged {
+        val (level, max) = Readiness.raiseAlarmVolume(context)
+        AlarmEvents.onReadinessChanged?.invoke()
+        mapOf("level" to level, "max" to max)
+      }
+    }
+
+    AsyncFunction("confirmAutostart") { on: Boolean ->
+      bridged {
+        engine.store.saveManufacturerConfirmation(
+          Readiness.profile()?.family ?: "unknown",
+          on,
+          System.currentTimeMillis(),
+        )
+        AlarmEvents.onReadinessChanged?.invoke()
+      }
+    }
+
+    AsyncFunction("getOnboarding") { engine.store.onboarding()?.let { jsonToMap(it) } }
+
+    AsyncFunction("saveOnboarding") { progress: Map<String, Any?> ->
+      bridged { engine.store.saveOnboarding(org.json.JSONObject(progress)) }
+    }
+
+    AsyncFunction("scheduleTest") { bridged { mapOf("at" to engine.scheduleTest().toDouble()) } }
+
+    AsyncFunction("cancelTest") { bridged { engine.cancelTest() } }
+
+    AsyncFunction("getTest") { engine.store.testAlarm().toMap() }
 
     AsyncFunction("openPermissionSettings") { key: String ->
       val intent = Permissions.settingsIntent(context, key)
@@ -102,3 +152,15 @@ class AlarmCoreModule : Module() {
     }
   }
 }
+
+/** Converts stored JSON back to plain maps and lists for the JS bridge. */
+private fun jsonToMap(o: org.json.JSONObject): Map<String, Any?> =
+  o.keys().asSequence().associateWith { key -> jsonValue(o.get(key)) }
+
+private fun jsonValue(v: Any?): Any? =
+  when (v) {
+    org.json.JSONObject.NULL -> null
+    is org.json.JSONObject -> jsonToMap(v)
+    is org.json.JSONArray -> (0 until v.length()).map { jsonValue(v.get(it)) }
+    else -> v
+  }

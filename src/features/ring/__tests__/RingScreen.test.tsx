@@ -13,6 +13,7 @@ const ringing: RingState = {
   snoozeAvailable: true,
   snoozeMinutes: 5,
   snoozeUntil: null,
+  isTest: false,
 };
 
 beforeEach(() => {
@@ -79,6 +80,19 @@ describe('RingScreen', () => {
     fakeAlarmCore.ring({ ...ringing, snoozeAvailable: false, snoozeMinutes: null });
     await renderWithProviders(<RingScreen />);
     await screen.findByText('Gym');
+    expect(screen.queryByRole('button', { name: /Snooze/ })).not.toBeOnTheScreen();
+  });
+
+  it('says it is a test for a test alarm, with no snooze (FR-014)', async () => {
+    fakeAlarmCore.ring({
+      ...ringing,
+      label: '',
+      isTest: true,
+      snoozeAvailable: false,
+      snoozeMinutes: null,
+    });
+    await renderWithProviders(<RingScreen />);
+    expect(await screen.findByText('This is a test.')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: /Snooze/ })).not.toBeOnTheScreen();
   });
 

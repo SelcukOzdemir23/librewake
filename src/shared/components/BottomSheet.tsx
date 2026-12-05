@@ -27,7 +27,14 @@ export interface BottomSheetProps {
 const DISMISS_DISTANCE = 80;
 
 /** Slot editor sheet (DESIGN.md §5): surface ground, scrim behind, back and swipe close it. */
-export function BottomSheet({ visible, title, onClose, doneLabel, children, testID }: BottomSheetProps) {
+export function BottomSheet({
+  visible,
+  title,
+  onClose,
+  doneLabel,
+  children,
+  testID,
+}: BottomSheetProps) {
   const { colors, reduceMotion } = useTheme();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();

@@ -16,10 +16,13 @@ describe('i18n catalogs', () => {
     expect(Object.keys(tr).sort()).toEqual(Object.keys(en).sort());
   });
 
-  it.each(Object.keys(en) as (keyof typeof en)[])('%s uses the same placeholders and slots', (key) => {
-    expect(placeholders(tr[key])).toEqual(placeholders(en[key]));
-    expect(slots(tr[key])).toEqual(slots(en[key]));
-  });
+  it.each(Object.keys(en) as (keyof typeof en)[])(
+    '%s uses the same placeholders and slots',
+    (key) => {
+      expect(placeholders(tr[key])).toEqual(placeholders(en[key]));
+      expect(slots(tr[key])).toEqual(slots(en[key]));
+    },
+  );
 
   it('has no empty strings', () => {
     for (const catalog of [en, tr]) {

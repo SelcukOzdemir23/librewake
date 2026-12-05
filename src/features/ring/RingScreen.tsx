@@ -74,6 +74,11 @@ export function RingScreen() {
           {formatTime(now.getHours(), now.getMinutes())}
         </Text>
         {ring?.label ? <Text variant="sentenceM">{ring.label}</Text> : null}
+        {ring?.isTest ? (
+          <Text variant="sentenceM" color="inkDim" testID="ring-test">
+            {t('ring.test')}
+          </Text>
+        ) : null}
         {ring?.snoozeAvailable && snoozeMinutes != null ? (
           <View style={styles.snooze}>
             <Button

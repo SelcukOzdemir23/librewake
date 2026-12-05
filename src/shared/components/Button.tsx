@@ -50,7 +50,9 @@ export function Button({
     >
       <Text
         variant={primary || outlined ? 'title' : 'label'}
-        color={primary ? (disabled ? 'inkDim' : 'bg') : danger ? 'danger' : secondary ? 'ink' : 'inkDim'}
+        color={
+          primary ? (disabled ? 'inkDim' : 'bg') : danger ? 'danger' : secondary ? 'ink' : 'inkDim'
+        }
       >
         {label}
       </Text>

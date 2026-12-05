@@ -53,7 +53,8 @@ export function AlarmBlock({
 
   const pan = useRef(
     PanResponder.create({
-      onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 12 && Math.abs(g.dx) > Math.abs(g.dy) * 2,
+      onMoveShouldSetPanResponder: (_, g) =>
+        Math.abs(g.dx) > 12 && Math.abs(g.dx) > Math.abs(g.dy) * 2,
       onPanResponderMove: (_, g) => {
         const base = open.current ? -ACTION_WIDTH : 0;
         shift.setValue(Math.max(-ACTION_WIDTH * 1.2, Math.min(0, base + g.dx)));

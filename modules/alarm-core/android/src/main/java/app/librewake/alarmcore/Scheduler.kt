@@ -29,7 +29,11 @@ class Scheduler(private val context: Context) {
     PendingIntent.getBroadcast(
       context,
       REQUEST_TRIGGER,
-      Intent(context, AlarmReceiver::class.java).setAction(AlarmReceiver.ACTION_TRIGGER),
+      Intent(context, AlarmReceiver::class.java)
+        .setAction(AlarmReceiver.ACTION_TRIGGER)
+        // Foreground broadcast queue: right after boot the background queue is busy with
+        // BOOT_COMPLETED and delayed this alarm by 18 s on a MIUI phone (002, T032).
+        .addFlags(Intent.FLAG_RECEIVER_FOREGROUND),
       PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 

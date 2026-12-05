@@ -13,7 +13,7 @@ import { Text } from '@/src/shared/components/Text';
 import { EditorSentence } from '@/src/features/alarm/components/EditorSentence';
 import { useFlash } from '@/src/features/alarm/flash';
 import { createAlarmDraft, useAlarmStore } from '@/src/features/alarm/store';
-import { requestNotificationsIfNeeded } from '@/src/features/permissions/usePermissions';
+import { requestNotificationsIfNeeded } from '@/src/features/readiness/notifications';
 
 const ERROR_KEYS: Partial<Record<string, MessageKey>> = {
   STORAGE_FAILED: 'error.storage',
@@ -42,7 +42,9 @@ export default function AlarmEditor() {
   const remove = useAlarmStore((s) => s.remove);
   const showSaved = useFlash((s) => s.showSaved);
 
-  const [draft, setDraft] = useState<Alarm | null>(() => (isNew ? defaultDraft() : existing ?? null));
+  const [draft, setDraft] = useState<Alarm | null>(() =>
+    isNew ? defaultDraft() : (existing ?? null),
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<MessageKey | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -110,7 +112,11 @@ export default function AlarmEditor() {
           </Text>
         ) : null}
         {!isNew && draft ? (
-          <Button variant="danger" label={t('editor.delete')} onPress={() => setConfirmDelete(true)} />
+          <Button
+            variant="danger"
+            label={t('editor.delete')}
+            onPress={() => setConfirmDelete(true)}
+          />
         ) : null}
         <Button label={t('editor.save')} onPress={onSave} disabled={!draft || busy} testID="save" />
       </View>

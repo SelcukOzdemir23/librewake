@@ -6,9 +6,13 @@
 import type {
   Alarm,
   AlarmCoreErrorCode,
+  OnboardingProgress,
   PermissionKey,
   PermissionStatus,
+  ReadinessFacts,
+  ReadinessKey,
   RingState,
+  TestAlarm,
 } from '../src/AlarmCore.types';
 import { MAX_ALARMS } from '../src/AlarmCore.types';
 import { nextOccurrence } from '../../../src/features/alarm/nextOccurrence';
@@ -33,7 +37,24 @@ const allGranted = (): PermissionStatus => ({
   overlay: { granted: true },
 });
 
+const readyFacts = (): ReadinessFacts => ({
+  notifications: { applies: true, granted: true },
+  exactAlarms: { applies: false, granted: true },
+  fullScreen: { applies: false, granted: true },
+  battery: { applies: true, granted: true },
+  overlay: { applies: true, granted: true },
+  autostart: { applies: false, family: null, state: 'unknown' },
+  lockScreen: { applies: false, granted: true },
+  volume: { level: 7, max: 7 },
+  test: { lastSuccessAt: null, state: 'none', at: null },
+});
+
 const state = {
+  readiness: readyFacts(),
+  onboarding: null as OnboardingProgress | null,
+  test: { state: 'none', at: null, lastSuccessAt: null } as TestAlarm,
+  fixOpened: 'screen' as 'screen' | 'fallback' | 'none',
+  readinessListeners: new Set<Listener<void>>(),
   alarms: new Map<string, Alarm>(),
   ring: null as RingState | null,
   permissions: allGranted(),
@@ -101,6 +122,36 @@ export const AlarmCore = {
   }),
   getPermissions: jest.fn(async () => ({ ...state.permissions })),
   openPermissionSettings: jest.fn(async (_key: PermissionKey) => undefined),
+  getReadiness: jest.fn(async () => structuredClone(state.readiness)),
+  openReadinessFix: jest.fn(async (_key: ReadinessKey) => ({ opened: state.fixOpened })),
+  raiseAlarmVolume: jest.fn(async () => {
+    maybeFail();
+    const max = state.readiness.volume.max;
+    state.readiness.volume.level = Math.ceil(max * 0.7);
+    return { level: state.readiness.volume.level, max };
+  }),
+  confirmAutostart: jest.fn(async (on: boolean) => {
+    if (on && state.readiness.autostart.state === 'unknown')
+      state.readiness.autostart.state = 'confirmed';
+  }),
+  getOnboarding: jest.fn(async () => (state.onboarding ? structuredClone(state.onboarding) : null)),
+  saveOnboarding: jest.fn(async (progress: OnboardingProgress) => {
+    state.onboarding = structuredClone(progress);
+  }),
+  scheduleTest: jest.fn(async () => {
+    maybeFail();
+    const at = state.now().getTime() + 60_000;
+    state.test = { ...state.test, state: 'pending', at };
+    return { at };
+  }),
+  cancelTest: jest.fn(async () => {
+    state.test = { ...state.test, state: 'cancelled', at: null };
+  }),
+  getTest: jest.fn(async () => ({ ...state.test })),
+  addReadinessListener: jest.fn((listener: () => void) => {
+    state.readinessListeners.add(listener);
+    return { remove: () => state.readinessListeners.delete(listener) };
+  }),
   addAlarmsChangedListener: jest.fn((listener: () => void) => {
     state.alarmListeners.add(listener);
     return { remove: () => state.alarmListeners.delete(listener) };
@@ -121,6 +172,11 @@ export const __fake = {
     state.now = () => new Date();
     state.alarmListeners.clear();
     state.ringListeners.clear();
+    state.readiness = readyFacts();
+    state.onboarding = null;
+    state.test = { state: 'none', at: null, lastSuccessAt: null };
+    state.fixOpened = 'screen';
+    state.readinessListeners.clear();
     Object.values(AlarmCore).forEach((fn) => fn.mockClear());
   },
   setNow(now: () => Date): void {
@@ -137,6 +193,18 @@ export const __fake = {
   },
   ring(ring: RingState | null): void {
     setRing(ring);
+  },
+  setReadiness(update: (facts: ReadinessFacts) => void): void {
+    update(state.readiness);
+  },
+  setOnboarding(progress: OnboardingProgress | null): void {
+    state.onboarding = progress;
+  },
+  setFixOpened(opened: 'screen' | 'fallback' | 'none'): void {
+    state.fixOpened = opened;
+  },
+  emitReadinessChanged(): void {
+    state.readinessListeners.forEach((l) => l());
   },
   emitAlarmsChanged(): void {
     state.alarmListeners.forEach((l) => l());

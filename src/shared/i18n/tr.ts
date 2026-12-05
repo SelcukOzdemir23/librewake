@@ -100,11 +100,79 @@ export const tr: Catalog = {
   'crash.body': 'Alarmların güvende, yine çalacaklar.',
   'crash.retry': 'Tekrar dene',
 
-  'permission.notifications':
-    'Bildirim izni kapalı, alarm çalınca ekranda görünemem. [[fix]]',
+  'permission.notifications': 'Bildirim izni kapalı, alarm çalınca ekranda görünemem. [[fix]]',
   'permission.exactAlarms': 'Tam zamanlı alarm izni kapalı, alarm geç çalabilir. [[fix]]',
   'permission.fullScreen': 'Tam ekran izni kapalı, kilit ekranında açılamam. [[fix]]',
   'permission.overlay':
     'Telefonu kullanırken alarm tam ekran açılamıyor, sadece üstte görünür. [[fix]]',
   'permission.fix': 'Düzelt',
+
+  'onboarding.intro.title': "LibreWake'e hoş geldin.",
+  'onboarding.intro.body':
+    'Reklam yok, hesap yok, internet yok. Alarmların ve ayarların bu telefonda kalır.',
+  'onboarding.intro.action': 'Telefonu hazırlayalım',
+  'onboarding.skipAll': 'Şimdilik geç',
+  'onboarding.skip': 'Bu adımı geç',
+  'onboarding.progress': 'Adım {current} / {total}',
+  'onboarding.finish': 'Bitti',
+  'onboarding.openSetting': 'Ayarı aç',
+  'onboarding.notifications.title': 'Alarm ekranı için bildirimler',
+  'onboarding.notifications.body': 'Bildirimler olmadan alarm çalınca ekranda görünemem.',
+  'onboarding.notifications.action': 'Bildirimlere izin ver',
+  'onboarding.notifications.denied':
+    'Bildirimler engelli. Açılan ayarlarda "Bildirimleri göster"i aç.',
+  'onboarding.exactAlarms.title': 'Tam zamanında çalmak için',
+  'onboarding.exactAlarms.body': 'Bu izin olmadan Android alarmı dakikalarca geciktirebilir.',
+  'onboarding.fullScreen.title': 'Kilit ekranında açılmak için',
+  'onboarding.fullScreen.body':
+    'Bu izin olmadan alarm kilit ekranında tam ekran açılamaz, sadece bildirim olarak kalır.',
+  'onboarding.overlay.title': 'Telefonu kullanırken öne gelmek için',
+  'onboarding.overlay.body':
+    'Bu izin olmadan, telefonu kullanırken alarm sadece üstte küçük bir bildirim olarak görünür.',
+  'onboarding.battery.title': 'Pil tasarrufu durdurmasın diye',
+  'onboarding.battery.body':
+    "Pil tasarrufu alarmı geciktirebilir ya da durdurabilir. LibreWake'i muaf tutarsan zamanında çalar.",
+  'onboarding.battery.action': "LibreWake'i muaf tut",
+  'onboarding.autostart.title': '{maker} telefonlarda otomatik başlatma',
+  'onboarding.autostart.body':
+    '{maker} bu ayarı kapalı getiriyor. Kapalıyken telefon yeniden başlayınca alarmlar kaybolabilir.',
+  'onboarding.autostart.fallback': 'Açılan sayfada "Otomatik başlatma"yı bul ve aç.',
+  'onboarding.autostart.question': 'Otomatik başlatmayı açtın mı?',
+  'onboarding.autostart.yes': 'Açtım',
+  'onboarding.autostart.no': 'Henüz değil',
+  'onboarding.volume.title': 'Alarm sesi çok kısık',
+  'onboarding.volume.body': 'Şu an %{percent}. Bu seviyede alarmı duymayabilirsin.',
+  'onboarding.volume.action': "%70'e çıkar",
+  'onboarding.test.title': 'Son bir şey: dene ve duy.',
+  'onboarding.test.body':
+    '1 dakika sonra bir test alarmı çalar. Telefonu kilitle, çalınca basılı tutarak durdur.',
+  'onboarding.test.action': 'Test alarmı kur (1 dk)',
+  'onboarding.test.later': 'Şimdi değil',
+  'onboarding.test.pending': 'Test alarmı {time}{timeSuffix} çalacak.',
+  'onboarding.test.cancel': 'Testi iptal et',
+  'onboarding.test.silent': 'Alarm sesi kapalı, test sadece titreyecek.',
+  'onboarding.test.success': 'Test çaldı. Alarmların bu telefonda çalışıyor.',
+  'onboarding.test.blocked': 'Şu an bir alarm çalıyor ya da ertelenmiş. Testi ondan sonra dene.',
+  'ready.ok': 'Hazır. Alarmların çalacak.',
+  'ready.okTested': 'Hazır. Alarmların çalacak. Son test {duration} önce.',
+  'ready.suggestTest': 'Hazır görünüyor. Bir test alarmıyla doğrula: [[fix]]',
+  'ready.testAction': 'Test et',
+  'ready.battery': 'Pil tasarrufu alarmlarını geciktirebilir. [[fix]]',
+  'ready.autostart.unknown':
+    '{maker} otomatik başlatma kapalıysa yeniden başlatmada alarmlar kaybolabilir. [[fix]]',
+  'ready.autostart.failed':
+    'Son yeniden başlatmada LibreWake uyandırılmadı, alarmlar kaybolabilir. [[fix]]',
+  'ready.volume': 'Alarm sesi %{percent}, duymayabilirsin. [[fix]]',
+  'ready.volumeAction': "%70'e çıkar",
+  'onboarding.lockScreen.title': 'Alarmı kilit ekranında göstermek için',
+  'onboarding.lockScreen.body':
+    'Xiaomi telefonlar bunu kapalı getiriyor. Açılan sayfada "Kilit ekranında göster" ve "Arka planda çalışırken açılır pencereleri göster" seçeneklerini aç.',
+  'onboarding.allSet.title': 'Bu telefon hazır.',
+  'onboarding.allSet.body':
+    'Alarmların için gereken her şey açık. İstersen bir test alarmı kurabilirsin.',
+  'onboarding.test.countdown': '{seconds} sn sonra çalacak. Telefonu kilitle ve bekle.',
+  'ready.lockScreen': 'Kilit ekranında alarm çalar ama ekran açılmaz. [[fix]]',
+  'ready.testPending': 'Test alarmı {time}{timeSuffix} çalacak.',
+  'home.setup': 'Bu telefonu hazırla',
+  'ring.test': 'Bu bir test.',
 };
