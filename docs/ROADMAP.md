@@ -9,7 +9,7 @@ features, each one going spec → plan → tasks → implement → PR → merge.
 | # | Feature | Status |
 |---|---|---|
 | 001 | Foundation and reliable alarm core: design system, TR/EN, native scheduling and ringing, snooze, hold-to-stop, reboot and clock-change handling, permission notices | Merged. Verified on device: ring locked/unlocked, snooze, update. Open (to run later): reboot with Autostart on, overnight Doze, recents, late/missed boot, time zone, call, permissions (`specs/001-alarm-core/checklists/device-validation.md`) |
-| 002 | Onboarding that earns trust: guided permissions, battery-optimization and manufacturer guidance, test alarm, "Ready?" indicator | Implemented; device validation pending. MIUI Autostart is guided, confirmed by the user, and checked against restart evidence (`BOOT_COUNT`) |
+| 002 | Onboarding that earns trust: guided permissions, battery-optimization and manufacturer guidance, test alarm, "Ready?" indicator | Merged. Verified on device: onboarding flow, battery, Autostart, test alarm. Open, deferred to the pre-release device session: reboot with the T032/T033 fixes, MIUI lock-screen step, permission revoke checks (`specs/002-onboarding-readiness/checklists/device-validation.md`) |
 | 003 | Missions: Light, Math, Step; sensor-failure fallback to emergency dismiss | Planned |
 | 004 | "Are you awake?" check, with re-ring if it is not confirmed | Planned |
 | 005 | Emergency dismiss: user-set PIN, once per day | Planned |
@@ -26,6 +26,8 @@ v1 is **not released** until every item the constitution requires for v1 has lan
 - missions and the "Are you awake?" check (Principle III)
 - onboarding (Principle VI)
 - the emergency PIN (Principle III)
+
+Before release, one device session must also close every open row in the 001 and 002 device-validation checklists.
 
 Feature 001 explicitly defers these, as noted in `specs/001-alarm-core/plan.md`, Note 1.
 
