@@ -30,11 +30,13 @@ Stories: US1 choose a mission, US2 math, US3 step, US4 light.
   - the step baseline from the first event
   - light bright ms at ≥ 60 lux with a reset on a dip, complete at 3000
   - math progress via `answer()`
-  - the stall at 60 s without progress
+  - the stall at 60 s without progress, for `step` and `light` only; math never stalls
+  - progress per `data-model.md` MissionSession: for light, only bright time increasing at ≥ 60 lux
   - an unavailable sensor makes the emergency path available at once
+  - the session is memory-only; nothing is stored (FR-020)
   - `duckUntil` = last progress + 10 s
 - [ ] T007 Extend `AlarmEngine.kt`. `ringState` gains `mission` and `emergencyAvailable` per `data-model.md` RingState. Add `completeMission()`; `stop()` refuses a mission alarm unless the emergency path is available, with error code `MISSION_REQUIRED` (contracts). The test alarm never has a mission. Completion uses the same path as `stop()` (FR-015).
-- [ ] T008 Extend `RingService.kt`: create a `MissionSession` on ring start and discard it on stop, snooze, or replace (FR-014). Add `duck()`/restore at 20% of the current ramp level (research R3). Add a 1 s tick for the stall and duck timers. Progress events reach `onRingStateChanged`, throttled to ≤ 4/s.
+- [ ] T008 Extend `RingService.kt`: create a `MissionSession` from the primary alarm's mission (spec edge case: two alarms at once) on ring start and discard it on stop, snooze, or replace (FR-014). Add `duck()`/restore at 20% of the current ramp level (research R3). The ramp tick must set `volumeFor(rampStep, ducked)` so it never undoes a duck; write that pure function with a JUnit test first. Add a 1 s tick for the stall and duck timers. Progress events reach `onRingStateChanged`, throttled to ≤ 4/s.
 - [ ] T009 Add to `AlarmCoreModule.kt`, `modules/alarm-core/index.ts`, `src/AlarmCore.types.ts`, and the Jest fake `modules/alarm-core/__mocks__/index.ts` (+ `src/test/fakeAlarmCore.ts` controls): the `Mission` type on `Alarm`, the new `RingState` fields, `getMissionSupport`, `completeMission`, `reportMissionActivity`, and the `MISSION_REQUIRED` error, per `contracts/alarm-core-missions.md`.
 - [ ] T010 [P] Write `src/features/missions/missions.ts`: the default mission per type, the token color and glyph name per type, and the i18n label and explanation keys.
 
@@ -49,7 +51,7 @@ Stories: US1 choose a mission, US2 math, US3 step, US4 light.
 - [ ] T013 [US1] Add the mission slot to `src/features/alarm/components/EditorSentence.tsx` and wire it in `app/alarm/[id].tsx`. A new alarm defaults to `none` (FR-001, FR-004).
 - [ ] T014 [US1] Update `src/features/alarm/components/AlarmBlock.tsx`: the mission color and glyph, plus the mission name in words (FR-007).
 - [ ] T015 [US1] Write component tests `src/features/missions/__tests__/MissionPicker.test.tsx` and extend the editor tests. Cover: each type selectable with its defaults, ranges enforced, unsupported missions hidden, a refused Step keeps the previous choice, and the block shows the name and color.
-- [ ] T016 [US1] Readiness `activity` (FR-018): add the fact to `Readiness.kt` (applies when an enabled alarm uses Step on API 29+), extend `ReadinessKey`/`ReadinessFacts` and the fixtures, add priority after `notifications` in `src/features/readiness/evaluate.ts` with a test, and make the fix request the permission in `ReadinessLine.tsx`.
+- [ ] T016 [US1] Readiness `activity` (FR-018), per `data-model.md` Readiness.activity: add the fact to `Readiness.kt` (applies when an enabled alarm uses Step on API 29+), extend `ReadinessKey`/`ReadinessFacts` and the fixtures, add priority after `notifications` in `src/features/readiness/evaluate.ts` with a test, and make the fix request the permission in `ReadinessLine.tsx`.
 
 ## Phase 4: US2 - Math mission at ring time (P1)
 

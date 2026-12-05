@@ -6,7 +6,7 @@ These extend the 001 and 002 contracts.
 |---|---|---|---|
 | `getMissionSupport()` | none | `{ light: boolean, step: boolean }` | Whether the phone has the sensor (FR-005). |
 | `completeMission()` | none | `void` | For math only: ends the ring after the last correct answer. Rejects with `MISSION_REQUIRED` if the ringing alarm is not a math mission. |
-| `reportMissionActivity()` | none | `void` | A math key press. Ducks the sound (FR-021) and resets the stall timer. |
+| `reportMissionActivity()` | none | `void` | A math key press. Ducks the sound (FR-021). Math has no stall timer. |
 | `stopRinging()` (changed) | none | `void` | For a mission alarm, allowed only while `emergencyAvailable` (interim emergency path). Otherwise it rejects with `MISSION_REQUIRED`. |
 
 - **Error code:** `MISSION_REQUIRED`.

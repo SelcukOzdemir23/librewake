@@ -37,6 +37,10 @@
   level. A 10 s timer restores it. Each progress event (a step, rising light, a math key
   via `reportMissionActivity()`) re-ducks and restarts the timer. The ramp keeps advancing
   underneath, so the restored level is the current ramp level.
+- The ramp tick must apply the duck too: the volume it sets is `rampLevel × (ducked ? 0.2 :
+  1)`. A pure `volumeFor(rampStep, ducked)` function carries this, with a JUnit test.
+- Rising light means bright time increasing at ≥ 60 lux. Math key presses duck the sound
+  but never feed the 60 s stall rule, which applies to sensor missions only (FR-016).
 
 ## R4. Emergency path until 005 (FR-017)
 

@@ -20,8 +20,12 @@ Invalid values are rejected with `INVALID_ALARM`.
 | `progress` | Correct answers, steps since the baseline, or bright ms. |
 | `lux` | Latest reading (light only), for the UI bar. |
 | `sensorAvailable` | False if the sensor is missing or the permission is denied. |
-| `lastProgressAt` | Drives sound ducking (10 s) and the stall rule (60 s). |
-| `emergencyAvailable` | True when the sensor is unavailable, or after 60 s without progress. |
+| `lastProgressAt` | Drives sound ducking (10 s) for every mission, and the stall rule (60 s) for `step` and `light` only. Math never stalls into the emergency path (FR-016 covers sensors). |
+| `emergencyAvailable` | `step`/`light` only: true when the sensor is unavailable, or after 60 s without progress. Always false for `math`. |
+
+**Progress** means: a correct math answer or a math key press (ducking only), a step
+counted, or bright time increasing (light at ≥ 60 lux). Lux changes below 60 are not
+progress. The session lives only in memory; nothing is written to storage (FR-020).
 
 The session is created when the ring starts and discarded on stop, on snooze, and when it
 is replaced. Snooze and re-ring start from zero (FR-014).

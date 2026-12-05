@@ -43,7 +43,7 @@ in Kotlin; `expo-sensors` is not needed.
 |---|---|---|
 | I | No network; sensor readings are only used in memory. | Pass |
 | II | Missions never prevent ringing. Completion goes through the normal stop path. A failed sensor never leaves a silent alarm. | Pass |
-| III | Missions, a sound that persists until progress, and snooze unchanged. **The emergency dismiss is the interim hold-to-stop until 005 (PIN, once per day)**; see Note. | Pass (note) |
+| III | Missions, a sound that persists until progress, and snooze unchanged. The emergency dismiss is the interim hold-to-stop allowed by the 1.1.0 transition clause; see Note. | Pass |
 | IV | Three missions, each complete with its failure path. | Pass |
 | V | Mission colors and glyphs per DESIGN.md §2/§5, with the name always in words. | Pass |
 | VI | Activity recognition is asked only when Step is chosen, with a sentence explaining why. | Pass |
@@ -52,7 +52,11 @@ in Kotlin; `expo-sensors` is not needed.
 
 **Note (Principle III):** Until feature 005, the emergency path is the 001 hold-to-stop,
 labelled "Emergency stop". It is not limited to once per day. The owner approved this on
-2026-12-05. 005 must replace it before the v1 release (ROADMAP release gate).
+2026-12-05, and constitution 1.1.0 records it as a transition clause: allowed in
+development builds, never in a release. 005 must replace it before the v1 release.
+
+**Note (stack):** Constitution 1.1.0 names the native `SensorManager` instead of
+expo-sensors, matching research R1.
 
 ## Project Structure
 
