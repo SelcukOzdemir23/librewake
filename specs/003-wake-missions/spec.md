@@ -20,6 +20,11 @@
 - Q: How many steps? → A: The user chooses, 10–100, default 30.
 - Q: How bright must the room be for the Light mission? → A: Normal room light is enough: at least 60 lux held for 3 seconds, with on-screen guidance.
 - Q: Is "Are you awake?" part of this feature? → A: No, it stays feature 004.
+- Q: Until the emergency PIN (005) exists, what is the emergency path? → A: The 001 hold-to-stop, labelled "Emergency stop". Feature 005 replaces it with the PIN, once per day.
+- Q: What does the alarm sound do while the user works on a mission? → A: Once the user makes progress (first key, first step, rising light), the sound drops to 20%. After 10 s without progress it returns to full.
+- Q: For Light, what if the room is already bright when the alarm rings? → A: Holding the phone toward the bright room for 3 s is enough; no brightness increase is required.
+- Q: What is the default mission for a new alarm? → A: None. The user picks a mission from the sentence.
+- Q: Do steps count with the screen off or the phone in a pocket? → A: Yes. Steps count during the whole ring, whatever the screen state, and the alarm stops at the target.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -127,10 +132,13 @@ When an alarm with the Light mission rings, the user has to make the room bright
   - Easy: two-digit ± (e.g. 47 + 28).
   - Medium: one-digit × two-digit plus a number (e.g. 14 × 7 + 12).
   - Hard: two-digit × two-digit (e.g. 37 × 24).
-- **FR-011**: Step MUST count steps from the moment the ring starts, using the phone's step counter, never raw shaking. It completes at the target.
+- **FR-011**: Step MUST count steps from the moment the ring starts, using the phone's step counter, never raw shaking.
+  - Steps count with the screen off or the phone in a pocket.
+  - The ring ends at the target even if the ring screen is not visible.
 - **FR-012**: Light MUST complete when ambient light stays at or above 60 lux for 3 continuous seconds. A dip below the target restarts the 3-second count.
 - **FR-013**: The Light and Step screens MUST show live progress: a brightness bar against the target, or a step counter with a bar.
 - **FR-014**: Snooze MUST behave as in 001. Mission progress is discarded on snooze and on any re-ring.
+- **FR-021**: While the user makes progress on a mission, the alarm sound MUST drop to 20% of its current ramp level. Progress means a key press, a counted step, or rising light. After 10 s without progress it MUST return to full, and it never stops before the mission ends.
 - **FR-015**: Completing a mission MUST end the ring with the same effects as stopping in 001: the occurrence ends, one-time alarms are disabled, and the next occurrence is scheduled.
 
 **Failure and escape**
