@@ -134,11 +134,31 @@ class AlarmCoreModule : Module() {
 
     AsyncFunction("stopRinging") {
       bridged {
+        engine.checkStopAllowed()
         engine.stop()
         RingService.stop(context)
         Notifications.clearSnoozed(context)
         RingUi.closeAll()
       }
+    }
+
+    // --- 003 missions (contracts/alarm-core-missions.md) ---
+
+    AsyncFunction("getMissionSupport") { MissionSensors.support(context) }
+
+    AsyncFunction("completeMission") {
+      bridged {
+        engine.completeMission()
+        RingService.stop(context)
+        Notifications.clearSnoozed(context)
+        RingUi.closeAll()
+      }
+    }
+
+    AsyncFunction("reportMissionActivity") {
+      MissionRuntime.session?.onActivity(System.currentTimeMillis())
+      MissionRuntime.onActivity?.invoke()
+      Unit
     }
 
     AsyncFunction("snooze") {

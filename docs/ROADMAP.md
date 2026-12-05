@@ -10,7 +10,7 @@ features, each one going spec → plan → tasks → implement → PR → merge.
 |---|---|---|
 | 001 | Foundation and reliable alarm core: design system, TR/EN, native scheduling and ringing, snooze, hold-to-stop, reboot and clock-change handling, permission notices | Merged. Verified on device: ring locked/unlocked, snooze, update. Open (to run later): reboot with Autostart on, overnight Doze, recents, late/missed boot, time zone, call, permissions (`specs/001-alarm-core/checklists/device-validation.md`) |
 | 002 | Onboarding that earns trust: guided permissions, battery-optimization and manufacturer guidance, test alarm, "Ready?" indicator | Merged. Verified on device: onboarding flow, battery, Autostart, test alarm. Open, deferred to the pre-release device session: reboot with the T032/T033 fixes, MIUI lock-screen step, permission revoke checks (`specs/002-onboarding-readiness/checklists/device-validation.md`) |
-| 003 | Missions: Light, Math, Step; sensor-failure fallback to emergency dismiss | Planned |
+| 003 | Missions: Light, Math, Step; sensor-failure fallback to emergency dismiss | In review. Built and unit-tested; device checks deferred to the pre-release device session (`specs/003-wake-missions/checklists/device-validation.md`). The emergency stop is the interim hold until 005 |
 | 004 | "Are you awake?" check, with re-ring if it is not confirmed | Planned |
 | 005 | Emergency dismiss: user-set PIN, once per day | Planned |
 | 006 | Sounds: bundled set and custom sound file | Planned |

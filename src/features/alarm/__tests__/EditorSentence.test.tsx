@@ -13,6 +13,7 @@ const start: Alarm = {
   snoozeMinutes: 5,
   enabled: true,
   createdAt: 1,
+  mission: { type: 'none' },
 };
 
 let latest: Alarm = start;
@@ -31,12 +32,13 @@ beforeEach(async () => {
 describe('EditorSentence', () => {
   it('reads as one sentence with every part changeable', () => {
     expect(
-      screen.getByLabelText('Ring at 07:00 once, snooze 5 min. Add a label'),
+      screen.getByLabelText('Ring at 07:00 once, snooze 5 min, hold to stop. Add a label'),
     ).toBeOnTheScreen();
     for (const name of [
       'Change alarm time, now 07:00',
       'Change repeat days, now once',
       'Change snooze, now snooze 5 min',
+      'Change how it stops, now hold to stop',
       'Change label, now none',
     ]) {
       expect(screen.getByRole('button', { name })).toBeOnTheScreen();

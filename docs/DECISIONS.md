@@ -120,3 +120,23 @@ the alarm list, has no snooze, and any real alarm takes precedence and cancels i
 **Why:** A test only proves something if it uses the same receiver, service, sound, screen
 and hold-to-stop as a real alarm.
 
+## Sensor missions run in the native ring service (003 R1)
+
+**Decision:** The Step and Light missions read `SensorManager` inside `RingService`, keep
+their progress in an in-memory session, and end the ring themselves through the normal
+stop path. Math runs in the React ring screen and calls `completeMission()`. The
+constitution's stack line was amended (1.1.0) from expo-sensors to the native sensors.
+
+**Why:** Steps must count with the screen off or the phone in a pocket. JS sensors stop
+with the screen and the React root; the foreground service with its wake lock does not.
+
+## Interim emergency stop until the PIN (003 R4)
+
+**Decision:** Until 005, a mission alarm offers the old hold-to-stop, labelled
+"Emergency stop", only when its sensor is missing or denied, or after 60 s without sensor
+progress. Math never stalls into it. The native side refuses `stopRinging()` otherwise
+(`MISSION_REQUIRED`). Constitution 1.1.0 allows this in development builds only; no
+release ships with it.
+
+**Why:** A broken sensor must never leave an alarm that cannot be stopped, and 005 (PIN,
+once a day) is a separate feature.

@@ -10,9 +10,11 @@ import { Sentence } from '@/src/shared/components/Sentence';
 import { SnoozeStepper } from '@/src/shared/components/Stepper';
 import { Text } from '@/src/shared/components/Text';
 import { TimePicker } from '@/src/shared/components/TimePicker';
+import { MissionPicker } from '@/src/features/missions/components/MissionPicker';
+import { describeMissionSlot } from '@/src/features/missions/missions';
 import { describeDays, describeSnooze } from '../describe';
 
-type SheetName = 'time' | 'days' | 'snooze' | 'label' | null;
+type SheetName = 'time' | 'days' | 'snooze' | 'mission' | 'label' | null;
 
 export interface EditorSentenceProps {
   alarm: Alarm;
@@ -21,7 +23,7 @@ export interface EditorSentenceProps {
 
 /**
  * The alarm as one sentence whose parts open focused pickers (FR-022, FR-023):
- * "Hafta içi 07:00'de çal, 5 dk ertelenebilir. Etiket ekle"
+ * "Hafta içi 07:00'de çal, 5 dk ertelenebilir, ışığı açınca sus. Etiket ekle"
  */
 export function EditorSentence({ alarm, onChange }: EditorSentenceProps) {
   const i18n = useI18n();
@@ -32,6 +34,7 @@ export function EditorSentence({ alarm, onChange }: EditorSentenceProps) {
   const time = formatTime(alarm.hour, alarm.minute);
   const days = describeDays(i18n, alarm.repeatDays);
   const snooze = describeSnooze(i18n, alarm.snoozeMinutes);
+  const mission = describeMissionSlot(i18n, alarm.mission);
   const label = alarm.label
     ? t('editor.label.value', { label: alarm.label })
     : t('editor.label.empty');
@@ -57,6 +60,11 @@ export function EditorSentence({ alarm, onChange }: EditorSentenceProps) {
             text: snooze,
             a11yLabel: t('editor.slot.snooze.a11y', { value: snooze }),
             onPress: () => setSheet('snooze'),
+          },
+          mission: {
+            text: mission,
+            a11yLabel: t('editor.slot.mission.a11y', { value: mission }),
+            onPress: () => setSheet('mission'),
           },
           label: {
             text: label,
@@ -112,6 +120,15 @@ export function EditorSentence({ alarm, onChange }: EditorSentenceProps) {
           value={alarm.snoozeMinutes}
           onChange={(snoozeMinutes) => onChange({ ...alarm, snoozeMinutes })}
         />
+      </BottomSheet>
+
+      <BottomSheet
+        visible={sheet === 'mission'}
+        title={t('sheet.mission.title')}
+        doneLabel={t('sheet.done')}
+        onClose={() => setSheet(null)}
+      >
+        <MissionPicker value={alarm.mission} onChange={(m) => onChange({ ...alarm, mission: m })} />
       </BottomSheet>
 
       <BottomSheet

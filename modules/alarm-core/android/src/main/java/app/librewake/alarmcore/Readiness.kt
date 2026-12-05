@@ -64,7 +64,14 @@ object Readiness {
       }
     val test = store.testAlarm()
     val lockScreen = profile?.let { manufacturerOpsAllowed(context, it.ringScreenOps) }
+    // 003 FR-018: only when an enabled alarm uses the Step mission.
+    val usesStep = store.alarms().any { it.enabled && it.mission is Mission.Step }
     return mapOf(
+      "activity" to
+        mapOf(
+          "applies" to (usesStep && sdk >= Build.VERSION_CODES.Q),
+          "granted" to MissionSensors.activityGranted(context),
+        ),
       "lockScreen" to
         mapOf(
           "applies" to (lockScreen != null && profile?.otherPermissions?.isNotEmpty() == true),
@@ -143,6 +150,8 @@ object Readiness {
         } else if (tryStart(Manufacturers.appDetails(context))) "fallback" else "none"
       }
       "volume" -> if (tryStart(Intent(Settings.ACTION_SOUND_SETTINGS))) "screen" else "none"
+      // The runtime request happens in JS; this is the fallback after a permanent refusal.
+      "activity" -> if (tryStart(Manufacturers.appDetails(context))) "fallback" else "none"
       else -> throw IllegalArgumentException("unknown readiness key $key")
     }
   }

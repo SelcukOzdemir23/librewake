@@ -13,6 +13,7 @@ enum class ErrorCode {
   SCHEDULE_FAILED,
   VOLUME_FAILED,
   TEST_BLOCKED,
+  MISSION_REQUIRED,
 }
 
 class AlarmCoreException(val code: ErrorCode, message: String, cause: Throwable? = null) :
@@ -31,6 +32,8 @@ data class Alarm(
   val enabled: Boolean,
   /** Epoch ms, set once on create. */
   val createdAt: Long,
+  /** 003: how the alarm is turned off; [Mission.None] = hold to stop. */
+  val mission: Mission = Mission.None,
 ) {
   val isOneTime: Boolean
     get() = repeatDays.isEmpty()
@@ -45,6 +48,7 @@ data class Alarm(
       .put("snoozeMinutes", snoozeMinutes ?: JSONObject.NULL)
       .put("enabled", enabled)
       .put("createdAt", createdAt)
+      .put("mission", mission.toJson())
 
   fun toMap(): Map<String, Any?> =
     mapOf(
@@ -56,6 +60,7 @@ data class Alarm(
       "snoozeMinutes" to snoozeMinutes,
       "enabled" to enabled,
       "createdAt" to createdAt.toDouble(),
+      "mission" to mission.toMap(),
     )
 
   companion object {
@@ -75,6 +80,7 @@ data class Alarm(
         snoozeMinutes = if (o.isNull("snoozeMinutes")) null else o.getInt("snoozeMinutes"),
         enabled = o.getBoolean("enabled"),
         createdAt = o.getLong("createdAt"),
+        mission = Mission.fromJson(o.optJSONObject("mission")),
       )
     }
 
@@ -92,6 +98,7 @@ data class Alarm(
         snoozeMinutes = (m["snoozeMinutes"] as? Number)?.toInt(),
         enabled = m["enabled"] as? Boolean ?: throw invalid("enabled must be a boolean"),
         createdAt = (m["createdAt"] as? Number)?.toLong() ?: throw invalid("createdAt"),
+        mission = Mission.fromMap(m["mission"] as? Map<*, *>),
       )
     }
 
@@ -116,6 +123,7 @@ data class Alarm(
         throw invalid("snoozeMinutes must be null or $SNOOZE_MIN-$SNOOZE_MAX")
       }
       if (a.createdAt <= 0) throw invalid("createdAt must be positive")
+      Mission.validated(a.mission)
       return a.copy(label = label, repeatDays = a.repeatDays.sorted())
     }
 

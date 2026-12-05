@@ -6,6 +6,7 @@
 import type {
   Alarm,
   AlarmCoreErrorCode,
+  MissionSupport,
   OnboardingProgress,
   PermissionKey,
   PermissionStatus,
@@ -39,6 +40,7 @@ const allGranted = (): PermissionStatus => ({
 
 const readyFacts = (): ReadinessFacts => ({
   notifications: { applies: true, granted: true },
+  activity: { applies: false, granted: true },
   exactAlarms: { applies: false, granted: true },
   fullScreen: { applies: false, granted: true },
   battery: { applies: true, granted: true },
@@ -57,6 +59,7 @@ const state = {
   readinessListeners: new Set<Listener<void>>(),
   alarms: new Map<string, Alarm>(),
   ring: null as RingState | null,
+  missionSupport: { light: true, step: true } as MissionSupport,
   permissions: allGranted(),
   failNext: null as AlarmCoreErrorCode | null,
   now: () => new Date(),
@@ -110,7 +113,21 @@ export const AlarmCore = {
     if (!state.alarms.delete(id)) throw new AlarmCoreError('NOT_FOUND', id);
   }),
   getRingState: jest.fn(async () => state.ring),
-  stopRinging: jest.fn(async () => setRing(null)),
+  stopRinging: jest.fn(async () => {
+    const ring = state.ring;
+    if (ring?.mission && !ring.emergencyAvailable) {
+      throw new AlarmCoreError('MISSION_REQUIRED', 'finish the mission');
+    }
+    setRing(null);
+  }),
+  getMissionSupport: jest.fn(async () => ({ ...state.missionSupport })),
+  completeMission: jest.fn(async () => {
+    if (state.ring?.mission?.type !== 'math') {
+      throw new AlarmCoreError('MISSION_REQUIRED', 'no math mission');
+    }
+    setRing(null);
+  }),
+  reportMissionActivity: jest.fn(async () => undefined),
   snooze: jest.fn(async () => {
     const ring = state.ring;
     if (!ring || !ring.snoozeAvailable || ring.snoozeMinutes == null) {
@@ -177,6 +194,7 @@ export const __fake = {
     state.test = { state: 'none', at: null, lastSuccessAt: null };
     state.fixOpened = 'screen';
     state.readinessListeners.clear();
+    state.missionSupport = { light: true, step: true };
     Object.values(AlarmCore).forEach((fn) => fn.mockClear());
   },
   setNow(now: () => Date): void {
@@ -196,6 +214,9 @@ export const __fake = {
   },
   setReadiness(update: (facts: ReadinessFacts) => void): void {
     update(state.readiness);
+  },
+  setMissionSupport(support: MissionSupport): void {
+    state.missionSupport = support;
   },
   setOnboarding(progress: OnboardingProgress | null): void {
     state.onboarding = progress;
