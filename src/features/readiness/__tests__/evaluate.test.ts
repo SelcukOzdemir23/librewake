@@ -26,7 +26,7 @@ describe('evaluateReadiness (priority from data-model.md)', () => {
   it('items that do not apply never show, even if not granted', () => {
     const f = fine();
     f.exactAlarms = { applies: false, granted: false };
-    expect(evaluateReadiness(f).kind).toBe('ready');
+    expect(evaluateReadiness(f)?.kind).toBe('ready');
   });
 
   it('shows only the highest-priority open item', () => {
@@ -48,9 +48,9 @@ describe('evaluateReadiness (priority from data-model.md)', () => {
     f.autostart.state = 'failed';
     expect(evaluateReadiness(f)).toMatchObject({ key: 'autostart', autostart: 'failed' });
     f.autostart.state = 'confirmed';
-    expect(evaluateReadiness(f).kind).toBe('ready');
+    expect(evaluateReadiness(f)?.kind).toBe('ready');
     f.autostart.state = 'ok';
-    expect(evaluateReadiness(f).kind).toBe('ready');
+    expect(evaluateReadiness(f)?.kind).toBe('ready');
   });
 
   it('autostart outranks overlay and volume', () => {
@@ -66,7 +66,7 @@ describe('evaluateReadiness (priority from data-model.md)', () => {
     f.volume = { level: 2, max: 7 }; // 28%
     expect(evaluateReadiness(f)).toEqual({ kind: 'open', key: 'volume', percent: 29 });
     f.volume = { level: 3, max: 7 }; // 43%
-    expect(evaluateReadiness(f).kind).toBe('ready');
+    expect(evaluateReadiness(f)?.kind).toBe('ready');
     f.volume = { level: 0, max: 7 };
     expect(evaluateReadiness(f)).toMatchObject({ key: 'volume', percent: 0 });
   });

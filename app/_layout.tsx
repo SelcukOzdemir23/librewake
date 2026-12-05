@@ -1,6 +1,6 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
-import { Stack } from 'expo-router';
+import { Stack, router, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -8,6 +8,8 @@ import { ThemeProvider, useTheme } from '@/src/shared/theme/useTheme';
 import { I18nProvider } from '@/src/shared/i18n';
 import { ErrorBoundary } from '@/src/shared/components/ErrorBoundary';
 import { useAlarmStore } from '@/src/features/alarm/store';
+import { AlarmCore } from '@/modules/alarm-core';
+import { needsOnboarding } from '@/src/features/onboarding/useOnboarding';
 
 SplashScreen.preventAutoHideAsync().catch(() => {
   // Already hidden (e.g. fast refresh); nothing to do.
@@ -34,9 +36,30 @@ function useAlarmSync() {
   }, []);
 }
 
+/**
+ * First launch goes to onboarding until it is completed or skipped (002 FR-001, FR-007).
+ * It never blocks: a skipped onboarding leaves home fully usable (FR-005).
+ */
+function useOnboardingRedirect() {
+  const segments = useSegments();
+  const checked = useRef(false);
+  useEffect(() => {
+    if (checked.current) return;
+    checked.current = true;
+    AlarmCore.getOnboarding()
+      .then((progress) => {
+        if (needsOnboarding(progress) && segments[0] !== 'onboarding') router.replace('/onboarding');
+      })
+      .catch(() => {
+        // Unknown progress: stay on home rather than trap the user.
+      });
+  }, [segments]);
+}
+
 function AppStack() {
   const { colors, scheme } = useTheme();
   useAlarmSync();
+  useOnboardingRedirect();
   useEffect(() => {
     // Fonts are embedded at build time, so there is nothing to wait for.
     SplashScreen.hideAsync().catch(() => undefined);
