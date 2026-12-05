@@ -130,7 +130,8 @@ export const AlarmCore = {
     return { level: state.readiness.volume.level, max };
   }),
   confirmAutostart: jest.fn(async (on: boolean) => {
-    if (on && state.readiness.autostart.state === 'unknown') state.readiness.autostart.state = 'confirmed';
+    if (on && state.readiness.autostart.state === 'unknown')
+      state.readiness.autostart.state = 'confirmed';
   }),
   getOnboarding: jest.fn(async () => (state.onboarding ? structuredClone(state.onboarding) : null)),
   saveOnboarding: jest.fn(async (progress: OnboardingProgress) => {

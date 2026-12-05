@@ -28,7 +28,11 @@ export function isStepSatisfied(key: StepKey, facts: ReadinessFacts): boolean {
       return !fact.applies || fact.granted;
     }
     case 'autostart':
-      return !facts.autostart.applies || facts.autostart.state === 'ok' || facts.autostart.state === 'confirmed';
+      return (
+        !facts.autostart.applies ||
+        facts.autostart.state === 'ok' ||
+        facts.autostart.state === 'confirmed'
+      );
     case 'volume':
       return facts.volume.max <= 0 || facts.volume.level >= LOW_VOLUME * facts.volume.max;
     case 'intro':

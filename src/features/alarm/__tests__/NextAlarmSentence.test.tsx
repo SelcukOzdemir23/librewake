@@ -21,7 +21,13 @@ const monday2340 = new Date(2026, 11, 7, 23, 40);
 
 async function show(alarms: Alarm[], now: Date, ring: RingState | null = null) {
   await renderWithProviders(
-    <NextAlarmSentence alarms={alarms} ring={ring} now={now} onEdit={jest.fn()} onAdd={jest.fn()} />,
+    <NextAlarmSentence
+      alarms={alarms}
+      ring={ring}
+      now={now}
+      onEdit={jest.fn()}
+      onAdd={jest.fn()}
+    />,
   );
   return screen.getByTestId('next-alarm');
 }
@@ -39,7 +45,9 @@ describe('NextAlarmSentence', () => {
 
   it('today: uses "in" for the remaining time', async () => {
     await show([alarm({ hour: 9, minute: 30 })], new Date(2026, 11, 7, 8, 0));
-    expect(screen.getByLabelText('Next alarm today at 09:30. Rings in 1 h 30 min.')).toBeOnTheScreen();
+    expect(
+      screen.getByLabelText('Next alarm today at 09:30. Rings in 1 h 30 min.'),
+    ).toBeOnTheScreen();
   });
 
   it('later in the week: names the weekday', async () => {

@@ -55,7 +55,12 @@ export function StepLayout({
       </View>
       <View style={styles.actions}>
         {quiet ? (
-          <Button variant="quiet" label={quiet.label} onPress={quiet.onPress} testID={quiet.testID} />
+          <Button
+            variant="quiet"
+            label={quiet.label}
+            onPress={quiet.onPress}
+            testID={quiet.testID}
+          />
         ) : null}
         {secondary ? (
           <Button

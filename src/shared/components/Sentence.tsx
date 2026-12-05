@@ -22,7 +22,14 @@ export interface SentenceProps {
   testID?: string;
 }
 
-function Slot({ text, a11yLabel, onPress, testID, variant, color }: SlotProps & {
+function Slot({
+  text,
+  a11yLabel,
+  onPress,
+  testID,
+  variant,
+  color,
+}: SlotProps & {
   variant: TypeVariant;
   color: SentenceProps['color'];
 }) {
@@ -53,7 +60,13 @@ function Slot({ text, a11yLabel, onPress, testID, variant, color }: SlotProps & 
  * A sentence from an i18n template. Words wrap like text; [[slots]] are underlined,
  * tappable buttons (DESIGN.md §5). Missing slots render nothing.
  */
-export function Sentence({ segments, slots, variant = 'sentenceL', color = 'ink', testID }: SentenceProps) {
+export function Sentence({
+  segments,
+  slots,
+  variant = 'sentenceL',
+  color = 'ink',
+  testID,
+}: SentenceProps) {
   const fullText = segments
     .map((s) => (s.kind === 'text' ? s.text : (slots[s.name]?.text ?? '')))
     .join('')
@@ -67,9 +80,7 @@ export function Sentence({ segments, slots, variant = 'sentenceL', color = 'ink'
       {segments.map((segment, i) => {
         if (segment.kind === 'slot') {
           const slot = slots[segment.name];
-          return slot ? (
-            <Slot key={`s${i}`} {...slot} variant={variant} color={color} />
-          ) : null;
+          return slot ? <Slot key={`s${i}`} {...slot} variant={variant} color={color} /> : null;
         }
         // Split into words so the sentence wraps naturally; keep trailing spaces on words.
         const words = segment.text.split(/(?<=\s)/);

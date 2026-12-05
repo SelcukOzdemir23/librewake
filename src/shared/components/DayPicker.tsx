@@ -2,12 +2,7 @@ import { StyleSheet, View } from 'react-native';
 import type { IsoWeekday } from '@/modules/alarm-core';
 import { useI18n, type MessageKey } from '@/src/shared/i18n';
 import { spacing } from '@/src/shared/theme/tokens';
-import {
-  ALL_DAYS,
-  WEEKDAYS,
-  WEEKEND,
-  dayPreset,
-} from '@/src/features/alarm/describe';
+import { ALL_DAYS, WEEKDAYS, WEEKEND, dayPreset } from '@/src/features/alarm/describe';
 import { Choice } from './Choice';
 
 export interface DayPickerProps {

@@ -48,7 +48,8 @@ function useOnboardingRedirect() {
     checked.current = true;
     AlarmCore.getOnboarding()
       .then((progress) => {
-        if (needsOnboarding(progress) && segments[0] !== 'onboarding') router.replace('/onboarding');
+        if (needsOnboarding(progress) && segments[0] !== 'onboarding')
+          router.replace('/onboarding');
       })
       .catch(() => {
         // Unknown progress: stay on home rather than trap the user.

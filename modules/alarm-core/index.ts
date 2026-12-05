@@ -86,8 +86,7 @@ export const AlarmCore = {
   stopRinging: () => call(() => native.stopRinging()),
   snooze: () => call(() => native.snooze()),
   getPermissions: () => call(() => native.getPermissions()),
-  openPermissionSettings: (key: PermissionKey) =>
-    call(() => native.openPermissionSettings(key)),
+  openPermissionSettings: (key: PermissionKey) => call(() => native.openPermissionSettings(key)),
   getReadiness: () => call(() => native.getReadiness()),
   openReadinessFix: (key: ReadinessKey) => call(() => native.openReadinessFix(key)),
   raiseAlarmVolume: () => call(() => native.raiseAlarmVolume()),

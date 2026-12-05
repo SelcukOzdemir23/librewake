@@ -44,7 +44,12 @@ describe('evaluateReadiness (priority from data-model.md)', () => {
   it('autostart: unknown and failed are open, ok and confirmed are not', () => {
     const f = fine();
     f.autostart = { applies: true, family: 'xiaomi', state: 'unknown' };
-    expect(evaluateReadiness(f)).toEqual({ kind: 'open', key: 'autostart', autostart: 'unknown', family: 'xiaomi' });
+    expect(evaluateReadiness(f)).toEqual({
+      kind: 'open',
+      key: 'autostart',
+      autostart: 'unknown',
+      family: 'xiaomi',
+    });
     f.autostart.state = 'failed';
     expect(evaluateReadiness(f)).toMatchObject({ key: 'autostart', autostart: 'failed' });
     f.autostart.state = 'confirmed';

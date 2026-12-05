@@ -35,7 +35,11 @@ export function TestStep({ silent, onFinish }: TestStepProps) {
       await AlarmCore.scheduleTest();
       setTest(await AlarmCore.getTest());
     } catch (e) {
-      setNote(e instanceof AlarmCoreError && e.code === 'TEST_BLOCKED' ? t('onboarding.test.blocked') : t('error.generic'));
+      setNote(
+        e instanceof AlarmCoreError && e.code === 'TEST_BLOCKED'
+          ? t('onboarding.test.blocked')
+          : t('error.generic'),
+      );
     }
   };
 
@@ -53,7 +57,11 @@ export function TestStep({ silent, onFinish }: TestStepProps) {
       <StepLayout
         title={t('onboarding.test.title')}
         body={t('onboarding.test.success')}
-        primary={{ label: t('onboarding.finish'), onPress: () => onFinish('done'), testID: 'test-finish' }}
+        primary={{
+          label: t('onboarding.finish'),
+          onPress: () => onFinish('done'),
+          testID: 'test-finish',
+        }}
       />
     );
   }
@@ -66,8 +74,16 @@ export function TestStep({ silent, onFinish }: TestStepProps) {
         title={t('onboarding.test.title')}
         body={t('onboarding.test.pending', { time, ...timeParams(at.getHours(), at.getMinutes()) })}
         note={silent ? t('onboarding.test.silent') : note}
-        secondary={{ label: t('onboarding.test.cancel'), onPress: () => void cancel(), testID: 'test-cancel' }}
-        quiet={{ label: t('onboarding.test.later'), onPress: () => onFinish('skipped'), testID: 'test-later' }}
+        secondary={{
+          label: t('onboarding.test.cancel'),
+          onPress: () => void cancel(),
+          testID: 'test-cancel',
+        }}
+        quiet={{
+          label: t('onboarding.test.later'),
+          onPress: () => onFinish('skipped'),
+          testID: 'test-later',
+        }}
       />
     );
   }
@@ -77,8 +93,16 @@ export function TestStep({ silent, onFinish }: TestStepProps) {
       title={t('onboarding.test.title')}
       body={t('onboarding.test.body')}
       note={note ?? (silent ? t('onboarding.test.silent') : null)}
-      primary={{ label: t('onboarding.test.action'), onPress: () => void start(), testID: 'test-start' }}
-      quiet={{ label: t('onboarding.test.later'), onPress: () => onFinish('skipped'), testID: 'test-later' }}
+      primary={{
+        label: t('onboarding.test.action'),
+        onPress: () => void start(),
+        testID: 'test-start',
+      }}
+      quiet={{
+        label: t('onboarding.test.later'),
+        onPress: () => onFinish('skipped'),
+        testID: 'test-later',
+      }}
     />
   );
 }

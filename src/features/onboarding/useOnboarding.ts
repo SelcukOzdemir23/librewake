@@ -6,7 +6,11 @@ import {
   type StepState,
 } from '@/modules/alarm-core';
 
-export const EMPTY_PROGRESS: OnboardingProgress = { status: 'not_started', steps: {}, updatedAt: 0 };
+export const EMPTY_PROGRESS: OnboardingProgress = {
+  status: 'not_started',
+  steps: {},
+  updatedAt: 0,
+};
 
 /** True while onboarding should still be shown on launch (FR-001, FR-007). */
 export function needsOnboarding(progress: OnboardingProgress | null): boolean {

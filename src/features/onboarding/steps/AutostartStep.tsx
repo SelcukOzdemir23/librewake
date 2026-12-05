@@ -55,17 +55,33 @@ export function AutostartStep({ family, onDone, onSkip }: AutostartStepProps) {
       note={note}
       primary={
         asked
-          ? { label: t('onboarding.autostart.yes'), onPress: () => void answer(true), testID: 'autostart-yes' }
-          : { label: t('onboarding.openSetting'), onPress: () => void open(), testID: 'step-action' }
+          ? {
+              label: t('onboarding.autostart.yes'),
+              onPress: () => void answer(true),
+              testID: 'autostart-yes',
+            }
+          : {
+              label: t('onboarding.openSetting'),
+              onPress: () => void open(),
+              testID: 'step-action',
+            }
       }
       secondary={
         asked
-          ? { label: t('onboarding.openSetting'), onPress: () => void open(), testID: 'autostart-reopen' }
+          ? {
+              label: t('onboarding.openSetting'),
+              onPress: () => void open(),
+              testID: 'autostart-reopen',
+            }
           : undefined
       }
       quiet={
         asked
-          ? { label: t('onboarding.autostart.no'), onPress: () => void answer(false), testID: 'autostart-no' }
+          ? {
+              label: t('onboarding.autostart.no'),
+              onPress: () => void answer(false),
+              testID: 'autostart-no',
+            }
           : { label: t('onboarding.skip'), onPress: onSkip, testID: 'step-skip' }
       }
     />

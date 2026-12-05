@@ -15,8 +15,8 @@ import { formatDuration } from '@/src/features/alarm/duration';
 import { useFlash } from '@/src/features/alarm/flash';
 import { useAlarmStore } from '@/src/features/alarm/store';
 import { useNow, useRingState } from '@/src/features/alarm/useRingState';
-import { PermissionNotice } from '@/src/features/permissions/PermissionNotice';
-import { usePermissions } from '@/src/features/permissions/usePermissions';
+import { ReadinessLine } from '@/src/features/readiness/ReadinessLine';
+import { useReadiness } from '@/src/features/readiness/useReadiness';
 
 const FLASH_MS = 6000;
 
@@ -47,12 +47,13 @@ export default function Home() {
   const remove = useAlarmStore((s) => s.remove);
   const ring = useRingState();
   const now = useNow();
-  const { missing } = usePermissions();
+  const { facts, refresh } = useReadiness();
   const [toDelete, setToDelete] = useState<Alarm | null>(null);
   const [error, setError] = useState(false);
 
   const atLimit = alarms.length >= MAX_ALARMS;
   const add = () => router.push('/alarm/new');
+  const openSetup = () => router.push({ pathname: '/onboarding', params: { mode: 'reopen' } });
   const edit = (id: string) => router.push({ pathname: '/alarm/[id]', params: { id } });
 
   const attempt = (action: Promise<unknown>) => {
@@ -62,7 +63,12 @@ export default function Home() {
 
   const header = (
     <View style={styles.header}>
-      <PermissionNotice missing={missing} />
+      <ReadinessLine
+        facts={facts}
+        now={now}
+        onRefresh={() => void refresh()}
+        onOpenSetup={openSetup}
+      />
       {alarms.length > 0 ? (
         <NextAlarmSentence alarms={alarms} ring={ring} now={now} onEdit={edit} onAdd={add} />
       ) : (
@@ -85,7 +91,9 @@ export default function Home() {
   );
 
   return (
-    <View style={[styles.screen, { backgroundColor: colors.bg, paddingTop: insets.top + spacing[6] }]}>
+    <View
+      style={[styles.screen, { backgroundColor: colors.bg, paddingTop: insets.top + spacing[6] }]}
+    >
       <FlatList
         data={loaded ? alarms : []}
         keyExtractor={(a) => a.id}
@@ -110,13 +118,16 @@ export default function Home() {
             {t('home.limit')}
           </Text>
         ) : null}
+        <Button variant="quiet" label={t('home.setup')} onPress={openSetup} testID="open-setup" />
         <Button label={t('home.add')} onPress={add} disabled={atLimit} testID="add-alarm" />
       </View>
 
       <BottomSheet
         visible={toDelete != null}
         title={
-          toDelete ? t('block.delete.title', { time: formatTime(toDelete.hour, toDelete.minute) }) : ''
+          toDelete
+            ? t('block.delete.title', { time: formatTime(toDelete.hour, toDelete.minute) })
+            : ''
         }
         doneLabel={t('block.delete.cancel')}
         onClose={() => setToDelete(null)}

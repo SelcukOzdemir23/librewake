@@ -1,10 +1,5 @@
 import { create } from 'zustand';
-import {
-  AlarmCore,
-  SNOOZE_DEFAULT,
-  type Alarm,
-  type SaveResult,
-} from '@/modules/alarm-core';
+import { AlarmCore, SNOOZE_DEFAULT, type Alarm, type SaveResult } from '@/modules/alarm-core';
 
 /**
  * In-memory cache over the native alarm core (research R2). Nothing is persisted here:
@@ -69,7 +64,11 @@ function uuidV4(): string {
 }
 
 /** Defaults for a new alarm: one-time, snooze 5 min, enabled (spec FR-001). */
-export function createAlarmDraft(hour: number, minute: number, now: () => number = Date.now): Alarm {
+export function createAlarmDraft(
+  hour: number,
+  minute: number,
+  now: () => number = Date.now,
+): Alarm {
   return {
     id: uuidV4(),
     hour,

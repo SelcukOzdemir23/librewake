@@ -100,15 +100,15 @@ export const en = {
 
   'permission.notifications':
     "Notifications are off, so I can't show the alarm when it rings. [[fix]]",
-  'permission.exactAlarms': "Exact alarms are off, so the alarm may ring late. [[fix]]",
+  'permission.exactAlarms': 'Exact alarms are off, so the alarm may ring late. [[fix]]',
   'permission.fullScreen':
     "Full-screen alarms are off, so I can't open over the lock screen. [[fix]]",
-  'permission.overlay':
-    'While you use the phone, the alarm can only appear as a banner. [[fix]]',
+  'permission.overlay': 'While you use the phone, the alarm can only appear as a banner. [[fix]]',
   'permission.fix': 'Fix it',
 
   'onboarding.intro.title': 'Welcome to LibreWake.',
-  'onboarding.intro.body': 'No ads, no account, no internet. Your alarms and settings stay on this phone.',
+  'onboarding.intro.body':
+    'No ads, no account, no internet. Your alarms and settings stay on this phone.',
   'onboarding.intro.action': "Let's set up this phone",
   'onboarding.skipAll': 'Skip for now',
   'onboarding.skip': 'Skip this step',
@@ -118,18 +118,23 @@ export const en = {
   'onboarding.notifications.title': 'Notifications, for the alarm screen',
   'onboarding.notifications.body': "Without them, I can't show the alarm when it rings.",
   'onboarding.notifications.action': 'Allow notifications',
-  'onboarding.notifications.denied': 'Notifications are blocked. In the settings that open, turn on "Show notifications".',
+  'onboarding.notifications.denied':
+    'Notifications are blocked. In the settings that open, turn on "Show notifications".',
   'onboarding.exactAlarms.title': 'To ring exactly on time',
   'onboarding.exactAlarms.body': 'Without this, Android may delay the alarm by minutes.',
   'onboarding.fullScreen.title': 'To open over the lock screen',
-  'onboarding.fullScreen.body': "Without this, the alarm can't open full screen over the lock screen, only as a notification.",
+  'onboarding.fullScreen.body':
+    "Without this, the alarm can't open full screen over the lock screen, only as a notification.",
   'onboarding.overlay.title': 'To come to the front while you use the phone',
-  'onboarding.overlay.body': 'Without this, while you use the phone the alarm only shows as a small banner.',
+  'onboarding.overlay.body':
+    'Without this, while you use the phone the alarm only shows as a small banner.',
   'onboarding.battery.title': 'To keep battery saving from stopping it',
-  'onboarding.battery.body': 'Battery saving can delay or stop the alarm. Exempt LibreWake and it rings on time.',
+  'onboarding.battery.body':
+    'Battery saving can delay or stop the alarm. Exempt LibreWake and it rings on time.',
   'onboarding.battery.action': 'Exempt LibreWake',
   'onboarding.autostart.title': 'Autostart on {maker} phones',
-  'onboarding.autostart.body': "{maker} ships with this off. While it's off, alarms can be lost after the phone restarts.",
+  'onboarding.autostart.body':
+    "{maker} ships with this off. While it's off, alarms can be lost after the phone restarts.",
   'onboarding.autostart.fallback': 'On the page that opens, find "Autostart" and turn it on.',
   'onboarding.autostart.question': 'Did you turn Autostart on?',
   'onboarding.autostart.yes': "Yes, it's on",
@@ -151,8 +156,10 @@ export const en = {
   'ready.suggestTest': 'Looks ready. Confirm it with a test alarm: [[fix]]',
   'ready.testAction': 'Test it',
   'ready.battery': 'Battery saving can delay your alarms. [[fix]]',
-  'ready.autostart.unknown': 'If {maker} Autostart is off, alarms can be lost after a restart. [[fix]]',
-  'ready.autostart.failed': "The last restart didn't wake LibreWake, so alarms may be lost. [[fix]]",
+  'ready.autostart.unknown':
+    'If {maker} Autostart is off, alarms can be lost after a restart. [[fix]]',
+  'ready.autostart.failed':
+    "The last restart didn't wake LibreWake, so alarms may be lost. [[fix]]",
   'ready.volume': 'Alarm volume is {percent}%, you may not hear it. [[fix]]',
   'ready.volumeAction': 'Raise to 70%',
   'home.setup': 'Set up this phone',

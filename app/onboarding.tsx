@@ -8,7 +8,11 @@ import { spacing } from '@/src/shared/theme/tokens';
 import { useTheme } from '@/src/shared/theme/useTheme';
 import { Button } from '@/src/shared/components/Button';
 import { Text } from '@/src/shared/components/Text';
-import { buildSteps, isStepSatisfied, type OnboardingMode } from '@/src/features/onboarding/buildSteps';
+import {
+  buildSteps,
+  isStepSatisfied,
+  type OnboardingMode,
+} from '@/src/features/onboarding/buildSteps';
 import { useOnboarding } from '@/src/features/onboarding/useOnboarding';
 import { AutostartStep } from '@/src/features/onboarding/steps/AutostartStep';
 import { PermissionStep } from '@/src/features/onboarding/steps/PermissionStep';
@@ -93,7 +97,9 @@ export default function Onboarding() {
   if (!key) {
     // Nothing left to set up (reopen with everything fine).
     return (
-      <View style={[styles.screen, { backgroundColor: colors.bg, paddingTop: insets.top + spacing[8] }]}>
+      <View
+        style={[styles.screen, { backgroundColor: colors.bg, paddingTop: insets.top + spacing[8] }]}
+      >
         <StepLayout
           title={t('ready.ok')}
           body={t('onboarding.intro.body')}
@@ -153,7 +159,12 @@ export default function Onboarding() {
         <Text variant="label" color="inkDim" testID="step-progress">
           {t('onboarding.progress', { current: index + 1, total: steps.length })}
         </Text>
-        <Button variant="quiet" label={t('onboarding.skipAll')} onPress={() => void skipAll()} testID="skip-all" />
+        <Button
+          variant="quiet"
+          label={t('onboarding.skipAll')}
+          onPress={() => void skipAll()}
+          testID="skip-all"
+        />
       </View>
       <View style={styles.body} key={key}>
         {body}

@@ -14,7 +14,11 @@ describe('Sentence', () => {
         segments={segments}
         slots={{
           time: { text: '07:00', a11yLabel: 'Change alarm time, now 07:00', onPress: onTime },
-          days: { text: 'on weekdays', a11yLabel: 'Change repeat days, now on weekdays', onPress: onDays },
+          days: {
+            text: 'on weekdays',
+            a11yLabel: 'Change repeat days, now on weekdays',
+            onPress: onDays,
+          },
         }}
       />,
     );
@@ -24,7 +28,9 @@ describe('Sentence', () => {
   it('renders slots as buttons that name the action and the current value', async () => {
     const { onTime, onDays } = await setup();
     await fireEvent.press(screen.getByRole('button', { name: 'Change alarm time, now 07:00' }));
-    await fireEvent.press(screen.getByRole('button', { name: 'Change repeat days, now on weekdays' }));
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Change repeat days, now on weekdays' }),
+    );
     expect(onTime).toHaveBeenCalledTimes(1);
     expect(onDays).toHaveBeenCalledTimes(1);
   });

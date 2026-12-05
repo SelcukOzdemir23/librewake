@@ -69,13 +69,7 @@ export const SNOOZE_DEFAULT = 5;
 // --- 002: readiness, onboarding, test alarm (specs/002-onboarding-readiness/contracts) ---
 
 export type ReadinessKey =
-  | 'notifications'
-  | 'exactAlarms'
-  | 'fullScreen'
-  | 'battery'
-  | 'autostart'
-  | 'overlay'
-  | 'volume';
+  'notifications' | 'exactAlarms' | 'fullScreen' | 'battery' | 'autostart' | 'overlay' | 'volume';
 
 export type AutostartState = 'ok' | 'confirmed' | 'unknown' | 'failed';
 export type TestState = 'none' | 'pending' | 'ringing' | 'succeeded' | 'cancelled';

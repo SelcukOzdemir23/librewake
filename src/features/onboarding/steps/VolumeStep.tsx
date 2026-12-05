@@ -35,7 +35,11 @@ export function VolumeStep({ percent, onDone, onSkip }: VolumeStepProps) {
       body={t('onboarding.volume.body', { percent })}
       note={failed ? t('error.generic') : null}
       noteTone="danger"
-      primary={{ label: t('onboarding.volume.action'), onPress: () => void raise(), testID: 'step-action' }}
+      primary={{
+        label: t('onboarding.volume.action'),
+        onPress: () => void raise(),
+        testID: 'step-action',
+      }}
       quiet={{ label: t('onboarding.skip'), onPress: onSkip, testID: 'step-skip' }}
     />
   );
