@@ -6,6 +6,8 @@ import { motion, radius, spacing, touchTarget } from '@/src/shared/theme/tokens'
 import { useTheme } from '@/src/shared/theme/useTheme';
 import { Text } from '@/src/shared/components/Text';
 import { Toggle } from '@/src/shared/components/Toggle';
+import { Glyph } from '@/src/shared/components/Glyph';
+import { describeMissionBlock, missionColor, missionGlyph } from '@/src/features/missions/missions';
 import { describeDays } from '../describe';
 
 export interface AlarmBlockProps {
@@ -69,8 +71,14 @@ export function AlarmBlock({
 
   const time = formatTime(alarm.hour, alarm.minute);
   const days = describeDays(i18n, alarm.repeatDays);
-  const detail = [days, alarm.label].filter(Boolean).join(' · ');
+  const missionText = describeMissionBlock(i18n, alarm.mission);
+  const detail = [days, missionText, alarm.label].filter(Boolean).join(' · ');
   const disabled = !alarm.enabled;
+  const mission = alarm.mission.type === 'none' ? null : alarm.mission.type;
+  // DESIGN.md §2: an enabled mission alarm is filled with its color, text in on-mission.
+  const filled = !disabled && mission != null;
+  const ink = filled ? 'onMission' : disabled ? 'inkDim' : 'ink';
+  const dim = filled ? 'onMissionDim' : 'inkDim';
 
   return (
     <View style={styles.wrap}>
@@ -91,28 +99,42 @@ export function AlarmBlock({
             styles.block,
             disabled
               ? [styles.disabled, { borderColor: colors.line, backgroundColor: colors.bg }]
-              : { backgroundColor: colors.surface, borderColor: colors.line },
+              : filled
+                ? { backgroundColor: colors[missionColor(mission)], borderColor: 'transparent' }
+                : { backgroundColor: colors.surface, borderColor: colors.line },
           ]}
         >
           <Pressable
             onPress={() => (open.current ? settle(false) : onEdit())}
             style={styles.main}
             accessibilityRole="button"
-            accessibilityLabel={t('block.a11y', { time, days, label: alarm.label })}
+            accessibilityLabel={t('block.a11y', {
+              time,
+              days: [days, missionText].filter(Boolean).join(', '),
+              label: alarm.label,
+            })}
             accessibilityActions={[{ name: 'delete', label: t('block.delete') }]}
             onAccessibilityAction={(e) => {
               if (e.nativeEvent.actionName === 'delete') onRequestDelete();
             }}
             testID={`alarm-${alarm.id}`}
           >
-            <Text variant="timeL" color={disabled ? 'inkDim' : 'ink'}>
-              {time}
-            </Text>
-            <Text variant="label" color="inkDim">
+            <View style={styles.timeRow}>
+              <Text variant="timeL" color={ink}>
+                {time}
+              </Text>
+              {mission ? (
+                <Glyph
+                  name={missionGlyph(mission)}
+                  color={filled ? colors.onMission : colors.inkDim}
+                />
+              ) : null}
+            </View>
+            <Text variant="label" color={dim}>
               {detail}
             </Text>
             {snoozedUntil != null ? (
-              <Text variant="label" color="ink">
+              <Text variant="label" color={ink}>
                 {t('block.snoozed', {
                   time: formatTime(
                     new Date(snoozedUntil).getHours(),
@@ -160,6 +182,11 @@ const styles = StyleSheet.create({
   },
   disabled: {
     borderStyle: 'dashed',
+  },
+  timeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing[2],
   },
   main: {
     flex: 1,

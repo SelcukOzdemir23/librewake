@@ -8,6 +8,7 @@ import { Text } from '@/src/shared/components/Text';
 import { formatDuration } from '@/src/features/alarm/duration';
 import { evaluateReadiness, makerName, type ReadinessItem } from './evaluate';
 import { requestNotifications } from './notifications';
+import { requestActivity } from '@/src/features/missions/activity';
 
 export interface ReadinessLineProps {
   facts: ReadinessFacts | null;
@@ -26,6 +27,8 @@ function sentenceFor(item: OpenItem): { key: MessageKey; params: Params; fix: Me
       return { key: 'ready.battery', params: {}, fix: 'permission.fix' };
     case 'lockScreen':
       return { key: 'ready.lockScreen', params: {}, fix: 'permission.fix' };
+    case 'activity':
+      return { key: 'ready.activity', params: {}, fix: 'permission.fix' };
     case 'autostart':
       return {
         key: item.autostart === 'failed' ? 'ready.autostart.failed' : 'ready.autostart.unknown',
@@ -118,6 +121,8 @@ export function ReadinessLine({ facts, now, onRefresh, onOpenSetup }: ReadinessL
         return;
       }
       if (item.key === 'notifications' && (await requestNotifications()) === 'granted') return;
+      // 003 FR-018: ask in place; after a permanent refusal open the app's settings.
+      if (item.key === 'activity' && (await requestActivity()) !== 'blocked') return;
       await AlarmCore.openReadinessFix(item.key);
     } catch {
       // Nothing could be opened; the line stays so the user still knows.

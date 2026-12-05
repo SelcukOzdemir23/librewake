@@ -78,5 +78,6 @@ export function createAlarmDraft(
     snoozeMinutes: SNOOZE_DEFAULT,
     enabled: true,
     createdAt: now(),
+    mission: { type: 'none' },
   };
 }

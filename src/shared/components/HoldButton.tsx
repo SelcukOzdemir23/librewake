@@ -9,6 +9,8 @@ export interface HoldButtonProps {
   accessibilityLabel: string;
   onComplete: () => void;
   durationMs?: number;
+  /** 'quiet' = the emergency stop on the ring screen (DESIGN.md §5): outline, ink-dim. */
+  variant?: 'primary' | 'quiet';
   testID?: string;
 }
 
@@ -21,8 +23,10 @@ export function HoldButton({
   accessibilityLabel,
   onComplete,
   durationMs = 1500,
+  variant = 'primary',
   testID,
 }: HoldButtonProps) {
+  const quiet = variant === 'quiet';
   const { colors, reduceMotion } = useTheme();
   const progress = useRef(new Animated.Value(0)).current;
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -76,13 +80,22 @@ export function HoldButton({
       onAccessibilityAction={(e) => {
         if (e.nativeEvent.actionName === 'activate') complete();
       }}
-      style={[styles.button, { backgroundColor: colors.ink }]}
+      style={[
+        styles.button,
+        quiet ? [styles.quiet, { borderColor: colors.line }] : { backgroundColor: colors.ink },
+      ]}
     >
       <Animated.View
-        style={[styles.fill, { backgroundColor: colors.inkDim, transform: [{ scaleX: progress }] }]}
+        style={[
+          styles.fill,
+          {
+            backgroundColor: quiet ? colors.line : colors.inkDim,
+            transform: [{ scaleX: progress }],
+          },
+        ]}
       />
       <View style={styles.labelWrap} pointerEvents="none">
-        <Text variant="title" color="bg" align="center">
+        <Text variant={quiet ? 'label' : 'title'} color={quiet ? 'inkDim' : 'bg'} align="center">
           {label}
         </Text>
       </View>
@@ -96,6 +109,10 @@ const styles = StyleSheet.create({
     borderRadius: radius.button,
     overflow: 'hidden',
     justifyContent: 'center',
+  },
+  quiet: {
+    minHeight: 48,
+    borderWidth: 1,
   },
   fill: {
     ...StyleSheet.absoluteFill,

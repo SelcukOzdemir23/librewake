@@ -13,4 +13,11 @@
   <string name="locked_hold">Durdurmak için basılı tut</string>
   <string name="locked_hold_a11y">Alarmı durdur. İki kez dokun ve basılı tut.</string>
   <string name="locked_snooze">%1$d dk ertele</string>
+  <string name="locked_emergency">Acil durdurmak için basılı tut</string>
+  <string name="locked_emergency_a11y">Acil durdur. İki kez dokun ve basılı tut.</string>
+  <string name="locked_step">%1$d adım at. Şu ana kadar %2$d.</string>
+  <string name="locked_light">Işığı aç ve telefonu odaya doğru tut.</string>
+  <string name="locked_light_bright">Yeterince aydınlık. Öyle tut.</string>
+  <string name="locked_math">Soruları çözmek için telefonun kilidini aç.</string>
+  <string name="locked_sensor_missing">Bu görev şu an bu telefonda çalışamıyor.</string>
 </resources>

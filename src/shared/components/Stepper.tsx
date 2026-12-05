@@ -12,7 +12,7 @@ export interface SnoozeStepperProps {
   onChange: (value: number | null) => void;
 }
 
-function StepButton({
+export function StepButton({
   sign,
   label,
   disabled,

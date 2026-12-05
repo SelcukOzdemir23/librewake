@@ -1,91 +1,67 @@
-import { generateQuestion, generateQuestions } from '../questions';
+import { generateQuestion, nextQuestion, type Difficulty, type Question } from '../questions';
 
-describe('Math Questions Generator', () => {
-  describe('generateQuestion', () => {
-    it('should generate a positive integer answer for easy difficulty', () => {
-      const q = generateQuestion('easy');
-      expect(q.answer).toBeGreaterThan(0);
-      expect(Number.isInteger(q.answer)).toBe(true);
-      expect(['+', '-', '×']).toContain(q.op);
-    });
+/** Parses the display text back into numbers, so the property test checks the real output. */
+function evaluate(q: Question): number {
+  const easy = /^(\d+) ([+−]) (\d+)$/.exec(q.text);
+  if (easy) {
+    const [a, b] = [Number(easy[1]), Number(easy[3])];
+    return easy[2] === '+' ? a + b : a - b;
+  }
+  const medium = /^(\d+) × (\d+) \+ (\d+)$/.exec(q.text);
+  if (medium) return Number(medium[1]) * Number(medium[2]) + Number(medium[3]);
+  const hard = /^(\d+) × (\d+)$/.exec(q.text);
+  if (hard) return Number(hard[1]) * Number(hard[2]);
+  throw new Error(`unexpected text ${q.text}`);
+}
 
-    it('should generate a positive integer answer for medium difficulty', () => {
-      const q = generateQuestion('medium');
-      expect(q.answer).toBeGreaterThan(0);
-      expect(Number.isInteger(q.answer)).toBe(true);
-    });
+const RANGES: Record<Difficulty, RegExp> = {
+  easy: /^[1-9]\d [+−] [1-9]\d$/,
+  medium: /^[1-9]\d × [2-9] \+ [1-9]\d?$/,
+  hard: /^[1-9]\d × [1-9]\d$/,
+};
 
-    it('should generate a positive integer answer for hard difficulty', () => {
-      const q = generateQuestion('hard');
-      expect(q.answer).toBeGreaterThan(0);
-      expect(Number.isInteger(q.answer)).toBe(true);
-    });
-
-    it('should have valid text representation', () => {
-      const q = generateQuestion('easy');
-      expect(q.text).toBeTruthy();
-      expect(q.text).toContain(' ');
-    });
-
-    it('should produce different questions on multiple calls', () => {
-      const q1 = generateQuestion('easy');
-      const q2 = generateQuestion('easy');
-      // At least one of text or answer should be different
-      expect(q1.answer === q2.answer && q1.text === q2.text).toBe(false);
-    });
-
-    it('should generate correct answer (easy: addition)', () => {
-      // Force specific values by calling multiple times and checking
-      for (let i = 0; i < 50; i++) {
-        const q = generateQuestion('easy');
-        if (q.op === '+') {
-          expect(q.answer).toBe(q.a + q.b);
-          return;
-        }
-      }
-    });
-
-    it('should generate correct answer (easy: subtraction)', () => {
-      for (let i = 0; i < 50; i++) {
-        const q = generateQuestion('easy');
-        if (q.op === '-') {
-          expect(q.answer).toBe(Math.abs(q.a - q.b));
-          return;
-        }
-      }
-    });
-
-    it('should generate correct answer (medium: multiplication)', () => {
-      for (let i = 0; i < 50; i++) {
-        const q = generateQuestion('medium');
-        if (q.op === '×') {
-          expect(q.answer).toBe(q.a * q.b);
-          return;
-        }
-      }
-    });
-
-    it('should not exceed reasonable number range', () => {
-      for (let i = 0; i < 30; i++) {
-        const q = generateQuestion('hard');
-        expect(q.answer).toBeLessThan(20000);
+describe('math problems (FR-010, SC-003)', () => {
+  it.each<Difficulty>(['easy', 'medium', 'hard'])(
+    '%s: 10,000 problems, all whole, positive, in range and correct',
+    (difficulty) => {
+      for (let i = 0; i < 10_000; i++) {
+        const q = generateQuestion(difficulty);
+        expect(Number.isInteger(q.answer)).toBe(true);
         expect(q.answer).toBeGreaterThan(0);
+        expect(evaluate(q)).toBe(q.answer);
+        expect(q.text).toMatch(RANGES[difficulty]);
       }
-    });
+    },
+  );
+
+  it('hard is two-digit × two-digit, both at least 11', () => {
+    for (let i = 0; i < 2_000; i++) {
+      const [a, b] = generateQuestion('hard').text.split(' × ').map(Number);
+      expect(a).toBeGreaterThanOrEqual(11);
+      expect(b).toBeGreaterThanOrEqual(11);
+      expect(a).toBeLessThanOrEqual(99);
+      expect(b).toBeLessThanOrEqual(99);
+    }
   });
 
-  describe('generateQuestions', () => {
-    it('should generate specified number of questions', () => {
-      const questions = generateQuestions('medium', 3);
-      expect(questions).toHaveLength(3);
-    });
+  it('easy subtraction with equal operands still has a positive answer', () => {
+    // a = b = 10, then pick subtraction.
+    const values = [0, 0, 0.9];
+    const q = generateQuestion('easy', () => values.shift() ?? 0);
+    expect(q.text).toBe('11 − 10');
+    expect(q.answer).toBe(1);
+  });
 
-    it('should generate 5 questions with valid answers', () => {
-      const questions = generateQuestions('easy', 5);
-      questions.forEach((q) => {
-        expect(q.answer).toBeGreaterThan(0);
-        expect(Number.isInteger(q.answer)).toBe(true);
-      });
-    });
+  it('edges of the random range stay inside each level', () => {
+    expect(generateQuestion('medium', () => 0).text).toBe('10 × 2 + 1');
+    expect(generateQuestion('medium', () => 0.9999).text).toBe('99 × 9 + 99');
+    expect(generateQuestion('hard', () => 0).text).toBe('11 × 11');
+  });
+
+  it('the next problem differs from the previous one', () => {
+    const first = generateQuestion('hard');
+    for (let i = 0; i < 200; i++) {
+      expect(nextQuestion('hard', first).text).not.toBe(first.text);
+    }
   });
 });

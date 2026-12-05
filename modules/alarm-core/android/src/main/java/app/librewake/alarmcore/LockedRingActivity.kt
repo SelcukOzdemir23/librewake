@@ -20,12 +20,27 @@ import android.widget.TextView
  * Native ring screen used before the first unlock after a reboot (research R6, Direct
  * Boot), when the React runtime may not be able to start. Same behavior as the React
  * screen: time, label, 1.5 s hold-to-stop, snooze if available. Colors from token resources.
+ *
+ * 003 (research R6): sensor missions show their progress as text and offer the hold only as
+ * the emergency stop once it is available. Math has no native number pad, so before the
+ * first unlock it offers only the emergency stop.
  */
 class LockedRingActivity : Activity() {
   private val handler = Handler(Looper.getMainLooper())
   private lateinit var engine: AlarmEngine
   private lateinit var fill: View
   private var holdStart = 0L
+  private var missionText: TextView? = null
+  private var holdButton: View? = null
+
+  private val missionRefresh =
+    object : Runnable {
+      override fun run() {
+        val state = engine.ringState() ?: return finish()
+        updateMission(state)
+        handler.postDelayed(this, REFRESH_MS)
+      }
+    }
 
   private val holdTick =
     object : Runnable {
@@ -48,6 +63,26 @@ class LockedRingActivity : Activity() {
     }
     RingUi.register(this)
     setContentView(buildView(state))
+    if (!state.alarm.mission.isNone) {
+      updateMission(state)
+      handler.postDelayed(missionRefresh, REFRESH_MS)
+    }
+  }
+
+  private fun updateMission(state: RingState) {
+    val mission = state.alarm.mission
+    val progress = (state.mission?.get("progress") as? Int) ?: 0
+    val sensorOk = state.mission?.get("sensorAvailable") as? Boolean ?: true
+    missionText?.text =
+      when {
+        mission.usesSensor && !sensorOk -> getString(R.string.locked_sensor_missing)
+        mission is Mission.Step -> getString(R.string.locked_step, mission.steps, progress)
+        mission == Mission.Light && progress > 0 -> getString(R.string.locked_light_bright)
+        mission == Mission.Light -> getString(R.string.locked_light)
+        else -> getString(R.string.locked_math)
+      }
+    val holdAllowed = mission.isNone || mission is Mission.Math || state.emergencyAvailable
+    holdButton?.visibility = if (holdAllowed) View.VISIBLE else View.GONE
   }
 
   override fun onDestroy() {
@@ -99,6 +134,17 @@ class LockedRingActivity : Activity() {
         }
       )
     }
+    if (!state.alarm.mission.isNone) {
+      missionText =
+        TextView(this).apply {
+          typeface = font("Archivo-SemiCondensed-SemiBold")
+          setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f)
+          setTextColor(color(R.color.lw_ink))
+          accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+          setPadding(0, dp(24f).toInt(), 0, 0)
+        }
+      root.addView(missionText)
+    }
     root.addView(View(this), LinearLayout.LayoutParams(0, 0, 1f))
 
     val minutes = state.alarm.snoozeMinutes
@@ -122,12 +168,14 @@ class LockedRingActivity : Activity() {
       )
     }
 
-    root.addView(buildHoldButton(), LinearLayout.LayoutParams(-1, dp(64f).toInt()))
+    val emergency = !state.alarm.mission.isNone
+    holdButton = buildHoldButton(emergency)
+    root.addView(holdButton, LinearLayout.LayoutParams(-1, dp(64f).toInt()))
     return root
   }
 
   @SuppressLint("ClickableViewAccessibility")
-  private fun buildHoldButton(): View {
+  private fun buildHoldButton(emergency: Boolean): View {
     val radius = dp(12f)
     val button =
       object : FrameLayout(this) {
@@ -144,7 +192,8 @@ class LockedRingActivity : Activity() {
         setColor(color(R.color.lw_ink))
       }
     button.clipToOutline = true
-    button.contentDescription = getString(R.string.locked_hold_a11y)
+    button.contentDescription =
+      getString(if (emergency) R.string.locked_emergency_a11y else R.string.locked_hold_a11y)
     button.accessibilityDelegate =
       object : View.AccessibilityDelegate() {
         override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
@@ -162,7 +211,7 @@ class LockedRingActivity : Activity() {
     button.addView(fill, FrameLayout.LayoutParams(-1, -1))
     button.addView(
       TextView(this).apply {
-        text = getString(R.string.locked_hold)
+        text = getString(if (emergency) R.string.locked_emergency else R.string.locked_hold)
         typeface = font("Archivo-SemiBold")
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
         setTextColor(color(R.color.lw_bg))
@@ -209,5 +258,6 @@ class LockedRingActivity : Activity() {
   companion object {
     private const val HOLD_MS = 1_500L
     private const val FRAME_MS = 16L
+    private const val REFRESH_MS = 500L
   }
 }

@@ -3,6 +3,43 @@
 /** ISO weekday: 1 = Monday … 7 = Sunday. */
 export type IsoWeekday = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
+// --- 003: missions (specs/003-wake-missions/data-model.md) ---
+
+export type MathDifficulty = 'easy' | 'medium' | 'hard';
+
+export type Mission =
+  | { type: 'none' }
+  | { type: 'light' }
+  | { type: 'math'; difficulty: MathDifficulty; count: number }
+  | { type: 'step'; steps: number };
+
+export type MissionType = Mission['type'];
+
+export const MATH_COUNT_MIN = 1;
+export const MATH_COUNT_MAX = 5;
+export const STEPS_MIN = 10;
+export const STEPS_MAX = 100;
+export const STEPS_STEP = 5;
+export const LIGHT_LUX = 60;
+export const LIGHT_HOLD_MS = 3000;
+
+/** Live progress of the ringing alarm's mission (data-model.md RingState.mission). */
+export interface MissionProgress {
+  type: Exclude<MissionType, 'none'>;
+  /** count (math), steps (step) or 3000 ms (light). */
+  target: number;
+  /** Native progress for sensor missions; math progress lives in the ring screen. */
+  progress: number;
+  lux?: number | null;
+  difficulty?: MathDifficulty;
+  sensorAvailable: boolean;
+}
+
+export interface MissionSupport {
+  light: boolean;
+  step: boolean;
+}
+
 export interface Alarm {
   id: string;
   hour: number;
@@ -16,6 +53,8 @@ export interface Alarm {
   enabled: boolean;
   /** Epoch ms, set once on create. */
   createdAt: number;
+  /** 003: how the alarm is turned off. */
+  mission: Mission;
 }
 
 export type OccurrenceState = 'scheduled' | 'ringing' | 'snoozed' | 'stopped' | 'missed';
@@ -39,6 +78,10 @@ export interface RingState {
   snoozeUntil: number | null;
   /** 002: a test alarm rides the real ring path. */
   isTest: boolean;
+  /** 003: null for an alarm without a mission. */
+  mission: MissionProgress | null;
+  /** 003 interim emergency path: the hold control shows as "Emergency stop". */
+  emergencyAvailable: boolean;
 }
 
 export interface SaveResult {
@@ -58,7 +101,8 @@ export type AlarmCoreErrorCode =
   | 'STORAGE_FAILED'
   | 'SCHEDULE_FAILED'
   | 'VOLUME_FAILED'
-  | 'TEST_BLOCKED';
+  | 'TEST_BLOCKED'
+  | 'MISSION_REQUIRED';
 
 export const MAX_ALARMS = 50;
 export const MAX_LABEL_LENGTH = 40;
@@ -70,6 +114,7 @@ export const SNOOZE_DEFAULT = 5;
 
 export type ReadinessKey =
   | 'notifications'
+  | 'activity'
   | 'exactAlarms'
   | 'fullScreen'
   | 'battery'
@@ -88,6 +133,8 @@ export interface GrantFact {
 
 export interface ReadinessFacts {
   notifications: GrantFact;
+  /** 003 FR-018: physical activity, when an enabled alarm uses Step. */
+  activity: GrantFact;
   exactAlarms: GrantFact;
   fullScreen: GrantFact;
   battery: GrantFact;
