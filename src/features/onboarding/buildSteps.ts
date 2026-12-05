@@ -11,6 +11,7 @@ export const STEP_ORDER: StepKey[] = [
   'fullScreen',
   'battery',
   'autostart',
+  'lockScreen',
   'overlay',
   'volume',
   'test',
@@ -23,6 +24,7 @@ export function isStepSatisfied(key: StepKey, facts: ReadinessFacts): boolean {
     case 'exactAlarms':
     case 'fullScreen':
     case 'battery':
+    case 'lockScreen':
     case 'overlay': {
       const fact = facts[key];
       return !fact.applies || fact.granted;
@@ -44,8 +46,8 @@ export function isStepSatisfied(key: StepKey, facts: ReadinessFacts): boolean {
 /**
  * The steps to show, computed once when onboarding opens (002 research R8).
  * First run: intro plus every open item plus the test, minus steps already done or skipped
- * in this run (resume, FR-006). Reopen: every item still open, the test only if none ever
- * succeeded.
+ * in this run (resume, FR-006). Reopen: every item still open, always ending with the
+ * test step (it reads "This phone is ready" when nothing else is open).
  */
 export function buildSteps(
   facts: ReadinessFacts,
@@ -55,7 +57,7 @@ export function buildSteps(
   return STEP_ORDER.filter((key) => {
     if (mode === 'reopen') {
       if (key === 'intro') return false;
-      if (key === 'test') return facts.test.lastSuccessAt == null;
+      if (key === 'test') return true;
       return !isStepSatisfied(key, facts);
     }
     const state = progress?.steps[key];

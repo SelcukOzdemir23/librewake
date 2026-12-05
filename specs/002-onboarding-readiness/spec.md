@@ -17,6 +17,11 @@
 - Q: How insistent is the onboarding test alarm? → A: Offered as the main action of the last step, with a quiet "Not now". If no test ever succeeded, the readiness line gently suggests one once everything else is fine.
 - Q: What does fixing a low alarm volume do? → A: Only when the user taps the fix, the app raises the alarm volume to 70%. It never changes the volume by itself.
 
+### Session 2026-12-05 (device findings, POCO C40 / MIUI 13)
+
+- Q: A fresh MIUI install showed no ring screen on the lock screen, only sound. Is that in scope? → A: Yes. MIUI's own "Show on lock screen" and "Display pop-up windows while running in the background" switches are off by default. Their state is readable, so they are a readiness item and an onboarding step on Xiaomi phones.
+- Q: The onboarding test was cancelled 5 s before it rang because the waiting screen looked stuck. → A: The waiting screen counts down the seconds, and home says when a pending test will ring instead of suggesting a test.
+- Q: Right after a restart, the alarm broadcast was delivered 18 s late (it queued behind boot broadcasts). → A: The alarm broadcast is sent on the foreground broadcast queue.
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A first launch that sets the phone up for alarms (Priority: P1)
@@ -146,6 +151,7 @@ A user who skipped onboarding, or changed phones, can open it again from home an
   5. manufacturer autostart (where known)
   6. display over other apps
   7. alarm volume
+  8. manufacturer lock-screen and background pop-up display (Xiaomi), where readable
 - **FR-011**: The app MUST detect that the phone restarted without the app being woken by the restart. It MUST then treat manufacturer autostart as not working, whatever the user confirmed earlier, until a later restart does wake the app.
 
 **Test alarm**
@@ -202,8 +208,9 @@ A user who skipped onboarding, or changed phones, can open it again from home an
   3. full-screen alarms
   4. battery optimization
   5. manufacturer autostart
-  6. display over other apps
-  7. alarm volume
+  6. MIUI lock-screen and background pop-up display (Xiaomi only)
+  7. display over other apps
+  8. alarm volume
 - **Manufacturer coverage**: v1 requires Xiaomi, Redmi and POCO (MIUI and HyperOS), the verified case. Other manufacturers (Samsung, Huawei, OPPO, Vivo, OnePlus) are added where their settings screen can be opened reliably. Otherwise they get only the generic battery step. The list can grow in a later version without spec changes.
 - **Test alarm timing**: the test rings 60 seconds after it is started. Snooze is off for test alarms.
 - **Restart detection**: this is the only reliable way to tell whether autostart works when the setting itself cannot be read. A false "not working" is only possible right after an update or a first install, and the app handles those as normal starts.

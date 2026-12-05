@@ -135,6 +135,7 @@ export default function Onboarding() {
     case 'test':
       body = (
         <TestStep
+          allSet={mode === 'reopen' && steps.length === 1}
           silent={(facts?.volume.level ?? 1) === 0}
           onFinish={(result) => void advance('test', result === 'done' ? 'done' : 'skipped')}
         />

@@ -6,7 +6,7 @@ import { StepLayout } from './StepLayout';
 
 export type PermissionStepKey = Extract<
   ReadinessKey,
-  'notifications' | 'exactAlarms' | 'fullScreen' | 'overlay' | 'battery'
+  'notifications' | 'exactAlarms' | 'fullScreen' | 'overlay' | 'battery' | 'lockScreen'
 >;
 
 export interface PermissionStepProps {
@@ -22,6 +22,7 @@ const ACTION: Record<PermissionStepKey, MessageKey> = {
   fullScreen: 'onboarding.openSetting',
   overlay: 'onboarding.openSetting',
   battery: 'onboarding.battery.action',
+  lockScreen: 'onboarding.openSetting',
 };
 
 /**

@@ -36,4 +36,13 @@ class ManufacturersTest {
     assertTrue(p.autostart.isNotEmpty())
     assertTrue(p.battery.isNotEmpty())
   }
+
+  @Test
+  fun xiaomiChecksLockScreenAndBackgroundPopupOps() {
+    val p = Manufacturers.match("Xiaomi", "POCO")!!
+    assertTrue(p.otherPermissions.isNotEmpty())
+    assertEquals(listOf(10020, 10021), p.ringScreenOps)
+    // Other families declare no ops, so the lock-screen item does not apply to them.
+    assertTrue(Manufacturers.match("vivo", "vivo")!!.ringScreenOps.isEmpty())
+  }
 }

@@ -8,8 +8,9 @@ const fine = (): ReadinessFacts => ({
   battery: { applies: true, granted: true },
   overlay: { applies: true, granted: true },
   autostart: { applies: false, family: null, state: 'unknown' },
+  lockScreen: { applies: false, granted: true },
   volume: { level: 7, max: 7 },
-  test: { lastSuccessAt: 1000, state: 'succeeded' },
+  test: { lastSuccessAt: 1000, state: 'succeeded', at: null },
 });
 
 describe('evaluateReadiness (priority from data-model.md)', () => {
@@ -19,7 +20,7 @@ describe('evaluateReadiness (priority from data-model.md)', () => {
 
   it('suggests a test when everything is fine but no test ever succeeded', () => {
     const f = fine();
-    f.test = { lastSuccessAt: null, state: 'none' };
+    f.test = { lastSuccessAt: null, state: 'none', at: null };
     expect(evaluateReadiness(f)).toEqual({ kind: 'suggestTest' });
   });
 
@@ -74,6 +75,21 @@ describe('evaluateReadiness (priority from data-model.md)', () => {
     expect(evaluateReadiness(f)?.kind).toBe('ready');
     f.volume = { level: 0, max: 7 };
     expect(evaluateReadiness(f)).toMatchObject({ key: 'volume', percent: 0 });
+  });
+
+  it('MIUI lock screen: open when readable and off, after autostart (T033)', () => {
+    const f = fine();
+    f.lockScreen = { applies: true, granted: false };
+    f.overlay.granted = false;
+    expect(evaluateReadiness(f)).toMatchObject({ kind: 'open', key: 'lockScreen' });
+    f.lockScreen.applies = false;
+    expect(evaluateReadiness(f)).toMatchObject({ kind: 'open', key: 'overlay' });
+  });
+
+  it('a pending test is reported instead of a test suggestion (T035)', () => {
+    const f = fine();
+    f.test = { lastSuccessAt: null, state: 'pending', at: 99 };
+    expect(evaluateReadiness(f)).toEqual({ kind: 'testPending', at: 99 });
   });
 
   it('unknown facts mean no claim at all (FR-020)', () => {

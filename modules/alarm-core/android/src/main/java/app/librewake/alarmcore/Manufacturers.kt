@@ -15,9 +15,16 @@ data class ManufacturerProfile(
   val matches: List<String>,
   val autostart: List<Screen>,
   val battery: List<Screen>,
+  /** MIUI "Other permissions": show on lock screen, background pop-ups (002 T033). */
+  val otherPermissions: List<Screen> = emptyList(),
+  /** Manufacturer app-op codes that must be allowed for the ring screen to show. */
+  val ringScreenOps: List<Int> = emptyList(),
 )
 
 object Manufacturers {
+  const val MIUI_OP_SHOW_WHEN_LOCKED = 10020
+  const val MIUI_OP_BACKGROUND_START = 10021
+
   private const val PKG = "\$PKG"
   private const val LABEL = "\$LABEL"
 
@@ -42,6 +49,16 @@ object Manufacturers {
               mapOf("package_name" to PKG, "package_label" to LABEL),
             )
           ),
+        otherPermissions =
+          listOf(
+            Screen(
+              "com.miui.securitycenter",
+              "com.miui.permcenter.permissions.PermissionsEditorActivity",
+              mapOf("extra_pkgname" to PKG),
+            )
+          ),
+        // 10020 show on lock screen, 10021 start activities from background (verified on MIUI 13).
+        ringScreenOps = listOf(MIUI_OP_SHOW_WHEN_LOCKED, MIUI_OP_BACKGROUND_START),
       ),
       ManufacturerProfile(
         family = "huawei",

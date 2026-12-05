@@ -24,6 +24,8 @@ function sentenceFor(item: OpenItem): { key: MessageKey; params: Params; fix: Me
   switch (item.key) {
     case 'battery':
       return { key: 'ready.battery', params: {}, fix: 'permission.fix' };
+    case 'lockScreen':
+      return { key: 'ready.lockScreen', params: {}, fix: 'permission.fix' };
     case 'autostart':
       return {
         key: item.autostart === 'failed' ? 'ready.autostart.failed' : 'ready.autostart.unknown',
@@ -81,6 +83,21 @@ export function ReadinessLine({ facts, now, onRefresh, onOpenSetup }: ReadinessL
             },
           }}
         />
+      </View>
+    );
+  }
+
+  if (item.kind === 'testPending') {
+    const at = new Date(item.at);
+    const text = t('ready.testPending', {
+      time: i18n.formatTime(at.getHours(), at.getMinutes()),
+      ...i18n.timeParams(at.getHours(), at.getMinutes()),
+    });
+    return (
+      <View style={styles.ready} testID="readiness-line" accessible accessibilityLabel={text}>
+        <Text variant="label" color="inkDim" style={styles.readyText}>
+          {text}
+        </Text>
       </View>
     );
   }

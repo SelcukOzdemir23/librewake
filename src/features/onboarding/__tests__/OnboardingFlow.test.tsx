@@ -70,6 +70,17 @@ describe('Onboarding, first run (US1)', () => {
     expect(await screen.findByText('Notifications, for the alarm screen')).toBeOnTheScreen();
   });
 
+  it('the waiting test screen counts down (T035)', async () => {
+    fakeAlarmCore.setOnboarding({
+      status: 'in_progress',
+      steps: { intro: 'done', notifications: 'skipped' },
+      updatedAt: 1,
+    });
+    await renderWithProviders(<Onboarding />);
+    await fireEvent.press(await screen.findByTestId('test-start'));
+    expect(await screen.findByText(/Rings in \d+ s\. Lock the phone and wait\./)).toBeOnTheScreen();
+  });
+
   it('starts a test alarm from the last step (FR-012)', async () => {
     fakeAlarmCore.setOnboarding({
       status: 'in_progress',
@@ -131,8 +142,22 @@ describe('Reopen (US5)', () => {
     });
     await renderWithProviders(<Onboarding />);
     expect(await screen.findByText('Notifications, for the alarm screen')).toBeOnTheScreen();
-    expect(screen.getByTestId('step-progress')).toHaveTextContent('Step 1 of 1');
+    expect(screen.getByTestId('step-progress')).toHaveTextContent('Step 1 of 2');
     await fireEvent.press(screen.getByTestId('step-skip'));
+    expect(await screen.findByText('One last thing: try it.')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId('test-later'));
     expect(lastSaved()).toMatchObject({ status: 'completed' });
+  });
+
+  it('with nothing left to fix, says the phone is ready and offers a test (T034)', async () => {
+    (useLocalSearchParams as jest.Mock).mockReturnValue({ mode: 'reopen' });
+    fakeAlarmCore.setOnboarding({ status: 'completed', steps: { intro: 'done' }, updatedAt: 1 });
+    fakeAlarmCore.setReadiness((f) => {
+      f.notifications.granted = true;
+      f.test.lastSuccessAt = 5;
+    });
+    await renderWithProviders(<Onboarding />);
+    expect(await screen.findByText('This phone is ready.')).toBeOnTheScreen();
+    expect(screen.getByTestId('test-start')).toBeOnTheScreen();
   });
 });

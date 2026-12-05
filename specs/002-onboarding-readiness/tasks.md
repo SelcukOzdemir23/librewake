@@ -81,6 +81,14 @@ US5 reopen onboarding.
 - [X] T027 [US5] Add a quiet "Set up this phone" link on home that opens `/onboarding` in reopen mode: only open steps show, and the status stays as it was.
 - [X] T028 [US5] Extend `OnboardingFlow.test.tsx` to cover reopen.
 
+## Phase 7b: Device findings, 2026-12-05 (POCO C40)
+
+- [X] T032 Send the alarm trigger broadcast with `FLAG_RECEIVER_FOREGROUND` in `Scheduler.kt`. After a restart it was delivered 18 s late, queued behind boot broadcasts.
+- [X] T033 Add a Xiaomi `lockScreen` readiness fact in `Readiness.kt`. It reads MIUI ops 10020 (show on lock screen) and 10021 (background pop-ups) through `AppOpsManager.checkOpNoThrow` via reflection; if they cannot be read, the item does not apply. The fix opens `com.miui.securitycenter/...PermissionsEditorActivity` with `extra_pkgname`, or falls back to app details. Add it to the types, the JS fake, `evaluate.ts`, `buildSteps.ts`, an onboarding step, the readiness line, and TR/EN copy, with tests.
+- [X] T034 Reopen onboarding always ends with the test step. When nothing else is open, that step reads "This phone is ready" with an optional test, which replaces the broken fallback screen.
+- [X] T035 The test pending screen counts down the seconds. A pending test shows on home as "test rings at …" instead of the test suggestion; `test.at` is added to the readiness facts.
+- [X] T036 Keep a Turkish suffix glued to its slot ("12:12'de"): a slot and the word that follows it with no space must never wrap apart.
+
 ## Phase 8: Polish
 
 - [X] T029 [P] Update `docs/ROADMAP.md` (002 status), `docs/DECISIONS.md` (boot evidence, test alarm as a reserved occurrence), and the README feature list.

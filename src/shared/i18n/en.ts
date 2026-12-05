@@ -162,6 +162,15 @@ export const en = {
     "The last restart didn't wake LibreWake, so alarms may be lost. [[fix]]",
   'ready.volume': 'Alarm volume is {percent}%, you may not hear it. [[fix]]',
   'ready.volumeAction': 'Raise to 70%',
+  'onboarding.lockScreen.title': 'To show the alarm on the lock screen',
+  'onboarding.lockScreen.body':
+    'Xiaomi phones keep this off. On the page that opens, turn on "Show on Lock screen" and "Display pop-up windows while running in the background".',
+  'onboarding.allSet.title': 'This phone is ready.',
+  'onboarding.allSet.body':
+    'Everything your alarms need is on. You can run a test alarm if you like.',
+  'onboarding.test.countdown': 'Rings in {seconds} s. Lock the phone and wait.',
+  'ready.lockScreen': 'On the lock screen the alarm can ring but not show. [[fix]]',
+  'ready.testPending': 'Test alarm rings at {time}.',
   'home.setup': 'Set up this phone',
   'ring.test': 'This is a test.',
 } as const;

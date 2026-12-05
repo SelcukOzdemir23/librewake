@@ -44,8 +44,9 @@ const readyFacts = (): ReadinessFacts => ({
   battery: { applies: true, granted: true },
   overlay: { applies: true, granted: true },
   autostart: { applies: false, family: null, state: 'unknown' },
+  lockScreen: { applies: false, granted: true },
   volume: { level: 7, max: 7 },
-  test: { lastSuccessAt: null, state: 'none' },
+  test: { lastSuccessAt: null, state: 'none', at: null },
 });
 
 const state = {

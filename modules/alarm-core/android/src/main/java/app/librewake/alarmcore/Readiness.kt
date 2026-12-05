@@ -1,5 +1,6 @@
 package app.librewake.alarmcore
 
+import android.app.AppOpsManager
 import android.content.Context
 import android.content.Intent
 import android.media.AudioManager
@@ -19,6 +20,32 @@ object Readiness {
 
   fun profile(): ManufacturerProfile? = Manufacturers.match(Build.MANUFACTURER, Build.BRAND)
 
+  /**
+   * Manufacturer app ops (MIUI 10020/10021) through the hidden int-op check. Returns null
+   * when the platform does not let us read them; the readiness item then does not apply.
+   */
+  private fun manufacturerOpsAllowed(context: Context, ops: List<Int>): Boolean? {
+    if (ops.isEmpty()) return null
+    return try {
+      val appOps = context.getSystemService(AppOpsManager::class.java)
+      val check =
+        AppOpsManager::class.java.getMethod(
+          "checkOpNoThrow",
+          Int::class.javaPrimitiveType,
+          Int::class.javaPrimitiveType,
+          String::class.java,
+        )
+      ops.all { op ->
+        (check.invoke(appOps, op, android.os.Process.myUid(), context.packageName) as Int) ==
+          AppOpsManager.MODE_ALLOWED
+      }
+    } catch (e: ReflectiveOperationException) {
+      null
+    } catch (e: SecurityException) {
+      null
+    }
+  }
+
   fun facts(context: Context, store: AlarmStore): Map<String, Any?> {
     val perms = Permissions.status(context)
     fun granted(key: String) = perms.getValue(key).getValue("granted")
@@ -36,7 +63,13 @@ object Readiness {
         else -> "unknown"
       }
     val test = store.testAlarm()
+    val lockScreen = profile?.let { manufacturerOpsAllowed(context, it.ringScreenOps) }
     return mapOf(
+      "lockScreen" to
+        mapOf(
+          "applies" to (lockScreen != null && profile?.otherPermissions?.isNotEmpty() == true),
+          "granted" to (lockScreen ?: true),
+        ),
       "notifications" to mapOf("applies" to true, "granted" to granted(Permissions.NOTIFICATIONS)),
       "exactAlarms" to
         mapOf(
@@ -62,7 +95,12 @@ object Readiness {
           "level" to audio.getStreamVolume(AudioManager.STREAM_ALARM),
           "max" to audio.getStreamMaxVolume(AudioManager.STREAM_ALARM),
         ),
-      "test" to mapOf("lastSuccessAt" to test.lastSuccessAt?.toDouble(), "state" to test.state.name.lowercase()),
+      "test" to
+        mapOf(
+          "lastSuccessAt" to test.lastSuccessAt?.toDouble(),
+          "state" to test.state.name.lowercase(),
+          "at" to test.at?.toDouble(),
+        ),
     )
   }
 
@@ -92,6 +130,13 @@ object Readiness {
       }
       "autostart" -> {
         val screen = profile()?.let { Manufacturers.firstResolvable(context, it.autostart) }
+        if (screen != null) {
+          start(screen)
+          "screen"
+        } else if (tryStart(Manufacturers.appDetails(context))) "fallback" else "none"
+      }
+      "lockScreen" -> {
+        val screen = profile()?.let { Manufacturers.firstResolvable(context, it.otherPermissions) }
         if (screen != null) {
           start(screen)
           "screen"

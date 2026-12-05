@@ -13,8 +13,9 @@ const fine = (): ReadinessFacts => ({
   battery: { applies: true, granted: true },
   overlay: { applies: true, granted: true },
   autostart: { applies: false, family: null, state: 'unknown' },
+  lockScreen: { applies: false, granted: true },
   volume: { level: 7, max: 7 },
-  test: { lastSuccessAt: NOW.getTime() - 2 * 3_600_000, state: 'succeeded' },
+  test: { lastSuccessAt: NOW.getTime() - 2 * 3_600_000, state: 'succeeded', at: null },
 });
 
 async function show(facts: ReadinessFacts | null) {
@@ -41,7 +42,7 @@ describe('ReadinessLine (US4)', () => {
 
   it('suggests a test when none ever succeeded; the action opens setup', async () => {
     const f = fine();
-    f.test = { lastSuccessAt: null, state: 'none' };
+    f.test = { lastSuccessAt: null, state: 'none', at: null };
     const { onOpenSetup } = await show(f);
     await fireEvent.press(screen.getByRole('button', { name: 'Test it' }));
     expect(onOpenSetup).toHaveBeenCalled();

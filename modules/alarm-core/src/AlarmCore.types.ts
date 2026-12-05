@@ -69,7 +69,14 @@ export const SNOOZE_DEFAULT = 5;
 // --- 002: readiness, onboarding, test alarm (specs/002-onboarding-readiness/contracts) ---
 
 export type ReadinessKey =
-  'notifications' | 'exactAlarms' | 'fullScreen' | 'battery' | 'autostart' | 'overlay' | 'volume';
+  | 'notifications'
+  | 'exactAlarms'
+  | 'fullScreen'
+  | 'battery'
+  | 'autostart'
+  | 'lockScreen'
+  | 'overlay'
+  | 'volume';
 
 export type AutostartState = 'ok' | 'confirmed' | 'unknown' | 'failed';
 export type TestState = 'none' | 'pending' | 'ringing' | 'succeeded' | 'cancelled';
@@ -86,8 +93,10 @@ export interface ReadinessFacts {
   battery: GrantFact;
   overlay: GrantFact;
   autostart: { applies: boolean; family: string | null; state: AutostartState };
+  /** MIUI show-on-lock-screen + background pop-ups (002 T033); applies only where readable. */
+  lockScreen: GrantFact;
   volume: { level: number; max: number };
-  test: { lastSuccessAt: number | null; state: TestState };
+  test: { lastSuccessAt: number | null; state: TestState; at: number | null };
 }
 
 export interface TestAlarm {
@@ -103,6 +112,7 @@ export type StepKey =
   | 'fullScreen'
   | 'battery'
   | 'autostart'
+  | 'lockScreen'
   | 'overlay'
   | 'volume'
   | 'test';

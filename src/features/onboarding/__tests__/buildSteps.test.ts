@@ -8,8 +8,9 @@ const facts = (): ReadinessFacts => ({
   battery: { applies: true, granted: false },
   overlay: { applies: true, granted: false },
   autostart: { applies: true, family: 'xiaomi', state: 'unknown' },
+  lockScreen: { applies: false, granted: true },
   volume: { level: 1, max: 7 },
-  test: { lastSuccessAt: null, state: 'none' },
+  test: { lastSuccessAt: null, state: 'none', at: null },
 });
 
 const progress = (steps: OnboardingProgress['steps']): OnboardingProgress => ({
@@ -65,14 +66,28 @@ describe('buildSteps (FR-003, FR-004)', () => {
       'autostart',
       'overlay',
       'volume',
+      'test',
     ]);
   });
 
-  it('reopen offers the test only if no test ever succeeded', () => {
+  it('reopen always ends with the test step, alone when everything is fine (T034)', () => {
     const f = facts();
-    expect(buildSteps(f, null, 'reopen')).toContain('test');
+    f.notifications.granted = true;
+    f.battery.granted = true;
+    f.overlay.granted = true;
+    f.volume.level = 7;
+    f.autostart.state = 'ok';
     f.test.lastSuccessAt = 5;
-    expect(buildSteps(f, null, 'reopen')).not.toContain('test');
+    expect(buildSteps(f, null, 'reopen')).toEqual(['test']);
+  });
+
+  it('MIUI lock-screen step sits after autostart and only where readable (T033)', () => {
+    const f = facts();
+    f.lockScreen = { applies: true, granted: false };
+    const steps = buildSteps(f, null, 'first');
+    expect(steps.indexOf('lockScreen')).toBe(steps.indexOf('autostart') + 1);
+    f.lockScreen = { applies: false, granted: false };
+    expect(buildSteps(f, null, 'first')).not.toContain('lockScreen');
   });
 
   it('isStepSatisfied tracks a grant made in system settings', () => {

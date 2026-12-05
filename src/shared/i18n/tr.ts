@@ -164,6 +164,15 @@ export const tr: Catalog = {
     'Son yeniden başlatmada LibreWake uyandırılmadı, alarmlar kaybolabilir. [[fix]]',
   'ready.volume': 'Alarm sesi %{percent}, duymayabilirsin. [[fix]]',
   'ready.volumeAction': "%70'e çıkar",
+  'onboarding.lockScreen.title': 'Alarmı kilit ekranında göstermek için',
+  'onboarding.lockScreen.body':
+    'Xiaomi telefonlar bunu kapalı getiriyor. Açılan sayfada "Kilit ekranında göster" ve "Arka planda çalışırken açılır pencereleri göster" seçeneklerini aç.',
+  'onboarding.allSet.title': 'Bu telefon hazır.',
+  'onboarding.allSet.body':
+    'Alarmların için gereken her şey açık. İstersen bir test alarmı kurabilirsin.',
+  'onboarding.test.countdown': '{seconds} sn sonra çalacak. Telefonu kilitle ve bekle.',
+  'ready.lockScreen': 'Kilit ekranında alarm çalar ama ekran açılmaz. [[fix]]',
+  'ready.testPending': 'Test alarmı {time}{timeSuffix} çalacak.',
   'home.setup': 'Bu telefonu hazırla',
   'ring.test': 'Bu bir test.',
 };

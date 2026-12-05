@@ -3,6 +3,7 @@ import type { AutostartState, ReadinessFacts, ReadinessKey } from '@/modules/ala
 export type ReadinessItem =
   | { kind: 'ready'; lastTestAt: number | null }
   | { kind: 'suggestTest' }
+  | { kind: 'testPending'; at: number }
   | {
       kind: 'open';
       key: ReadinessKey;
@@ -34,6 +35,10 @@ export function evaluateReadiness(facts: ReadinessFacts | null): ReadinessItem |
     return { kind: 'open', key: 'autostart', autostart: autostart.state, family: autostart.family };
   }
 
+  if (facts.lockScreen.applies && !facts.lockScreen.granted) {
+    return { kind: 'open', key: 'lockScreen', family: autostart.family };
+  }
+
   if (facts.overlay.applies && !facts.overlay.granted) return { kind: 'open', key: 'overlay' };
 
   const { level, max } = facts.volume;
@@ -41,6 +46,9 @@ export function evaluateReadiness(facts: ReadinessFacts | null): ReadinessItem |
     return { kind: 'open', key: 'volume', percent: Math.round((level / max) * 100) };
   }
 
+  if (facts.test.state === 'pending' && facts.test.at != null) {
+    return { kind: 'testPending', at: facts.test.at };
+  }
   if (facts.test.lastSuccessAt == null) return { kind: 'suggestTest' };
   return { kind: 'ready', lastTestAt: facts.test.lastSuccessAt };
 }
