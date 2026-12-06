@@ -82,6 +82,10 @@ export default function TabsLayout() {
   );
 }
 
+/** The tab itself stays 48dp+ tall; the pill inside is a little smaller. */
+const PILL_HEIGHT = 44;
+const CAPSULE_RADIUS = 30;
+
 const styles = StyleSheet.create({
   capsule: {
     marginHorizontal: spacing[5],
@@ -89,7 +93,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderRadius: 32,
+    borderRadius: CAPSULE_RADIUS,
     padding: spacing[1],
   },
   tab: {
@@ -102,8 +106,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing[2],
-    minHeight: touchTarget,
+    height: PILL_HEIGHT,
     paddingHorizontal: spacing[4],
-    borderRadius: 26,
+    // Exactly half the height: Android drops a radius larger than that (square pill).
+    borderRadius: PILL_HEIGHT / 2,
+    overflow: 'hidden',
   },
 });
