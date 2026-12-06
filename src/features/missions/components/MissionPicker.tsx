@@ -164,8 +164,8 @@ export function MissionPicker({ value, onChange }: MissionPickerProps) {
   const { t } = useI18n();
   const support = useMissionSupport();
   const [hasPin, setHasPin] = useState<boolean | null>(null);
-  /** 005 FR-002: the mission waiting for the PIN step; 'change' is the reset (FR-003). */
-  const [pinFor, setPinFor] = useState<MissionType | 'change' | null>(null);
+  /** 005 FR-003: changing the PIN. The first PIN is asked when the sheet closes (FR-002). */
+  const [changingPin, setChangingPin] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -193,15 +193,6 @@ export function MissionPicker({ value, onChange }: MissionPickerProps) {
   const choose = async (type: MissionType) => {
     setDenied(false);
     if (type === value.type) return;
-    if (type !== 'none' && hasPin !== true) {
-      setAskActivity(false);
-      setPinFor(type);
-      return;
-    }
-    await apply(type);
-  };
-
-  const apply = async (type: MissionType) => {
     if (type === 'step' && !(await hasActivity())) {
       setAskActivity(true);
       return;
@@ -220,17 +211,12 @@ export function MissionPicker({ value, onChange }: MissionPickerProps) {
     }
   };
 
-  if (pinFor != null) {
+  if (changingPin) {
     return (
       <PinSetup
-        mode={pinFor === 'change' ? 'change' : 'new'}
-        onCancel={() => setPinFor(null)}
-        onDone={() => {
-          const type = pinFor;
-          setHasPin(true);
-          setPinFor(null);
-          if (type !== 'change') void apply(type);
-        }}
+        mode="change"
+        onCancel={() => setChangingPin(false)}
+        onDone={() => setChangingPin(false)}
       />
     );
   }
@@ -307,11 +293,11 @@ export function MissionPicker({ value, onChange }: MissionPickerProps) {
           onChange={(steps) => onChange({ ...value, steps })}
         />
       ) : null}
-      {hasPin && pinFor == null ? (
+      {hasPin ? (
         <Button
           variant="quiet"
           label={t('pin.change')}
-          onPress={() => setPinFor('change')}
+          onPress={() => setChangingPin(true)}
           testID="pin-change"
         />
       ) : null}

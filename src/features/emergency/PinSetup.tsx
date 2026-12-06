@@ -12,10 +12,12 @@ export interface PinSetupProps {
   mode: 'new' | 'change';
   onDone: () => void;
   onCancel: () => void;
+  /** False when the surrounding sheet already offers the way out. */
+  showCancel?: boolean;
 }
 
 /** 005 US1: enter 4 digits, then the same 4 again (FR-001, FR-002). */
-export function PinSetup({ mode, onDone, onCancel }: PinSetupProps) {
+export function PinSetup({ mode, onDone, onCancel, showCancel = true }: PinSetupProps) {
   const { t } = useI18n();
   const [first, setFirst] = useState<string | null>(null);
   const [value, setValue] = useState('');
@@ -70,7 +72,9 @@ export function PinSetup({ mode, onDone, onCancel }: PinSetupProps) {
         onComplete={(pin) => void complete(pin)}
         disabled={busy}
       />
-      <Button variant="quiet" label={t('pin.cancel')} onPress={onCancel} testID="pin-cancel" />
+      {showCancel ? (
+        <Button variant="quiet" label={t('pin.cancel')} onPress={onCancel} testID="pin-cancel" />
+      ) : null}
     </View>
   );
 }

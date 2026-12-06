@@ -16,6 +16,7 @@
 - Q: When is the emergency stop offered? → A: Always on a mission alarm's ring screen, as a quiet control that asks for the PIN.
 - Q: What if today's emergency stop is used up and the sensor does not work? → A: The alarm falls back to a Math mission, which needs no sensor. It never becomes impossible to stop.
 - Q: What if the PIN is forgotten? → A: While no alarm is ringing, the user can set a new PIN without the old one.
+- Q: (After the device test) When exactly is the PIN asked? → A: After the mission and its settings are chosen, when the picker is closed. Leaving the PIN step puts the previous mission back.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -29,9 +30,9 @@ The first time the user picks a mission for an alarm, LibreWake asks for a 4-dig
 
 **Acceptance Scenarios**:
 
-1. **Given** no PIN exists, **When** the user picks Light, Math or Step, **Then** a PIN step appears with a one-sentence reason, asking for 4 digits twice.
+1. **Given** no PIN exists, **When** the user picks Light, Math or Step, sets its details and closes the picker, **Then** a PIN step appears with a one-sentence reason, asking for 4 digits twice.
 2. **Given** the two entries differ, **When** the second is submitted, **Then** the step says so and asks again, without changing the mission.
-3. **Given** the user leaves the PIN step, **When** they return to the picker, **Then** the mission is unchanged.
+3. **Given** the user leaves the PIN step, **When** the picker closes, **Then** the previous mission is restored.
 4. **Given** a PIN exists and no alarm is ringing, **When** the user chooses "Change emergency PIN" in the mission picker, **Then** they set a new PIN twice, without the old one.
 
 ---
@@ -69,7 +70,7 @@ On a mission alarm's ring screen, a quiet "Emergency stop" is always at the bott
 
 **PIN**
 - **FR-001**: The PIN MUST be exactly 4 digits, entered twice to set.
-- **FR-002**: Picking a mission when no PIN exists MUST first ask for the PIN, with one sentence explaining the emergency stop. If the user leaves the step, the mission MUST stay unchanged.
+- **FR-002**: When no PIN exists and the user closes the picker with a mission chosen, the PIN step MUST appear, with one sentence explaining the emergency stop. The mission's settings are chosen first. If the user leaves the PIN step, the previous mission MUST be restored.
 - **FR-003**: The mission picker MUST offer "Change emergency PIN". While no alarm is ringing, it sets a new PIN without the old one.
 - **FR-004**: The PIN MUST NOT be stored in a recoverable form. Only a salted, slow hash is kept, on the phone, readable before the first unlock.
 - **FR-005**: The readiness line MUST name a missing PIN when an enabled alarm has a mission, with a fix that opens the PIN step.
