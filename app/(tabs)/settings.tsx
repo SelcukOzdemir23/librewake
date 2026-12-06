@@ -48,9 +48,11 @@ export default function SettingsScreen() {
   const version = Constants.expoConfig?.version ?? '';
 
   return (
-    <View style={[styles.screen, { backgroundColor: colors.bg, paddingTop: insets.top }]}>
+    <View
+      style={[styles.screen, { backgroundColor: colors.bg, paddingTop: insets.top + spacing[6] }]}
+    >
       <ScrollView contentContainerStyle={styles.body}>
-        <Text variant="label" color="inkDim" accessibilityRole="header">
+        <Text variant="title" accessibilityRole="header">
           {t('settings.title')}
         </Text>
         <Item
@@ -76,6 +78,7 @@ export default function SettingsScreen() {
         visible={pin}
         title={t('settings.pin')}
         doneLabel={t('pin.cancel')}
+        doneVariant="quiet"
         onClose={() => setPin(false)}
       >
         <PinSetup
@@ -83,6 +86,7 @@ export default function SettingsScreen() {
           onDone={() => setPin(false)}
           onCancel={() => setPin(false)}
           showCancel={false}
+          showTitle={false}
         />
       </BottomSheet>
     </View>
@@ -91,7 +95,7 @@ export default function SettingsScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  body: { paddingHorizontal: spacing[5], paddingTop: spacing[5], gap: spacing[2] },
+  body: { paddingHorizontal: spacing[5], gap: spacing[2] },
   item: {
     minHeight: touchTarget + spacing[4],
     justifyContent: 'center',

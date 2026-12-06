@@ -45,6 +45,8 @@ Feature 001 explicitly defers these, as noted in `specs/001-alarm-core/plan.md`,
 
 ## v2 (not in v1, not in the code)
 
+- daily mood check-in in History (owner idea, 2026-12-06): a mood emoji, a short note and
+  an optional photo each day, on the phone only, shown next to the streak
 - photo mission
 - backup and export
 - F-Droid and Play Store distribution

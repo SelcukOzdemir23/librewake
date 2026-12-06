@@ -85,14 +85,16 @@ export default function HistoryScreen() {
         : t('history.streak', { count: s.current });
 
   return (
-    <View style={[styles.screen, { backgroundColor: colors.bg, paddingTop: insets.top }]}>
+    <View
+      style={[styles.screen, { backgroundColor: colors.bg, paddingTop: insets.top + spacing[6] }]}
+    >
       <FlatList
         data={records ?? []}
         keyExtractor={(r) => `${r.alarmId}@${r.scheduledAt}`}
         contentContainerStyle={styles.body}
         ListHeaderComponent={
           <View style={styles.header}>
-            <Text variant="label" color="inkDim" accessibilityRole="header">
+            <Text variant="title" accessibilityRole="header">
               {t('history.title')}
             </Text>
             {records && records.length === 0 ? (
@@ -110,6 +112,9 @@ export default function HistoryScreen() {
                     {t('history.best', { count: s.best })}
                   </Text>
                 ) : null}
+                <Text variant="label" color="inkDim" style={styles.recent}>
+                  {t('history.last30')}
+                </Text>
                 <DayMarks days={recentDays(records, new Date())} />
                 <Text variant="label" color="inkDim" style={styles.recent}>
                   {t('history.recent')}
@@ -127,7 +132,7 @@ export default function HistoryScreen() {
           records && records.length > 0 ? (
             <View style={styles.footer}>
               <Button
-                variant="danger"
+                variant="quiet"
                 label={t('history.delete')}
                 onPress={() => setConfirm(true)}
                 testID="history-delete"
@@ -155,7 +160,7 @@ export default function HistoryScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   body: { paddingHorizontal: spacing[5], paddingBottom: spacing[6] },
-  header: { gap: spacing[3], paddingTop: spacing[5] },
+  header: { gap: spacing[3] },
   marks: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: spacing[2] },
   mark: { width: 16, height: 16, borderRadius: 4 },
   recent: { marginTop: spacing[5] },

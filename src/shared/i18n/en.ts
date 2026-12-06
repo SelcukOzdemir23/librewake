@@ -324,6 +324,7 @@ export const en = {
   'ready.chip.a11y': 'Phone status: {status}. Tap for details.',
   'ready.sheet.title': 'This phone',
   'app.name': 'LibreWake',
+  'history.last30': 'Last 30 days',
 } as const;
 
 export type MessageKey = keyof typeof en;

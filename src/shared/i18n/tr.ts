@@ -325,4 +325,5 @@ export const tr: Catalog = {
   'ready.chip.a11y': 'Telefon durumu: {status}. Ayrıntı için dokun.',
   'ready.sheet.title': 'Bu telefon',
   'app.name': 'LibreWake',
+  'history.last30': 'Son 30 gün',
 };

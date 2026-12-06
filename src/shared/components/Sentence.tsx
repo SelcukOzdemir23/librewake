@@ -96,6 +96,7 @@ export function Sentence({
                   color={color}
                   accessibilityElementsHidden
                   importantForAccessibility="no"
+                  style={styles.suffix}
                 >
                   {glued.replace('\n', '')}
                 </Text>
@@ -154,6 +155,10 @@ const styles = StyleSheet.create({
     bottom: slotUnderline.padY,
     height: slotUnderline.width,
     borderRadius: slotUnderline.width / 2,
+  },
+  // A suffix sits right after the slot's text, not after its tinted padding ("22:00'de").
+  suffix: {
+    marginLeft: -slotUnderline.padX + 1,
   },
   lineBreak: {
     width: '100%',

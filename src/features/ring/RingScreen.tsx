@@ -158,19 +158,21 @@ function RingBody({
 
         <View style={styles.bottom}>
           {error}
-          {snooze}
-          {emergencyOpen ? null : (
-            <Button
-              variant="quiet"
-              testID="emergency-stop"
-              label={t('ring.emergency')}
-              onPress={() =>
-                ring.emergency === 'noPin'
-                  ? run(() => AlarmCore.startMathFallback())
-                  : setEmergencyOpen(true)
-              }
-            />
-          )}
+          <View style={styles.quietRow}>
+            {snooze}
+            {emergencyOpen ? null : (
+              <Button
+                variant="quiet"
+                testID="emergency-stop"
+                label={t('ring.emergency')}
+                onPress={() =>
+                  ring.emergency === 'noPin'
+                    ? run(() => AlarmCore.startMathFallback())
+                    : setEmergencyOpen(true)
+                }
+              />
+            )}
+          </View>
         </View>
       </ScrollView>
     );
@@ -231,5 +233,11 @@ const styles = StyleSheet.create({
   },
   bottom: {
     gap: spacing[3],
+  },
+  // Snooze and the emergency stop share one quiet row (design review 2026-12-06).
+  quietRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
 });
