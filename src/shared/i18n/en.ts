@@ -325,6 +325,7 @@ export const en = {
   'ready.sheet.title': 'This phone',
   'app.name': 'LibreWake',
   'history.last30': 'Last 30 days',
+  'history.best.one': 'Best: 1 day',
 } as const;
 
 export type MessageKey = keyof typeof en;

@@ -78,7 +78,9 @@ export function AlarmBlock({
   const days = describeDays(i18n, alarm.repeatDays);
   const missionText = describeMissionBlock(i18n, alarm.mission);
   const checkText = alarm.awakeCheckMinutes != null ? t('block.check') : null;
-  const detail = [days, missionText, checkText, alarm.label].filter(Boolean).join(' · ');
+  const joined = [days, missionText, checkText, alarm.label].filter(Boolean).join(' · ');
+  // The detail line starts like a sentence ("On weekdays · …").
+  const detail = joined.charAt(0).toLocaleUpperCase(i18n.locale) + joined.slice(1);
   const disabled = !alarm.enabled;
   const mission = alarm.mission.type === 'none' ? null : alarm.mission.type;
   // DESIGN.md §2: an enabled mission alarm is filled with its color, text in on-mission.

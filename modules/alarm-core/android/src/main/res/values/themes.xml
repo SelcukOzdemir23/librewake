@@ -5,5 +5,8 @@
     <item name="android:windowBackground">@color/lw_bg</item>
     <item name="android:statusBarColor">@color/lw_bg</item>
     <item name="android:navigationBarColor">@color/lw_bg</item>
+    <!-- Dark status and navigation icons on the light background; values-night flips them. -->
+    <item name="android:windowLightStatusBar">@bool/lw_light_bars</item>
+    <item name="android:windowLightNavigationBar">@bool/lw_light_bars</item>
   </style>
 </resources>

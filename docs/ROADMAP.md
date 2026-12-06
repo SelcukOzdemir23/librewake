@@ -15,7 +15,7 @@ features, each one going spec → plan → tasks → implement → PR → merge.
 | 005 | Emergency dismiss: user-set PIN, once per day | Merged. Flow checked on device; open rows deferred (`specs/005-emergency-pin/checklists/device-validation.md`) |
 | 006 | Sounds: bundled set and custom sound file | Merged. Owner checked sound picking and own files on device |
 | 007 | Wake-up history and streak (on-device only), bottom tabs with History and Settings | Merged. Device rows open (`specs/007-wake-history/checklists/device-validation.md`) |
-| 008 | Release: signed APK on GitHub Releases, CHANGELOG, README screenshots | Planned |
+| 008 | Release: signed APK on GitHub Releases, CHANGELOG, README screenshots | Prepared (signed APK, docs); publishing waits for the device session |
 
 The order of 003–007 may change; 002 comes first because reliability depends on it.
 

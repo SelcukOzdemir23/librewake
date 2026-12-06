@@ -63,6 +63,11 @@ class CheckActivity : Activity() {
     handler.post(tick)
   }
 
+  override fun onResume() {
+    super.onResume()
+    Notifications.quietCheck(this)
+  }
+
   override fun onDestroy() {
     handler.removeCallbacksAndMessages(null)
     RingUi.unregister(this)

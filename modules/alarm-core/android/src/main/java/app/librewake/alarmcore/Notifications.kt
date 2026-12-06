@@ -210,6 +210,28 @@ object Notifications {
     notify(context, ID_CHECK, notification)
   }
 
+  /** Like [quietRing]: once the check screen shows, drop its heads-up banner. */
+  fun quietCheck(context: Context) {
+    val open =
+      PendingIntent.getActivity(
+        context,
+        2,
+        checkActivityIntent(context),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+      )
+    val notification =
+      NotificationCompat.Builder(context, CHANNEL_STATUS)
+        .setSmallIcon(R.drawable.ic_lw_alarm)
+        .setContentTitle(context.getString(R.string.check_showing_title))
+        .setContentText(context.getString(R.string.check_showing_text))
+        .setOngoing(true)
+        .setOnlyAlertOnce(true)
+        .setSilent(true)
+        .setContentIntent(open)
+        .build()
+    notify(context, ID_CHECK, notification)
+  }
+
   fun clearCheck(context: Context) {
     context.getSystemService(NotificationManager::class.java).cancel(ID_CHECK)
   }
