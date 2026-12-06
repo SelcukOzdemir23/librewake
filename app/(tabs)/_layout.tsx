@@ -61,32 +61,31 @@ export default function TabsLayout() {
   return (
     <Tabs>
       <TabSlot />
-      <View
+      {/* TabList must stay a direct child of Tabs, or the router finds no screens. */}
+      <TabList
         style={[
-          styles.dock,
-          { backgroundColor: colors.bg, paddingBottom: insets.bottom + spacing[3] },
+          styles.capsule,
+          {
+            backgroundColor: colors.surface,
+            borderColor: colors.line,
+            marginBottom: insets.bottom + spacing[3],
+          },
         ]}
       >
-        <TabList
-          style={[styles.capsule, { backgroundColor: colors.surface, borderColor: colors.line }]}
-        >
-          {TABS.map((tab) => (
-            <TabTrigger key={tab.name} name={tab.name} href={tab.href} asChild>
-              <TabButton glyph={tab.glyph} label={t(tab.label)} />
-            </TabTrigger>
-          ))}
-        </TabList>
-      </View>
+        {TABS.map((tab) => (
+          <TabTrigger key={tab.name} name={tab.name} href={tab.href} asChild>
+            <TabButton glyph={tab.glyph} label={t(tab.label)} />
+          </TabTrigger>
+        ))}
+      </TabList>
     </Tabs>
   );
 }
 
 const styles = StyleSheet.create({
-  dock: {
-    paddingHorizontal: spacing[5],
-    paddingTop: spacing[2],
-  },
   capsule: {
+    marginHorizontal: spacing[5],
+    marginTop: spacing[2],
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
