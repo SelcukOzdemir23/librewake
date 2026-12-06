@@ -80,5 +80,7 @@ export function createAlarmDraft(
     createdAt: now(),
     mission: { type: 'none' },
     awakeCheckMinutes: null,
+    sound: 'classic',
+    vibrate: true,
   };
 }

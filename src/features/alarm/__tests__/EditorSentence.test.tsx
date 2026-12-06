@@ -15,6 +15,8 @@ const start: Alarm = {
   createdAt: 1,
   mission: { type: 'none' },
   awakeCheckMinutes: null,
+  sound: 'classic',
+  vibrate: true,
 };
 
 let latest: Alarm = start;
@@ -34,12 +36,13 @@ describe('EditorSentence', () => {
   it('reads as one sentence with every part changeable', () => {
     expect(
       screen.getByLabelText(
-        "Ring at 07:00 once, snooze 5 min, hold to stop, don't ask if I'm awake. Add a label",
+        "Ring at 07:00 once, sound: Classic, snooze 5 min, hold to stop, don't ask if I'm awake. Add a label",
       ),
     ).toBeOnTheScreen();
     for (const name of [
       'Change alarm time, now 07:00',
       'Change repeat days, now once',
+      'Change sound, now Classic',
       'Change snooze, now snooze 5 min',
       'Change how it stops, now hold to stop',
       "Change the awake check, now don't ask if I'm awake",

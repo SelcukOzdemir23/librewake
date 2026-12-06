@@ -8,6 +8,7 @@ import type {
   AlarmCoreErrorCode,
   EmergencyResult,
   MissionSupport,
+  OwnSound,
   OnboardingProgress,
   PermissionKey,
   PermissionStatus,
@@ -63,6 +64,7 @@ const state = {
   ring: null as RingState | null,
   missionSupport: { light: true, step: true } as MissionSupport,
   pin: null as string | null,
+  ownSounds: [] as OwnSound[],
   emergencyUsed: false,
   permissions: allGranted(),
   failNext: null as AlarmCoreErrorCode | null,
@@ -125,6 +127,22 @@ export const AlarmCore = {
     setRing(null);
   }),
   getMissionSupport: jest.fn(async () => ({ ...state.missionSupport })),
+  listOwnSounds: jest.fn(async () => state.ownSounds.map((s) => ({ ...s }))),
+  importSound: jest.fn(async (_uri: string, name: string) => {
+    maybeFail();
+    if (state.ownSounds.length >= 10) throw new AlarmCoreError('SOUND_LIMIT', 'limit');
+    const sound = { id: `own${state.ownSounds.length + 1}`, name: name.replace(/\.[^.]+$/, '') };
+    state.ownSounds.push(sound);
+    return { ...sound };
+  }),
+  removeSound: jest.fn(async (id: string) => {
+    state.ownSounds = state.ownSounds.filter((s) => s.id !== id);
+    state.alarms.forEach((a, key) => {
+      if (a.sound === `own:${id}`) state.alarms.set(key, { ...a, sound: 'classic' });
+    });
+  }),
+  previewSound: jest.fn(async (_sound: string) => undefined),
+  stopPreview: jest.fn(async () => undefined),
   hasEmergencyPin: jest.fn(async () => state.pin != null),
   setEmergencyPin: jest.fn(async (pin: string) => {
     if (!/^[0-9]{4}$/.test(pin)) throw new AlarmCoreError('INVALID_PIN', 'pin');
@@ -232,6 +250,7 @@ export const __fake = {
     state.missionSupport = { light: true, step: true };
     state.pin = null;
     state.emergencyUsed = false;
+    state.ownSounds = [];
     Object.values(AlarmCore).forEach((fn) => fn.mockClear());
   },
   setNow(now: () => Date): void {
@@ -251,6 +270,9 @@ export const __fake = {
   },
   setReadiness(update: (facts: ReadinessFacts) => void): void {
     update(state.readiness);
+  },
+  setOwnSounds(sounds: OwnSound[]): void {
+    state.ownSounds = sounds.map((s) => ({ ...s }));
   },
   setPin(pin: string | null): void {
     state.pin = pin;

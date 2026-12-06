@@ -98,6 +98,11 @@ class AlarmStore(context: Context) {
 
   fun saveEmergencyUse(use: EmergencyUse) = commitString(KEY_EMERGENCY_USE, use.toJson().toString())
 
+  /** 006: the user's own sounds. */
+  fun ownSounds(): List<OwnSound> = Sounds.libraryFromJson(prefs.getString(KEY_SOUNDS, null))
+
+  fun saveOwnSounds(list: List<OwnSound>) = commitString(KEY_SOUNDS, Sounds.libraryToJson(list))
+
   /** OnboardingProgress, stored as the JSON object JS sends. */
   fun onboarding(): JSONObject? = prefs.getString(KEY_ONBOARDING, null)?.let { JSONObject(it) }
 
@@ -155,6 +160,7 @@ class AlarmStore(context: Context) {
   companion object {
     private const val KEY_CHECK = "awake_check_v1"
     private const val KEY_PIN = "emergency_pin_v1"
+    private const val KEY_SOUNDS = "own_sounds_v1"
     private const val KEY_EMERGENCY_USE = "emergency_use_v1"
     private const val KEY_LATE = "late_ring_v1"
     private const val KEY_TEST = "test_alarm_v1"

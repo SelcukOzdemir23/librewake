@@ -13,7 +13,7 @@ features, each one going spec → plan → tasks → implement → PR → merge.
 | 003 | Missions: Light, Math, Step; sensor-failure fallback to emergency dismiss | Merged. Verified on device: Math, Step, Light. Open rows deferred to the pre-release session (`specs/003-wake-missions/checklists/device-validation.md`) |
 | 004 | "Are you awake?" check, optional per alarm, with re-ring if it is not confirmed | Merged. Verified on device: check on time and confirmed. Open rows deferred (`specs/004-awake-check/checklists/device-validation.md`) |
 | 005 | Emergency dismiss: user-set PIN, once per day | Merged. Flow checked on device; open rows deferred (`specs/005-emergency-pin/checklists/device-validation.md`) |
-| 006 | Sounds: bundled set and custom sound file | Planned |
+| 006 | Sounds: bundled set and custom sound file | In review (`specs/006-alarm-sounds/`) |
 | 007 | Wake-up history and streak (on-device only) | Planned |
 | 008 | Release: signed APK on GitHub Releases, CHANGELOG, README screenshots | Planned |
 

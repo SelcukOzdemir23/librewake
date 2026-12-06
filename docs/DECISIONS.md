@@ -167,3 +167,15 @@ expo-secure-store and the Keystore are not available. A 4-digit PIN is about
 deliberateness, not resisting an attacker; the hash keeps it out of app storage. The Math
 fallback means a mission alarm can always be stopped, without an effortless escape.
 
+## Six synthesized sounds, own files copied into Direct Boot storage (006)
+
+**Decision:** The bundled set is six sounds synthesized by `scripts/build-sound.py`
+(Classic is unchanged). An own sound is picked with the system document picker
+(`expo-document-picker`, MIT, no storage permission), copied into the device-protected
+`files/sounds` folder, checked with a MediaPlayer prepare, and limited to 20 MB and 10
+files. At ring time a sound that cannot be prepared falls back to Classic.
+
+**Why:** Synthesized sounds have a clear license. Copying makes own sounds survive the
+original file being deleted and play before the first unlock after a restart. The Classic
+fallback keeps the promise that an alarm is never silent.
+

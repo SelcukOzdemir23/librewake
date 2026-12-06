@@ -6,6 +6,7 @@ import type {
   EmergencyResult,
   FixOpened,
   MissionSupport,
+  OwnSound,
   OnboardingProgress,
   PermissionKey,
   PermissionStatus,
@@ -44,6 +45,11 @@ declare class AlarmCoreNative extends NativeModule<AlarmCoreEvents> {
   setEmergencyPin(pin: string): Promise<void>;
   emergencyStop(pin: string): Promise<{ result: EmergencyResult; pausedUntil: number | null }>;
   startMathFallback(): Promise<void>;
+  listOwnSounds(): Promise<OwnSound[]>;
+  importSound(uri: string, name: string): Promise<OwnSound>;
+  removeSound(id: string): Promise<void>;
+  previewSound(sound: string): Promise<void>;
+  stopPreview(): Promise<void>;
 }
 
 const native = requireNativeModule<AlarmCoreNative>('AlarmCore');
@@ -60,6 +66,9 @@ const CODES: readonly AlarmCoreErrorCode[] = [
   'MISSION_REQUIRED',
   'INVALID_PIN',
   'PIN_BUSY',
+  'SOUND_INVALID',
+  'SOUND_TOO_BIG',
+  'SOUND_LIMIT',
 ];
 
 /** Typed error for every rejection of the native module (contracts/alarm-core-module.md). */
@@ -115,6 +124,11 @@ export const AlarmCore = {
   setEmergencyPin: (pin: string) => call(() => native.setEmergencyPin(pin)),
   emergencyStop: (pin: string) => call(() => native.emergencyStop(pin)),
   startMathFallback: () => call(() => native.startMathFallback()),
+  listOwnSounds: () => call(() => native.listOwnSounds()),
+  importSound: (uri: string, name: string) => call(() => native.importSound(uri, name)),
+  removeSound: (id: string) => call(() => native.removeSound(id)),
+  previewSound: (sound: string) => call(() => native.previewSound(sound)),
+  stopPreview: () => call(() => native.stopPreview()),
   addReadinessListener: (listener: () => void): EventSubscription =>
     native.addListener('onReadinessChanged', () => listener()),
   addAlarmsChangedListener: (listener: () => void): EventSubscription =>
