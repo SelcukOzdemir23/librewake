@@ -11,6 +11,8 @@ class MissionSession(
   val key: String,
   val startedAt: Long,
   sensorAvailable: Boolean = true,
+  /** 005 FR-010: this ring switched to Math because the emergency stop is not available. */
+  val fallback: Boolean = false,
 ) {
   var sensorAvailable: Boolean = sensorAvailable
     private set
@@ -44,7 +46,7 @@ class MissionSession(
     get() = !mission.isNone && progress >= target
 
   /** Sensor missions only: the sensor is unavailable, or 60 s passed without progress. */
-  fun emergencyAvailable(now: Long): Boolean =
+  fun isStuck(now: Long): Boolean =
     mission.usesSensor && (!sensorAvailable || now - lastProgressAt >= STALL_MS)
 
   /** Sound is ducked for 10 s after any activity (FR-021). */
@@ -119,6 +121,8 @@ class MissionSession(
         put("difficulty", mission.difficulty)
       }
       put("sensorAvailable", sensorAvailable)
+      put("stuck", isStuck(now))
+      put("fallback", fallback)
     }
 
   companion object {
@@ -127,6 +131,11 @@ class MissionSession(
     const val STALL_MS = 60_000L
     const val DUCK_MS = 10_000L
     const val DUCK_FACTOR = 0.2f
+
+    /** 005 FR-010: Math (Medium, 3) needs no sensor and still takes deliberate effort. */
+    val FALLBACK: Mission = Mission.Math("medium", 3)
+
+    fun fallbackFor(key: String, now: Long) = MissionSession(FALLBACK, key, now, fallback = true)
 
     /** The ramp level, ducked to 20% while the user is making progress (research R3). */
     fun volumeFor(rampLevel: Float, ducked: Boolean): Float =
@@ -137,6 +146,9 @@ class MissionSession(
 /** The one live session, shared by the ring service, the engine and the module. */
 object MissionRuntime {
   @Volatile var session: MissionSession? = null
+
+  /** Set by the service; stops the sensors when the ring switches to the Math fallback. */
+  @Volatile var onFallback: (() -> Unit)? = null
 
   /** Set by the service; re-applies the ducked volume after a math key press. */
   @Volatile var onActivity: (() -> Unit)? = null

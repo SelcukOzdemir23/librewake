@@ -3,6 +3,7 @@ import type {
   Alarm,
   AlarmCoreErrorCode,
   AlarmCoreEvents,
+  EmergencyResult,
   FixOpened,
   MissionSupport,
   OnboardingProgress,
@@ -39,6 +40,10 @@ declare class AlarmCoreNative extends NativeModule<AlarmCoreEvents> {
   getMissionSupport(): Promise<MissionSupport>;
   completeMission(): Promise<void>;
   reportMissionActivity(): Promise<void>;
+  hasEmergencyPin(): Promise<boolean>;
+  setEmergencyPin(pin: string): Promise<void>;
+  emergencyStop(pin: string): Promise<{ result: EmergencyResult; pausedUntil: number | null }>;
+  startMathFallback(): Promise<void>;
 }
 
 const native = requireNativeModule<AlarmCoreNative>('AlarmCore');
@@ -53,6 +58,8 @@ const CODES: readonly AlarmCoreErrorCode[] = [
   'VOLUME_FAILED',
   'TEST_BLOCKED',
   'MISSION_REQUIRED',
+  'INVALID_PIN',
+  'PIN_BUSY',
 ];
 
 /** Typed error for every rejection of the native module (contracts/alarm-core-module.md). */
@@ -104,6 +111,10 @@ export const AlarmCore = {
   getMissionSupport: () => call(() => native.getMissionSupport()),
   completeMission: () => call(() => native.completeMission()),
   reportMissionActivity: () => call(() => native.reportMissionActivity()),
+  hasEmergencyPin: () => call(() => native.hasEmergencyPin()),
+  setEmergencyPin: (pin: string) => call(() => native.setEmergencyPin(pin)),
+  emergencyStop: (pin: string) => call(() => native.emergencyStop(pin)),
+  startMathFallback: () => call(() => native.startMathFallback()),
   addReadinessListener: (listener: () => void): EventSubscription =>
     native.addListener('onReadinessChanged', () => listener()),
   addAlarmsChangedListener: (listener: () => void): EventSubscription =>

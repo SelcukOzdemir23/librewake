@@ -14,6 +14,8 @@ enum class ErrorCode {
   VOLUME_FAILED,
   TEST_BLOCKED,
   MISSION_REQUIRED,
+  INVALID_PIN,
+  PIN_BUSY,
 }
 
 class AlarmCoreException(val code: ErrorCode, message: String, cause: Throwable? = null) :

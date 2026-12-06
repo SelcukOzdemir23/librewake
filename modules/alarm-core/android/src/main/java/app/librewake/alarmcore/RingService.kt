@@ -58,9 +58,15 @@ class RingService : Service() {
         val now = System.currentTimeMillis()
         val progressed = session.tick(now)
         applyVolume()
-        val emergency = session.emergencyAvailable(now)
-        if (progressed || emergency != lastEmergency) {
-          lastEmergency = emergency
+        val stuck = session.isStuck(now)
+        // 005 FR-010: stuck, and the PIN cannot end it today: switch to the Math fallback.
+        if (stuck && !session.fallback && !AlarmEngine(this@RingService).emergencyUsableToday()) {
+          AlarmEngine(this@RingService).startMathFallback()
+          handler.postDelayed(this, MISSION_TICK_MS)
+          return
+        }
+        if (progressed || stuck != lastEmergency) {
+          lastEmergency = stuck
           onMissionProgress()
         }
         if (!session.isComplete) handler.postDelayed(this, MISSION_TICK_MS)
@@ -111,7 +117,7 @@ class RingService : Service() {
   private fun ensureSession(state: RingState) {
     val key = MissionRuntime.keyFor(state.alarm.id, state.scheduledAt)
     val current = MissionRuntime.session
-    if (current != null && current.key == key && current.mission == state.alarm.mission) return
+    if (current != null && current.key == key && (current.mission == state.alarm.mission || current.fallback)) return
     sensors.stop()
     if (state.alarm.mission.isNone) {
       MissionRuntime.session = null
@@ -120,6 +126,7 @@ class RingService : Service() {
     val session = MissionSession(state.alarm.mission, key, System.currentTimeMillis())
     MissionRuntime.session = session
     MissionRuntime.onActivity = { handler.post { applyVolume() } }
+    MissionRuntime.onFallback = { handler.post { sensors.stop() } }
     lastEmergency = false
     sensors.start(session) { onMissionProgress() }
     handler.removeCallbacks(missionTick)
@@ -255,6 +262,7 @@ class RingService : Service() {
     sensors.stop()
     MissionRuntime.session = null
     MissionRuntime.onActivity = null
+    MissionRuntime.onFallback = null
     player?.let {
       try {
         it.stop()

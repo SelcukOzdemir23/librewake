@@ -87,6 +87,17 @@ class AlarmStore(context: Context) {
     if (!editor.commit()) throw AlarmCoreException(ErrorCode.STORAGE_FAILED, "could not persist $KEY_CHECK")
   }
 
+  /** 005: the emergency PIN hash and its daily use. */
+  fun emergencyPin(): EmergencyPin? =
+    prefs.getString(KEY_PIN, null)?.let { EmergencyPin.fromJson(JSONObject(it)) }
+
+  fun saveEmergencyPin(pin: EmergencyPin) = commitString(KEY_PIN, pin.toJson().toString())
+
+  fun emergencyUse(): EmergencyUse =
+    prefs.getString(KEY_EMERGENCY_USE, null)?.let { EmergencyUse.fromJson(JSONObject(it)) } ?: EmergencyUse()
+
+  fun saveEmergencyUse(use: EmergencyUse) = commitString(KEY_EMERGENCY_USE, use.toJson().toString())
+
   /** OnboardingProgress, stored as the JSON object JS sends. */
   fun onboarding(): JSONObject? = prefs.getString(KEY_ONBOARDING, null)?.let { JSONObject(it) }
 
@@ -143,6 +154,8 @@ class AlarmStore(context: Context) {
 
   companion object {
     private const val KEY_CHECK = "awake_check_v1"
+    private const val KEY_PIN = "emergency_pin_v1"
+    private const val KEY_EMERGENCY_USE = "emergency_use_v1"
     private const val KEY_LATE = "late_ring_v1"
     private const val KEY_TEST = "test_alarm_v1"
     private const val KEY_BOOT = "boot_evidence_v1"

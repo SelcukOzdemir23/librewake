@@ -13,8 +13,13 @@
   <string name="locked_hold">Durdurmak için basılı tut</string>
   <string name="locked_hold_a11y">Alarmı durdur. İki kez dokun ve basılı tut.</string>
   <string name="locked_snooze">%1$d dk ertele</string>
-  <string name="locked_emergency">Acil durdurmak için basılı tut</string>
-  <string name="locked_emergency_a11y">Acil durdur. İki kez dokun ve basılı tut.</string>
+  <string name="locked_emergency">Acil durdur</string>
+  <string name="locked_emergency_unlock">Acil durdurma şu an kullanılamıyor. Alarmı bitirmek için telefonun kilidini aç.</string>
+  <string name="locked_pin_prompt">Acil PIN\'ini gir.</string>
+  <string name="locked_pin_wrong">PIN yanlış. Tekrar dene.</string>
+  <string name="locked_pin_paused">Çok fazla deneme. 30 saniye bekle.</string>
+  <string name="locked_pin_delete">Son rakamı sil</string>
+  <string name="locked_pin_entered">4 rakamdan %1$d tanesi girildi</string>
   <string name="locked_step">%1$d adım at. Şu ana kadar %2$d.</string>
   <string name="locked_light">Işığı aç ve telefonu odaya doğru tut.</string>
   <string name="locked_light_bright">Yeterince aydınlık. Öyle tut.</string>

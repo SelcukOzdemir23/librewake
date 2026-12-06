@@ -60,25 +60,35 @@ class MissionSessionTest {
   @Test
   fun sensorMissionsStallAfterSixtySeconds() {
     val s = session(Mission.Step(30))
-    assertFalse(s.emergencyAvailable(t0 + 59_999))
-    assertTrue(s.emergencyAvailable(t0 + 60_000))
+    assertFalse(s.isStuck(t0 + 59_999))
+    assertTrue(s.isStuck(t0 + 60_000))
     s.onStepCounter(10f, t0 + 61_000)
     s.onStepCounter(11f, t0 + 62_000)
-    assertFalse(s.emergencyAvailable(t0 + 62_000))
+    assertFalse(s.isStuck(t0 + 62_000))
   }
 
   @Test
   fun mathNeverStalls() {
     val s = session(Mission.Math())
-    assertFalse(s.emergencyAvailable(t0 + 10 * 60_000))
+    assertFalse(s.isStuck(t0 + 10 * 60_000))
   }
 
   @Test
   fun unavailableSensorOffersTheEmergencyPathAtOnce() {
-    assertTrue(session(Mission.Light, sensor = false).emergencyAvailable(t0))
+    assertTrue(session(Mission.Light, sensor = false).isStuck(t0))
     val s = session(Mission.Step(30))
     s.markSensorUnavailable()
-    assertTrue(s.emergencyAvailable(t0))
+    assertTrue(s.isStuck(t0))
+  }
+
+  @Test
+  fun theFallbackIsMediumMathWithThreeSumsAndNeverStuck() {
+    val f = MissionSession.fallbackFor("a@1", t0)
+    assertEquals(Mission.Math("medium", 3), f.mission)
+    assertEquals(3, f.target)
+    assertTrue(f.fallback)
+    assertFalse(f.isStuck(t0 + 10 * 60_000))
+    assertEquals(true, f.toMap(t0)["fallback"])
   }
 
   @Test

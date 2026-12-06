@@ -1,4 +1,5 @@
 import { StyleSheet, View } from 'react-native';
+import { router } from 'expo-router';
 import { AlarmCore, type ReadinessFacts } from '@/modules/alarm-core';
 import { useI18n, type MessageKey, type Params } from '@/src/shared/i18n';
 import { spacing } from '@/src/shared/theme/tokens';
@@ -29,6 +30,8 @@ function sentenceFor(item: OpenItem): { key: MessageKey; params: Params; fix: Me
       return { key: 'ready.lockScreen', params: {}, fix: 'permission.fix' };
     case 'activity':
       return { key: 'ready.activity', params: {}, fix: 'permission.fix' };
+    case 'emergencyPin':
+      return { key: 'ready.emergencyPin', params: {}, fix: 'ready.pinAction' };
     case 'autostart':
       return {
         key: item.autostart === 'failed' ? 'ready.autostart.failed' : 'ready.autostart.unknown',
@@ -110,6 +113,10 @@ export function ReadinessLine({ facts, now, onRefresh, onOpenSetup }: ReadinessL
     try {
       if (item.key === 'autostart') {
         onOpenSetup();
+        return;
+      }
+      if (item.key === 'emergencyPin') {
+        router.push('/pin');
         return;
       }
       if (item.key === 'volume') {

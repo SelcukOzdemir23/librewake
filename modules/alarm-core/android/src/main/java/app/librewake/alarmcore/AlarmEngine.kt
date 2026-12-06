@@ -2,6 +2,7 @@ package app.librewake.alarmcore
 
 import android.content.Context
 import android.util.Log
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
 
@@ -254,9 +255,19 @@ class AlarmEngine(context: Context) {
       val occ = occurrences.getValue(primary.id)
       val session =
         MissionRuntime.session?.takeIf {
-          it.key == MissionRuntime.keyFor(primary.id, occ.scheduledAt) && it.mission == primary.mission
+          it.key == MissionRuntime.keyFor(primary.id, occ.scheduledAt) &&
+            (it.mission == primary.mission || it.fallback)
         }
       val now = System.currentTimeMillis()
+      val emergency =
+        if (primary.mission.isNone) "none"
+        else
+          when (EmergencyLogic.availability(hasPin(), store.emergencyUse(), LocalDate.now(), now)) {
+            EmergencyAvailability.AVAILABLE -> "available"
+            EmergencyAvailability.USED_TODAY -> "usedToday"
+            EmergencyAvailability.NO_PIN -> "noPin"
+            EmergencyAvailability.PAUSED -> "paused"
+          }
       return RingState(
         alarm = primary,
         state = occ.state,
@@ -267,7 +278,7 @@ class AlarmEngine(context: Context) {
         mission =
           if (primary.mission.isNone) null
           else session?.toMap(now) ?: MissionSession(primary.mission, "", now).toMap(now),
-        emergencyAvailable = session?.emergencyAvailable(now) ?: false,
+        emergency = emergency,
       )
     }
   }
@@ -326,20 +337,88 @@ class AlarmEngine(context: Context) {
   }
 
   /**
-   * 003 interim emergency path (FR-008, FR-017): a mission alarm may only be stopped from
-   * the ring screen once the emergency path is available; otherwise the mission must finish.
+   * A mission alarm stops only through its mission or the emergency PIN (003 FR-008,
+   * 005 FR-011); the interim hold-to-stop is gone.
    */
   fun checkStopAllowed() {
     val state = ringState() ?: return
-    if (state.alarm.mission.isNone || state.emergencyAvailable) return
+    if (state.alarm.mission.isNone) return
     throw AlarmCoreException(ErrorCode.MISSION_REQUIRED, "finish the mission to stop")
+  }
+
+  // --- 005: emergency PIN ---
+
+  fun hasPin(): Boolean = store.emergencyPin() != null
+
+  /** FR-003: sets a new PIN without the old one, but never while an alarm rings. */
+  fun setPin(pin: String) {
+    synchronized(LOCK) {
+      if (!PinHash.isValid(pin)) throw AlarmCoreException(ErrorCode.INVALID_PIN, "the PIN is 4 digits")
+      if (ringState() != null) throw AlarmCoreException(ErrorCode.PIN_BUSY, "an alarm is ringing")
+      store.saveEmergencyPin(PinHash.create(pin))
+      AlarmEvents.onReadinessChanged?.invoke()
+    }
+  }
+
+  /** Whether the PIN can still end a ring today (005 FR-008); pauses are temporary. */
+  fun emergencyUsableToday(): Boolean =
+    EmergencyLogic.usableToday(hasPin(), store.emergencyUse(), LocalDate.now())
+
+  /** 005 FR-007..009: returns the result and, when paused, the end of the pause. */
+  fun emergencyStop(pin: String): Pair<String, Long?> {
+    synchronized(LOCK) {
+      val state = ringState() ?: return "stopped" to null
+      if (state.alarm.mission.isNone) {
+        stop()
+        return "stopped" to null
+      }
+      val now = System.currentTimeMillis()
+      val today = LocalDate.now()
+      val stored = store.emergencyPin()
+      val use = store.emergencyUse()
+      when (EmergencyLogic.availability(stored != null, use, today, now)) {
+        EmergencyAvailability.NO_PIN -> return "noPin" to null
+        EmergencyAvailability.USED_TODAY -> return "usedToday" to null
+        EmergencyAvailability.PAUSED -> return "paused" to use.pausedUntil
+        EmergencyAvailability.AVAILABLE -> Unit
+      }
+      if (!PinHash.verify(pin, stored!!)) {
+        val next = EmergencyLogic.onWrong(use, now)
+        store.saveEmergencyUse(next)
+        Log.i(TAG, "emergency stop: wrong PIN (${next.wrongInRow})")
+        val paused = next.pausedUntil
+        return if (paused != null && paused > now) "paused" to paused else "wrong" to null
+      }
+      store.saveEmergencyUse(EmergencyLogic.onUsed(today))
+      Log.i(TAG, "emergency stop: used")
+      // An escape, not a normal end: no "Are you awake?" check (004 FR-001).
+      stop()
+      AlarmEvents.onReadinessChanged?.invoke()
+      return "stopped" to null
+    }
+  }
+
+  /** 005 FR-010: the stop is not available and the mission cannot be finished: switch to Math. */
+  fun startMathFallback() {
+    synchronized(LOCK) {
+      val state = ringState() ?: return
+      if (state.alarm.mission.isNone || emergencyUsableToday()) {
+        throw AlarmCoreException(ErrorCode.MISSION_REQUIRED, "the emergency stop is still available")
+      }
+      val key = MissionRuntime.keyFor(state.alarm.id, state.scheduledAt)
+      if (MissionRuntime.session?.let { it.fallback && it.key == key } == true) return
+      Log.i(TAG, "mission fallback: math")
+      MissionRuntime.session = MissionSession.fallbackFor(key, System.currentTimeMillis())
+      MissionRuntime.onFallback?.invoke()
+      AlarmEvents.onRingStateChanged?.invoke(ringState()?.toMap())
+    }
   }
 
   /** Math finished in the ring screen (contracts/alarm-core-missions.md). */
   fun completeMission() {
     synchronized(LOCK) {
       val state = ringState()
-      if (state == null || state.alarm.mission !is Mission.Math) {
+      if (state == null || state.mission?.get("type") != "math") {
         throw AlarmCoreException(ErrorCode.MISSION_REQUIRED, "no math mission is ringing")
       }
       finishRing()
@@ -419,7 +498,8 @@ data class RingState(
   val scheduledAt: Long = 0L,
   /** 003: the mission and its live progress (data-model.md RingState.mission). */
   val mission: Map<String, Any?>? = null,
-  val emergencyAvailable: Boolean = false,
+  /** 005: 'available' | 'usedToday' | 'noPin' | 'paused' | 'none' (no mission). */
+  val emergency: String = "none",
 ) {
   fun toMap(): Map<String, Any?> =
     mapOf(
@@ -433,6 +513,6 @@ data class RingState(
       "snoozeUntil" to snoozeUntil?.toDouble(),
       "isTest" to isTest,
       "mission" to mission,
-      "emergencyAvailable" to emergencyAvailable,
+      "emergency" to emergency,
     )
 }

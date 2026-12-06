@@ -4,6 +4,7 @@ import { evaluateReadiness } from '../evaluate';
 const fine = (): ReadinessFacts => ({
   notifications: { applies: true, granted: true },
   activity: { applies: false, granted: true },
+  emergencyPin: { applies: false, granted: true },
   exactAlarms: { applies: false, granted: false },
   fullScreen: { applies: false, granted: false },
   battery: { applies: true, granted: true },
@@ -85,6 +86,17 @@ describe('evaluateReadiness (priority from data-model.md)', () => {
     expect(evaluateReadiness(f)).toMatchObject({ kind: 'open', key: 'lockScreen' });
     f.lockScreen.applies = false;
     expect(evaluateReadiness(f)).toMatchObject({ kind: 'open', key: 'overlay' });
+  });
+
+  it('emergency PIN: open only with a mission alarm, after activity (005 FR-005)', () => {
+    const f = fine();
+    f.emergencyPin.granted = false;
+    expect(evaluateReadiness(f)).toEqual({ kind: 'ready', lastTestAt: 1000 });
+    f.emergencyPin.applies = true;
+    f.battery.granted = false;
+    expect(evaluateReadiness(f)).toMatchObject({ kind: 'open', key: 'emergencyPin' });
+    f.activity = { applies: true, granted: false };
+    expect(evaluateReadiness(f)).toMatchObject({ kind: 'open', key: 'activity' });
   });
 
   it('activity permission: open only with a Step alarm, right after notifications (003 FR-018)', () => {

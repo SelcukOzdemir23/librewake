@@ -9,6 +9,7 @@ const NOW = new Date(2026, 11, 5, 12, 0);
 const fine = (): ReadinessFacts => ({
   notifications: { applies: true, granted: true },
   activity: { applies: false, granted: true },
+  emergencyPin: { applies: false, granted: true },
   exactAlarms: { applies: false, granted: false },
   fullScreen: { applies: false, granted: false },
   battery: { applies: true, granted: true },

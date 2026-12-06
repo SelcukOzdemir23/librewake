@@ -33,7 +33,16 @@ export interface MissionProgress {
   lux?: number | null;
   difficulty?: MathDifficulty;
   sensorAvailable: boolean;
+  /** Sensor missions: missing, denied, or 60 s without progress. */
+  stuck?: boolean;
+  /** 005 FR-010: this ring switched to the Math fallback. */
+  fallback?: boolean;
 }
+
+/** 005: what the emergency stop can do right now; 'none' for alarms without a mission. */
+export type EmergencyState = 'available' | 'usedToday' | 'noPin' | 'paused' | 'none';
+
+export type EmergencyResult = 'stopped' | 'wrong' | 'paused' | 'usedToday' | 'noPin';
 
 export interface MissionSupport {
   light: boolean;
@@ -82,8 +91,8 @@ export interface RingState {
   isTest: boolean;
   /** 003: null for an alarm without a mission. */
   mission: MissionProgress | null;
-  /** 003 interim emergency path: the hold control shows as "Emergency stop". */
-  emergencyAvailable: boolean;
+  /** 005: the emergency PIN stop. */
+  emergency: EmergencyState;
 }
 
 export interface SaveResult {
@@ -104,7 +113,9 @@ export type AlarmCoreErrorCode =
   | 'SCHEDULE_FAILED'
   | 'VOLUME_FAILED'
   | 'TEST_BLOCKED'
-  | 'MISSION_REQUIRED';
+  | 'MISSION_REQUIRED'
+  | 'INVALID_PIN'
+  | 'PIN_BUSY';
 
 export const MAX_ALARMS = 50;
 export const MAX_LABEL_LENGTH = 40;
@@ -120,6 +131,7 @@ export const CHECK_DEFAULT = 5;
 export type ReadinessKey =
   | 'notifications'
   | 'activity'
+  | 'emergencyPin'
   | 'exactAlarms'
   | 'fullScreen'
   | 'battery'
@@ -140,6 +152,8 @@ export interface ReadinessFacts {
   notifications: GrantFact;
   /** 003 FR-018: physical activity, when an enabled alarm uses Step. */
   activity: GrantFact;
+  /** 005 FR-005: a PIN, when an enabled alarm has a mission. */
+  emergencyPin: GrantFact;
   exactAlarms: GrantFact;
   fullScreen: GrantFact;
   battery: GrantFact;

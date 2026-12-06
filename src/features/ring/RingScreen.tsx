@@ -10,6 +10,7 @@ import { HoldButton } from '@/src/shared/components/HoldButton';
 import { Text } from '@/src/shared/components/Text';
 import { MathMission } from '@/src/features/missions/components/MathMission';
 import { MissionProgress } from '@/src/features/missions/components/MissionProgress';
+import { EmergencyPanel } from '@/src/features/emergency/EmergencyPanel';
 
 function useNow(): Date {
   const [now, setNow] = useState(() => new Date());
@@ -24,8 +25,9 @@ function useNow(): Date {
  * Ringing screen (DESIGN.md §5). Stop, snooze and mission completion run natively, so they
  * work even if this screen is slow to load.
  * - No mission: time, label, snooze while available, hold-to-stop.
- * - With a mission (003): the instruction, the mission block, snooze, and the emergency stop
- *   only once the native side offers it (FR-008, FR-016, FR-017).
+ * - With a mission (003): the instruction, the mission block, snooze, and a quiet
+ *   "Emergency stop" that asks for the PIN (005 FR-006, FR-007). Without a PIN, or once
+ *   today's stop is used and the sensor is stuck, the mission becomes Math (FR-010).
  */
 export function RingScreen() {
   const [ring, setRing] = useState<RingState | null>(null);
@@ -69,6 +71,7 @@ function RingBody({
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const now = useNow();
+  const [emergencyOpen, setEmergencyOpen] = useState(false);
 
   const run = (action: () => Promise<unknown>) => {
     setFailed(false);
@@ -127,8 +130,22 @@ function RingBody({
           </Text>
         </View>
 
-        {mission.type === 'math' ? (
+        {mission.fallback ? (
+          <Text variant="body" color="inkDim" testID="mission-fallback">
+            {t('ring.fallback')}
+          </Text>
+        ) : null}
+
+        {emergencyOpen ? (
+          <EmergencyPanel
+            emergency={ring.emergency}
+            onClose={() => setEmergencyOpen(false)}
+            onError={() => setFailed(true)}
+          />
+        ) : mission.type === 'math' ? (
           <MathMission
+            // A new key restarts the sums when the ring switches to the fallback.
+            key={mission.fallback ? 'fallback' : 'math'}
             difficulty={mission.difficulty ?? 'medium'}
             count={mission.target}
             onError={() => setFailed(true)}
@@ -136,22 +153,25 @@ function RingBody({
         ) : (
           <MissionProgress
             progress={{ ...mission, type: mission.type }}
-            emergencyAvailable={ring.emergencyAvailable}
+            stuck={mission.stuck === true}
           />
         )}
 
         <View style={styles.bottom}>
           {error}
           {snooze}
-          {ring.emergencyAvailable ? (
-            <HoldButton
+          {emergencyOpen ? null : (
+            <Button
               variant="quiet"
               testID="emergency-stop"
-              label={t('ring.emergency.hint')}
-              accessibilityLabel={t('ring.emergency.a11y')}
-              onComplete={() => run(() => AlarmCore.stopRinging())}
+              label={t('ring.emergency')}
+              onPress={() =>
+                ring.emergency === 'noPin'
+                  ? run(() => AlarmCore.startMathFallback())
+                  : setEmergencyOpen(true)
+              }
             />
-          ) : null}
+          )}
         </View>
       </ScrollView>
     );

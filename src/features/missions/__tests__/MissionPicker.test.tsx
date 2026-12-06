@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { act, fireEvent, screen } from '@testing-library/react-native';
-import type { Alarm } from '@/modules/alarm-core';
+import { AlarmCore, type Alarm } from '@/modules/alarm-core';
 import { fakeAlarmCore } from '@/src/test/fakeAlarmCore';
 import { renderWithProviders } from '@/src/test/render';
 import { EditorSentence } from '@/src/features/alarm/components/EditorSentence';
@@ -44,6 +44,7 @@ async function openPicker() {
 
 beforeEach(() => {
   fakeAlarmCore.reset();
+  fakeAlarmCore.setPin('1234');
   latest = start;
   mockHas.mockResolvedValue(true);
   mockRequest.mockResolvedValue('granted');
@@ -133,5 +134,58 @@ describe('alarm block with a mission (FR-007)', () => {
       />,
     );
     expect(screen.getByText('once · stops after 20 steps')).toBeOnTheScreen();
+  });
+});
+
+async function typePin(pin: string) {
+  for (const digit of pin) await fireEvent.press(screen.getByTestId(`pin-${digit}`));
+}
+
+describe('emergency PIN with the first mission (005 US1)', () => {
+  beforeEach(() => fakeAlarmCore.setPin(null));
+
+  it('asks for the PIN twice before the first mission is applied', async () => {
+    await renderWithProviders(<Harness />);
+    await openPicker();
+    await fireEvent.press(screen.getByTestId('mission-math'));
+    expect(latest.mission).toEqual({ type: 'none' });
+    expect(screen.getByText('Set an emergency PIN')).toBeOnTheScreen();
+    await typePin('2468');
+    expect(screen.getByText('Enter the same 4 digits again.')).toBeOnTheScreen();
+    await typePin('2468');
+    expect(AlarmCore.setEmergencyPin).toHaveBeenCalledWith('2468');
+    expect(latest.mission).toEqual({ type: 'math', difficulty: 'medium', count: 3 });
+  });
+
+  it('a mismatch starts again and keeps the mission', async () => {
+    await renderWithProviders(<Harness />);
+    await openPicker();
+    await fireEvent.press(screen.getByTestId('mission-light'));
+    await typePin('2468');
+    await typePin('1357');
+    expect(screen.getByText("The two PINs don't match. Start again.")).toBeOnTheScreen();
+    expect(latest.mission).toEqual({ type: 'none' });
+  });
+
+  it('leaving the PIN step keeps the mission unchanged', async () => {
+    await renderWithProviders(<Harness />);
+    await openPicker();
+    await fireEvent.press(screen.getByTestId('mission-light'));
+    await fireEvent.press(screen.getByTestId('pin-cancel'));
+    expect(latest.mission).toEqual({ type: 'none' });
+    expect(screen.getByTestId('mission-light')).toBeOnTheScreen();
+  });
+
+  it('with a PIN, a mission applies at once and the PIN can be changed (FR-003)', async () => {
+    fakeAlarmCore.setPin('2468');
+    await renderWithProviders(<Harness />);
+    await openPicker();
+    await fireEvent.press(screen.getByTestId('mission-light'));
+    expect(latest.mission).toEqual({ type: 'light' });
+    await fireEvent.press(screen.getByTestId('pin-change'));
+    expect(screen.getByText('New emergency PIN')).toBeOnTheScreen();
+    await typePin('1111');
+    await typePin('1111');
+    expect(AlarmCore.setEmergencyPin).toHaveBeenLastCalledWith('1111');
   });
 });

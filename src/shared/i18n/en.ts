@@ -223,8 +223,6 @@ export const en = {
   'ring.light.bright': 'Bright enough. Hold it there.',
   'ring.light.a11y': 'Brightness {lux} of {target} lux',
   'ring.sensorMissing': "This mission can't run on this phone right now. Use the emergency stop.",
-  'ring.emergency.hint': 'Hold for emergency stop',
-  'ring.emergency.a11y': 'Emergency stop. Double tap and hold.',
   'ready.activity': "Step alarms can't count steps without the activity permission. [[fix]]",
   'editor.check.off': "don't ask if I'm awake",
   'editor.check.on': "ask if I'm awake {minutes} min later",
@@ -237,6 +235,29 @@ export const en = {
   'sheet.check.minutes': '{minutes} min later',
   'sheet.check.less': 'One minute sooner',
   'sheet.check.more': 'One minute later',
+  'pin.title.new': 'Set an emergency PIN',
+  'pin.title.change': 'New emergency PIN',
+  'pin.why':
+    'With a mission, the alarm stops only when the mission is done. In a real emergency, this 4-digit PIN stops it, once a day.',
+  'pin.enter': 'Enter 4 digits.',
+  'pin.confirm': 'Enter the same 4 digits again.',
+  'pin.mismatch': "The two PINs don't match. Start again.",
+  'pin.saved': 'PIN saved.',
+  'pin.busy': 'An alarm is ringing. Change the PIN after it.',
+  'pin.change': 'Change emergency PIN',
+  'pin.cancel': 'Not now',
+  'pin.key.delete': 'Delete last digit',
+  'pin.entered.a11y': '{count} of 4 digits entered',
+  'ring.emergency': 'Emergency stop',
+  'ring.emergency.prompt': 'Enter your emergency PIN.',
+  'ring.emergency.wrong': 'Wrong PIN. Try again.',
+  'ring.emergency.paused': 'Too many tries. Wait 30 seconds.',
+  'ring.emergency.usedToday':
+    "Today's emergency stop is used. Finish the mission to stop the alarm.",
+  'ring.emergency.close': 'Back to the mission',
+  'ring.fallback': 'The mission switched to sums so the alarm can be stopped.',
+  'ready.emergencyPin': 'Mission alarms need an emergency PIN. [[fix]]',
+  'ready.pinAction': 'Set PIN',
 } as const;
 
 export type MessageKey = keyof typeof en;

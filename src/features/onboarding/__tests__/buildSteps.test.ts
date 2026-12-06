@@ -4,6 +4,7 @@ import { buildSteps, isStepSatisfied } from '../buildSteps';
 const facts = (): ReadinessFacts => ({
   notifications: { applies: true, granted: false },
   activity: { applies: false, granted: true },
+  emergencyPin: { applies: false, granted: true },
   exactAlarms: { applies: false, granted: false },
   fullScreen: { applies: true, granted: true },
   battery: { applies: true, granted: false },

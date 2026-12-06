@@ -19,6 +19,7 @@ import { Choice } from '@/src/shared/components/Choice';
 import { Glyph } from '@/src/shared/components/Glyph';
 import { StepButton } from '@/src/shared/components/Stepper';
 import { Text } from '@/src/shared/components/Text';
+import { PinSetup } from '@/src/features/emergency/PinSetup';
 import { hasActivity, requestActivity } from '../activity';
 import {
   DIFFICULTIES,
@@ -162,6 +163,24 @@ function NumberStepper({
 export function MissionPicker({ value, onChange }: MissionPickerProps) {
   const { t } = useI18n();
   const support = useMissionSupport();
+  const [hasPin, setHasPin] = useState<boolean | null>(null);
+  /** 005 FR-002: the mission waiting for the PIN step; 'change' is the reset (FR-003). */
+  const [pinFor, setPinFor] = useState<MissionType | 'change' | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    AlarmCore.hasEmergencyPin()
+      .then((has) => {
+        if (active) setHasPin(has);
+      })
+      .catch(() => {
+        // Unknown: ask for a PIN with the first mission rather than skip it.
+        if (active) setHasPin(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
   const [askActivity, setAskActivity] = useState(false);
   const [denied, setDenied] = useState(false);
 
@@ -174,6 +193,15 @@ export function MissionPicker({ value, onChange }: MissionPickerProps) {
   const choose = async (type: MissionType) => {
     setDenied(false);
     if (type === value.type) return;
+    if (type !== 'none' && hasPin !== true) {
+      setAskActivity(false);
+      setPinFor(type);
+      return;
+    }
+    await apply(type);
+  };
+
+  const apply = async (type: MissionType) => {
     if (type === 'step' && !(await hasActivity())) {
       setAskActivity(true);
       return;
@@ -191,6 +219,21 @@ export function MissionPicker({ value, onChange }: MissionPickerProps) {
       setDenied(true);
     }
   };
+
+  if (pinFor != null) {
+    return (
+      <PinSetup
+        mode={pinFor === 'change' ? 'change' : 'new'}
+        onCancel={() => setPinFor(null)}
+        onDone={() => {
+          const type = pinFor;
+          setHasPin(true);
+          setPinFor(null);
+          if (type !== 'change') void apply(type);
+        }}
+      />
+    );
+  }
 
   return (
     <View style={styles.wrap} accessibilityRole="radiogroup">
@@ -262,6 +305,14 @@ export function MissionPicker({ value, onChange }: MissionPickerProps) {
           max={STEPS_MAX}
           step={STEPS_STEP}
           onChange={(steps) => onChange({ ...value, steps })}
+        />
+      ) : null}
+      {hasPin && pinFor == null ? (
+        <Button
+          variant="quiet"
+          label={t('pin.change')}
+          onPress={() => setPinFor('change')}
+          testID="pin-change"
         />
       ) : null}
     </View>
