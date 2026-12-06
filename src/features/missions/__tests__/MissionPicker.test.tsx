@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { act, fireEvent, screen } from '@testing-library/react-native';
-import type { Alarm } from '@/modules/alarm-core';
+import { AlarmCore, type Alarm } from '@/modules/alarm-core';
 import { fakeAlarmCore } from '@/src/test/fakeAlarmCore';
 import { renderWithProviders } from '@/src/test/render';
 import { EditorSentence } from '@/src/features/alarm/components/EditorSentence';
@@ -44,6 +44,7 @@ async function openPicker() {
 
 beforeEach(() => {
   fakeAlarmCore.reset();
+  fakeAlarmCore.setPin('1234');
   latest = start;
   mockHas.mockResolvedValue(true);
   mockRequest.mockResolvedValue('granted');
@@ -133,5 +134,65 @@ describe('alarm block with a mission (FR-007)', () => {
       />,
     );
     expect(screen.getByText('once · stops after 20 steps')).toBeOnTheScreen();
+  });
+});
+
+async function typePin(pin: string) {
+  for (const digit of pin) await fireEvent.press(screen.getByTestId(`pin-${digit}`));
+}
+
+describe('emergency PIN with the first mission (005 US1)', () => {
+  beforeEach(() => fakeAlarmCore.setPin(null));
+
+  it('shows the settings first, then asks for the PIN twice when the sheet closes', async () => {
+    await renderWithProviders(<Harness />);
+    await openPicker();
+    await fireEvent.press(screen.getByTestId('mission-math'));
+    // Settings are visible straight away.
+    expect(screen.getByTestId('difficulty-hard')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId('difficulty-hard'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
+    expect(screen.getByText('Set an emergency PIN')).toBeOnTheScreen();
+    await typePin('2468');
+    expect(screen.getByText('Enter the same 4 digits again.')).toBeOnTheScreen();
+    await typePin('2468');
+    expect(AlarmCore.setEmergencyPin).toHaveBeenCalledWith('2468');
+    expect(latest.mission).toEqual({ type: 'math', difficulty: 'hard', count: 3 });
+    expect(screen.queryByText('Set an emergency PIN')).toBeNull();
+  });
+
+  it('a mismatch starts again', async () => {
+    await renderWithProviders(<Harness />);
+    await openPicker();
+    await fireEvent.press(screen.getByTestId('mission-light'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
+    await typePin('2468');
+    await typePin('1357');
+    expect(screen.getByText("The two PINs don't match. Start again.")).toBeOnTheScreen();
+    expect(AlarmCore.setEmergencyPin).not.toHaveBeenCalled();
+  });
+
+  it('leaving the PIN step puts the previous mission back (FR-002)', async () => {
+    await renderWithProviders(<Harness />);
+    await openPicker();
+    await fireEvent.press(screen.getByTestId('mission-light'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Not now' }));
+    expect(latest.mission).toEqual({ type: 'none' });
+  });
+
+  it('with a PIN, the sheet just closes, and the PIN can be changed (FR-003)', async () => {
+    fakeAlarmCore.setPin('2468');
+    await renderWithProviders(<Harness />);
+    await openPicker();
+    await fireEvent.press(screen.getByTestId('mission-light'));
+    expect(latest.mission).toEqual({ type: 'light' });
+    await fireEvent.press(screen.getByTestId('pin-change'));
+    expect(screen.getByText('New emergency PIN')).toBeOnTheScreen();
+    await typePin('1111');
+    await typePin('1111');
+    expect(AlarmCore.setEmergencyPin).toHaveBeenLastCalledWith('1111');
+    await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
+    expect(screen.queryByText('Set an emergency PIN')).toBeNull();
   });
 });

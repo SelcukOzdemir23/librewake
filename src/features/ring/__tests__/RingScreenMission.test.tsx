@@ -15,7 +15,7 @@ const ring = (mission: MissionProgress, over: Partial<RingState> = {}): RingStat
   snoozeUntil: null,
   isTest: false,
   mission,
-  emergencyAvailable: false,
+  emergency: 'available',
   ...over,
 });
 
@@ -44,12 +44,12 @@ beforeEach(() => {
 });
 
 describe('RingScreen with a mission (003)', () => {
-  it('offers no hold-to-stop for a mission alarm (FR-008)', async () => {
+  it('offers no hold-to-stop, only a quiet emergency stop (003 FR-008, 005 FR-006)', async () => {
     fakeAlarmCore.ring(ring(math));
     await renderWithProviders(<RingScreen />);
     await screen.findByTestId('mission-block-math');
     expect(screen.queryByText('Hold to stop')).toBeNull();
-    expect(screen.queryByTestId('emergency-stop')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Emergency stop' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Snooze 5 min' })).toBeOnTheScreen();
   });
 
@@ -77,41 +77,22 @@ describe('RingScreen with a mission (003)', () => {
     expect(AlarmCore.completeMission).toHaveBeenCalledTimes(1);
   });
 
-  it('step: shows the big counter and the emergency stop once offered (FR-016, FR-017)', async () => {
-    jest.useFakeTimers();
-    try {
-      fakeAlarmCore.ring(ring({ type: 'step', target: 20, progress: 12, sensorAvailable: true }));
-      await renderWithProviders(<RingScreen />);
-      expect(await screen.findByText('12 / 20')).toBeOnTheScreen();
-      expect(screen.getByText('Take 20 steps, the kitchen will do.')).toBeOnTheScreen();
-      expect(screen.queryByTestId('emergency-stop')).toBeNull();
-
-      await act(async () =>
-        fakeAlarmCore.ring(
-          ring(
-            { type: 'step', target: 20, progress: 12, sensorAvailable: true },
-            { emergencyAvailable: true },
-          ),
-        ),
-      );
-      expect(screen.getByText('Walk with the phone in your hand or pocket.')).toBeOnTheScreen();
-      const stop = screen.getByRole('button', { name: 'Emergency stop. Double tap and hold.' });
-      await fireEvent(stop, 'pressIn');
-      await act(async () => {
-        jest.advanceTimersByTime(1600);
-      });
-      expect(AlarmCore.stopRinging).toHaveBeenCalled();
-    } finally {
-      jest.useRealTimers();
-    }
+  it('step: shows the big counter, and a hint once stuck', async () => {
+    fakeAlarmCore.ring(ring({ type: 'step', target: 20, progress: 12, sensorAvailable: true }));
+    await renderWithProviders(<RingScreen />);
+    expect(await screen.findByText('12 / 20')).toBeOnTheScreen();
+    expect(screen.getByText('Take 20 steps, the kitchen will do.')).toBeOnTheScreen();
+    await act(async () =>
+      fakeAlarmCore.ring(
+        ring({ type: 'step', target: 20, progress: 12, sensorAvailable: true, stuck: true }),
+      ),
+    );
+    expect(screen.getByText('Walk with the phone in your hand or pocket.')).toBeOnTheScreen();
   });
 
-  it('a missing sensor says so and offers the emergency stop at once', async () => {
+  it('a missing sensor says so', async () => {
     fakeAlarmCore.ring(
-      ring(
-        { type: 'step', target: 30, progress: 0, sensorAvailable: false },
-        { emergencyAvailable: true },
-      ),
+      ring({ type: 'step', target: 30, progress: 0, sensorAvailable: false, stuck: true }),
     );
     await renderWithProviders(<RingScreen />);
     expect(
@@ -119,7 +100,6 @@ describe('RingScreen with a mission (003)', () => {
         "This mission can't run on this phone right now. Use the emergency stop.",
       ),
     ).toBeOnTheScreen();
-    expect(screen.getByTestId('emergency-stop')).toBeOnTheScreen();
   });
 
   it('light: brightness against the target, and "bright enough" while counting', async () => {
@@ -135,5 +115,47 @@ describe('RingScreen with a mission (003)', () => {
       ),
     );
     expect(screen.getByText('Bright enough. Hold it there.')).toBeOnTheScreen();
+  });
+});
+
+const step: MissionProgress = { type: 'step', target: 20, progress: 0, sensorAvailable: true };
+
+async function typePin(pin: string) {
+  for (const digit of pin) await fireEvent.press(screen.getByTestId(`pin-${digit}`));
+}
+
+describe('emergency PIN on the ring screen (005)', () => {
+  it('the right PIN stops the ring; a wrong one says so (FR-007)', async () => {
+    fakeAlarmCore.setPin('2468');
+    fakeAlarmCore.ring(ring(step));
+    await renderWithProviders(<RingScreen />);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Emergency stop' }));
+    await typePin('1111');
+    expect(screen.getByText('Wrong PIN. Try again.')).toBeOnTheScreen();
+    await typePin('2468');
+    expect(AlarmCore.emergencyStop).toHaveBeenLastCalledWith('2468');
+    expect(AlarmCore.stopRinging).not.toHaveBeenCalled();
+  });
+
+  it('once used today, it says so and shows no pad (FR-008)', async () => {
+    fakeAlarmCore.setPin('2468');
+    fakeAlarmCore.ring(ring(step, { emergency: 'usedToday' }));
+    await renderWithProviders(<RingScreen />);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Emergency stop' }));
+    expect(
+      screen.getByText("Today's emergency stop is used. Finish the mission to stop the alarm."),
+    ).toBeOnTheScreen();
+    expect(screen.queryByTestId('pin-1')).toBeNull();
+  });
+
+  it('without a PIN, the mission switches to Math (FR-010)', async () => {
+    fakeAlarmCore.ring(ring(step, { emergency: 'noPin' }));
+    await renderWithProviders(<RingScreen />);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Emergency stop' }));
+    expect(AlarmCore.startMathFallback).toHaveBeenCalled();
+    expect(
+      await screen.findByText('The mission switched to sums so the alarm can be stopped.'),
+    ).toBeOnTheScreen();
+    expect(screen.getByTestId('mission-block-math')).toBeOnTheScreen();
   });
 });

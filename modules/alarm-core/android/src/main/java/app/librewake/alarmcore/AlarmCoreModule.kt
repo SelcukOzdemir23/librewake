@@ -155,6 +155,26 @@ class AlarmCoreModule : Module() {
       }
     }
 
+    // --- 005 emergency PIN (contracts/alarm-core-pin.md) ---
+
+    AsyncFunction("hasEmergencyPin") { engine.hasPin() }
+
+    AsyncFunction("setEmergencyPin") { pin: String -> bridged { engine.setPin(pin) } }
+
+    AsyncFunction("emergencyStop") { pin: String ->
+      bridged {
+        val (result, pausedUntil) = engine.emergencyStop(pin)
+        if (result == "stopped") {
+          RingService.stop(context)
+          Notifications.clearSnoozed(context)
+          RingUi.closeAll()
+        }
+        mapOf("result" to result, "pausedUntil" to pausedUntil?.toDouble())
+      }
+    }
+
+    AsyncFunction("startMathFallback") { bridged { engine.startMathFallback() } }
+
     AsyncFunction("reportMissionActivity") {
       MissionRuntime.session?.onActivity(System.currentTimeMillis())
       MissionRuntime.onActivity?.invoke()

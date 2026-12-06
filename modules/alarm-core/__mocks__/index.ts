@@ -6,6 +6,7 @@
 import type {
   Alarm,
   AlarmCoreErrorCode,
+  EmergencyResult,
   MissionSupport,
   OnboardingProgress,
   PermissionKey,
@@ -41,6 +42,7 @@ const allGranted = (): PermissionStatus => ({
 const readyFacts = (): ReadinessFacts => ({
   notifications: { applies: true, granted: true },
   activity: { applies: false, granted: true },
+  emergencyPin: { applies: false, granted: true },
   exactAlarms: { applies: false, granted: true },
   fullScreen: { applies: false, granted: true },
   battery: { applies: true, granted: true },
@@ -60,6 +62,8 @@ const state = {
   alarms: new Map<string, Alarm>(),
   ring: null as RingState | null,
   missionSupport: { light: true, step: true } as MissionSupport,
+  pin: null as string | null,
+  emergencyUsed: false,
   permissions: allGranted(),
   failNext: null as AlarmCoreErrorCode | null,
   now: () => new Date(),
@@ -115,12 +119,43 @@ export const AlarmCore = {
   getRingState: jest.fn(async () => state.ring),
   stopRinging: jest.fn(async () => {
     const ring = state.ring;
-    if (ring?.mission && !ring.emergencyAvailable) {
+    if (ring?.mission) {
       throw new AlarmCoreError('MISSION_REQUIRED', 'finish the mission');
     }
     setRing(null);
   }),
   getMissionSupport: jest.fn(async () => ({ ...state.missionSupport })),
+  hasEmergencyPin: jest.fn(async () => state.pin != null),
+  setEmergencyPin: jest.fn(async (pin: string) => {
+    if (!/^[0-9]{4}$/.test(pin)) throw new AlarmCoreError('INVALID_PIN', 'pin');
+    if (state.ring) throw new AlarmCoreError('PIN_BUSY', 'ringing');
+    state.pin = pin;
+  }),
+  emergencyStop: jest.fn(
+    async (pin: string): Promise<{ result: EmergencyResult; pausedUntil: number | null }> => {
+      if (state.pin == null) return { result: 'noPin', pausedUntil: null };
+      if (state.emergencyUsed) return { result: 'usedToday', pausedUntil: null };
+      if (pin !== state.pin) return { result: 'wrong', pausedUntil: null };
+      state.emergencyUsed = true;
+      setRing(null);
+      return { result: 'stopped', pausedUntil: null };
+    },
+  ),
+  startMathFallback: jest.fn(async () => {
+    const ring = state.ring;
+    if (!ring?.mission) return;
+    setRing({
+      ...ring,
+      mission: {
+        type: 'math',
+        target: 3,
+        progress: 0,
+        difficulty: 'medium',
+        sensorAvailable: true,
+        fallback: true,
+      },
+    });
+  }),
   completeMission: jest.fn(async () => {
     if (state.ring?.mission?.type !== 'math') {
       throw new AlarmCoreError('MISSION_REQUIRED', 'no math mission');
@@ -195,6 +230,8 @@ export const __fake = {
     state.fixOpened = 'screen';
     state.readinessListeners.clear();
     state.missionSupport = { light: true, step: true };
+    state.pin = null;
+    state.emergencyUsed = false;
     Object.values(AlarmCore).forEach((fn) => fn.mockClear());
   },
   setNow(now: () => Date): void {
@@ -214,6 +251,12 @@ export const __fake = {
   },
   setReadiness(update: (facts: ReadinessFacts) => void): void {
     update(state.readiness);
+  },
+  setPin(pin: string | null): void {
+    state.pin = pin;
+  },
+  setEmergencyUsed(used: boolean): void {
+    state.emergencyUsed = used;
   },
   setMissionSupport(support: MissionSupport): void {
     state.missionSupport = support;

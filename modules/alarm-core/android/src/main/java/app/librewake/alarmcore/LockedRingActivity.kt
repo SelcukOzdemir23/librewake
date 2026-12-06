@@ -21,9 +21,9 @@ import android.widget.TextView
  * Boot), when the React runtime may not be able to start. Same behavior as the React
  * screen: time, label, 1.5 s hold-to-stop, snooze if available. Colors from token resources.
  *
- * 003 (research R6): sensor missions show their progress as text and offer the hold only as
- * the emergency stop once it is available. Math has no native number pad, so before the
- * first unlock it offers only the emergency stop.
+ * 003 (research R6): sensor missions show their progress as text. Math has no native
+ * number pad, so before the first unlock it asks to unlock the phone.
+ * 005: mission alarms have no hold; a quiet "Emergency stop" opens a native 4-digit PIN pad.
  */
 class LockedRingActivity : Activity() {
   private val handler = Handler(Looper.getMainLooper())
@@ -31,7 +31,10 @@ class LockedRingActivity : Activity() {
   private lateinit var fill: View
   private var holdStart = 0L
   private var missionText: TextView? = null
-  private var holdButton: View? = null
+  private var pinPanel: View? = null
+  private var pinDots: TextView? = null
+  private var pinMessage: TextView? = null
+  private var pin = ""
 
   private val missionRefresh =
     object : Runnable {
@@ -73,16 +76,16 @@ class LockedRingActivity : Activity() {
     val mission = state.alarm.mission
     val progress = (state.mission?.get("progress") as? Int) ?: 0
     val sensorOk = state.mission?.get("sensorAvailable") as? Boolean ?: true
+    val fallback = state.mission?.get("fallback") == true
     missionText?.text =
       when {
+        fallback -> getString(R.string.locked_math)
         mission.usesSensor && !sensorOk -> getString(R.string.locked_sensor_missing)
         mission is Mission.Step -> getString(R.string.locked_step, mission.steps, progress)
         mission == Mission.Light && progress > 0 -> getString(R.string.locked_light_bright)
         mission == Mission.Light -> getString(R.string.locked_light)
         else -> getString(R.string.locked_math)
       }
-    val holdAllowed = mission.isNone || mission is Mission.Math || state.emergencyAvailable
-    holdButton?.visibility = if (holdAllowed) View.VISIBLE else View.GONE
   }
 
   override fun onDestroy() {
@@ -168,14 +171,118 @@ class LockedRingActivity : Activity() {
       )
     }
 
-    val emergency = !state.alarm.mission.isNone
-    holdButton = buildHoldButton(emergency)
-    root.addView(holdButton, LinearLayout.LayoutParams(-1, dp(64f).toInt()))
+    if (state.alarm.mission.isNone) {
+      root.addView(buildHoldButton(), LinearLayout.LayoutParams(-1, dp(64f).toInt()))
+    } else {
+      pinPanel = buildPinPanel().also { it.visibility = View.GONE }
+      root.addView(pinPanel, LinearLayout.LayoutParams(-1, -2))
+      root.addView(
+        TextView(this).apply {
+          text = getString(R.string.locked_emergency)
+          typeface = font("Archivo-SemiBold")
+          setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+          setTextColor(color(R.color.lw_ink_dim))
+          gravity = Gravity.CENTER
+          minHeight = dp(48f).toInt()
+          setOnClickListener { openPin() }
+        },
+        LinearLayout.LayoutParams(-1, -2),
+      )
+    }
     return root
   }
 
+  // --- 005: emergency PIN pad (FR-007) ---
+
+  private fun openPin() {
+    val emergency = engine.ringState()?.emergency
+    pinPanel?.visibility = View.VISIBLE
+    pin = ""
+    renderPin()
+    // Used up, or no PIN: before unlock the mission (or its Math fallback) must be finished.
+    if (emergency == "usedToday" || emergency == "noPin") {
+      pinMessage?.text = getString(R.string.locked_emergency_unlock)
+    }
+  }
+
+  private fun renderPin() {
+    pinDots?.text = "●".repeat(pin.length) + "○".repeat(4 - pin.length)
+    pinDots?.contentDescription = getString(R.string.locked_pin_entered, pin.length)
+  }
+
+  private fun onPinKey(key: String) {
+    if (key == "⌫") {
+      pin = pin.dropLast(1)
+    } else if (pin.length < 4) {
+      pin += key
+    }
+    renderPin()
+    if (pin.length == 4) submitPin()
+  }
+
+  private fun submitPin() {
+    val (result, _) = engine.emergencyStop(pin)
+    pin = ""
+    renderPin()
+    when (result) {
+      "stopped" -> {
+        RingService.stop(this)
+        finish()
+      }
+      "wrong" -> pinMessage?.text = getString(R.string.locked_pin_wrong)
+      "paused" -> pinMessage?.text = getString(R.string.locked_pin_paused)
+      else -> pinMessage?.text = getString(R.string.locked_emergency_unlock)
+    }
+  }
+
+  private fun buildPinPanel(): View {
+    val panel = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+    pinDots =
+      TextView(this).apply {
+        typeface = font("Archivo-SemiBold")
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 28f)
+        setTextColor(color(R.color.lw_ink))
+        gravity = Gravity.CENTER
+        letterSpacing = 0.3f
+      }
+    panel.addView(pinDots)
+    pinMessage =
+      TextView(this).apply {
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+        setTextColor(color(R.color.lw_ink))
+        gravity = Gravity.CENTER
+        accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+        text = getString(R.string.locked_pin_prompt)
+      }
+    panel.addView(pinMessage)
+    val rows = listOf(listOf("1", "2", "3"), listOf("4", "5", "6"), listOf("7", "8", "9"), listOf("", "0", "⌫"))
+    for (row in rows) {
+      val line = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+      for (key in row) {
+        val cell =
+          TextView(this).apply {
+            text = key
+            typeface = font("Archivo-SemiBold")
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 24f)
+            setTextColor(color(R.color.lw_ink))
+            gravity = Gravity.CENTER
+            minHeight = dp(56f).toInt()
+            if (key.isNotEmpty()) {
+              contentDescription = if (key == "⌫") getString(R.string.locked_pin_delete) else key
+              setOnClickListener { onPinKey(key) }
+            } else {
+              importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }
+          }
+        line.addView(cell, LinearLayout.LayoutParams(0, dp(56f).toInt(), 1f))
+      }
+      panel.addView(line)
+    }
+    return panel
+  }
+
   @SuppressLint("ClickableViewAccessibility")
-  private fun buildHoldButton(emergency: Boolean): View {
+  private fun buildHoldButton(): View {
     val radius = dp(12f)
     val button =
       object : FrameLayout(this) {
@@ -192,8 +299,7 @@ class LockedRingActivity : Activity() {
         setColor(color(R.color.lw_ink))
       }
     button.clipToOutline = true
-    button.contentDescription =
-      getString(if (emergency) R.string.locked_emergency_a11y else R.string.locked_hold_a11y)
+    button.contentDescription = getString(R.string.locked_hold_a11y)
     button.accessibilityDelegate =
       object : View.AccessibilityDelegate() {
         override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
@@ -211,7 +317,7 @@ class LockedRingActivity : Activity() {
     button.addView(fill, FrameLayout.LayoutParams(-1, -1))
     button.addView(
       TextView(this).apply {
-        text = getString(if (emergency) R.string.locked_emergency else R.string.locked_hold)
+        text = getString(R.string.locked_hold)
         typeface = font("Archivo-SemiBold")
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
         setTextColor(color(R.color.lw_bg))

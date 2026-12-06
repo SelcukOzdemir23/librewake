@@ -19,6 +19,7 @@ import { Choice } from '@/src/shared/components/Choice';
 import { Glyph } from '@/src/shared/components/Glyph';
 import { StepButton } from '@/src/shared/components/Stepper';
 import { Text } from '@/src/shared/components/Text';
+import { PinSetup } from '@/src/features/emergency/PinSetup';
 import { hasActivity, requestActivity } from '../activity';
 import {
   DIFFICULTIES,
@@ -162,6 +163,24 @@ function NumberStepper({
 export function MissionPicker({ value, onChange }: MissionPickerProps) {
   const { t } = useI18n();
   const support = useMissionSupport();
+  const [hasPin, setHasPin] = useState<boolean | null>(null);
+  /** 005 FR-003: changing the PIN. The first PIN is asked when the sheet closes (FR-002). */
+  const [changingPin, setChangingPin] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    AlarmCore.hasEmergencyPin()
+      .then((has) => {
+        if (active) setHasPin(has);
+      })
+      .catch(() => {
+        // Unknown: ask for a PIN with the first mission rather than skip it.
+        if (active) setHasPin(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
   const [askActivity, setAskActivity] = useState(false);
   const [denied, setDenied] = useState(false);
 
@@ -191,6 +210,16 @@ export function MissionPicker({ value, onChange }: MissionPickerProps) {
       setDenied(true);
     }
   };
+
+  if (changingPin) {
+    return (
+      <PinSetup
+        mode="change"
+        onCancel={() => setChangingPin(false)}
+        onDone={() => setChangingPin(false)}
+      />
+    );
+  }
 
   return (
     <View style={styles.wrap} accessibilityRole="radiogroup">
@@ -262,6 +291,14 @@ export function MissionPicker({ value, onChange }: MissionPickerProps) {
           max={STEPS_MAX}
           step={STEPS_STEP}
           onChange={(steps) => onChange({ ...value, steps })}
+        />
+      ) : null}
+      {hasPin ? (
+        <Button
+          variant="quiet"
+          label={t('pin.change')}
+          onPress={() => setChangingPin(true)}
+          testID="pin-change"
         />
       ) : null}
     </View>

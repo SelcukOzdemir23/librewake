@@ -9,14 +9,15 @@ import { missionColor } from '../missions';
 
 export interface MissionProgressProps {
   progress: Progress & { type: 'step' | 'light' };
-  emergencyAvailable: boolean;
+  /** Sensor missing, denied, or 60 s without progress. */
+  stuck: boolean;
 }
 
 /**
  * 003 FR-013, DESIGN.md §1.3: the sensor mission block with one big number and a bar.
  * Step: "12 / 20". Light: the current lux against the target.
  */
-export function MissionProgress({ progress, emergencyAvailable }: MissionProgressProps) {
+export function MissionProgress({ progress, stuck }: MissionProgressProps) {
   const { t } = useI18n();
   const { colors } = useTheme();
   const step = progress.type === 'step';
@@ -33,7 +34,7 @@ export function MissionProgress({ progress, emergencyAvailable }: MissionProgres
 
   let hint: string;
   if (!progress.sensorAvailable) hint = t('ring.sensorMissing');
-  else if (step) hint = emergencyAvailable ? t('ring.step.stalled') : t('ring.step.hint');
+  else if (step) hint = stuck ? t('ring.step.stalled') : t('ring.step.hint');
   else hint = bright ? t('ring.light.bright') : t('ring.light.hint');
 
   return (

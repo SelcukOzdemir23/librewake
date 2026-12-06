@@ -15,7 +15,7 @@ const ringing: RingState = {
   snoozeUntil: null,
   isTest: false,
   mission: null,
-  emergencyAvailable: false,
+  emergency: 'none',
 };
 
 beforeEach(() => {

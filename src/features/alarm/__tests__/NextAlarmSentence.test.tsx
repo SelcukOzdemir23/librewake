@@ -86,7 +86,7 @@ describe('NextAlarmSentence', () => {
       snoozeUntil: new Date(2026, 11, 8, 7, 5).getTime(),
       isTest: false,
       mission: null,
-      emergencyAvailable: false,
+      emergency: 'none',
     };
     await show([alarm({ repeatDays: [1, 2, 3, 4, 5] })], new Date(2026, 11, 8, 7, 1), ring);
     expect(screen.getByLabelText('Snoozed. Ringing again at 07:05, in 4 min.')).toBeOnTheScreen();

@@ -152,3 +152,18 @@ unanswered checks the alarm ends with a notification.
 **Why:** The check has to work with the app closed, over the lock screen and after a
 restart. Reusing the alarm trigger and Direct Boot store gives it the same reliability as
 the alarm itself, without a second schedule that could disagree.
+
+## Emergency PIN as a salted hash in the alarm store (005 R1, R3)
+
+**Decision:** The 4-digit emergency PIN is stored as a PBKDF2-HMAC-SHA256 hash (random
+salt, 120,000 iterations) in the device-protected native store, and verified natively.
+The emergency stop works once per local calendar day; 5 wrong tries pause entry for 30 s.
+When it is not available (used today, or no PIN) and a sensor mission is stuck, the ring
+switches to Math (Medium, 3). The interim hold-to-stop from 003 is gone. Constitution
+2.1.0 records the storage choice.
+
+**Why:** The native ring screen must check the PIN before the first unlock, when
+expo-secure-store and the Keystore are not available. A 4-digit PIN is about
+deliberateness, not resisting an attacker; the hash keeps it out of app storage. The Math
+fallback means a mission alarm can always be stopped, without an effortless escape.
+

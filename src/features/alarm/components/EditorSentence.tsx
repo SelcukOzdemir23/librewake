@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
-import { MAX_LABEL_LENGTH, type Alarm } from '@/modules/alarm-core';
+import { AlarmCore, MAX_LABEL_LENGTH, type Alarm, type Mission } from '@/modules/alarm-core';
 import { useI18n } from '@/src/shared/i18n';
 import { fonts, radius, spacing, touchTarget, typography } from '@/src/shared/theme/tokens';
 import { useTheme } from '@/src/shared/theme/useTheme';
@@ -11,6 +11,7 @@ import { SnoozeStepper } from '@/src/shared/components/Stepper';
 import { Text } from '@/src/shared/components/Text';
 import { TimePicker } from '@/src/shared/components/TimePicker';
 import { MissionPicker } from '@/src/features/missions/components/MissionPicker';
+import { PinSetup } from '@/src/features/emergency/PinSetup';
 import { describeMissionSlot } from '@/src/features/missions/missions';
 import { describeDays, describeSnooze } from '../describe';
 import { CheckPicker } from './CheckPicker';
@@ -31,6 +32,32 @@ export function EditorSentence({ alarm, onChange }: EditorSentenceProps) {
   const { t, formatTime, sentence, timeParams } = i18n;
   const { colors } = useTheme();
   const [sheet, setSheet] = useState<SheetName>(null);
+  /** 005 FR-002: the mission when the picker opened, restored if the PIN step is left. */
+  const missionAtOpen = useRef<Mission>(alarm.mission);
+  const [pinStep, setPinStep] = useState(false);
+
+  const openMission = () => {
+    missionAtOpen.current = alarm.mission;
+    setPinStep(false);
+    setSheet('mission');
+  };
+
+  const closeMission = async () => {
+    if (pinStep) {
+      // Leaving the PIN step: the mission stays as it was (FR-002).
+      onChange({ ...alarm, mission: missionAtOpen.current });
+      setPinStep(false);
+      setSheet(null);
+      return;
+    }
+    const chosen = alarm.mission.type !== 'none';
+    const has = chosen ? await AlarmCore.hasEmergencyPin().catch(() => false) : true;
+    if (!has) {
+      setPinStep(true);
+      return;
+    }
+    setSheet(null);
+  };
 
   const time = formatTime(alarm.hour, alarm.minute);
   const days = describeDays(i18n, alarm.repeatDays);
@@ -69,7 +96,7 @@ export function EditorSentence({ alarm, onChange }: EditorSentenceProps) {
           mission: {
             text: mission,
             a11yLabel: t('editor.slot.mission.a11y', { value: mission }),
-            onPress: () => setSheet('mission'),
+            onPress: openMission,
           },
           check: {
             text: check,
@@ -135,10 +162,25 @@ export function EditorSentence({ alarm, onChange }: EditorSentenceProps) {
       <BottomSheet
         visible={sheet === 'mission'}
         title={t('sheet.mission.title')}
-        doneLabel={t('sheet.done')}
-        onClose={() => setSheet(null)}
+        doneLabel={t(pinStep ? 'pin.cancel' : 'sheet.done')}
+        onClose={() => void closeMission()}
       >
-        <MissionPicker value={alarm.mission} onChange={(m) => onChange({ ...alarm, mission: m })} />
+        {pinStep ? (
+          <PinSetup
+            mode="new"
+            onDone={() => {
+              setPinStep(false);
+              setSheet(null);
+            }}
+            onCancel={() => void closeMission()}
+            showCancel={false}
+          />
+        ) : (
+          <MissionPicker
+            value={alarm.mission}
+            onChange={(m) => onChange({ ...alarm, mission: m })}
+          />
+        )}
       </BottomSheet>
 
       <BottomSheet
