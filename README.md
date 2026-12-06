@@ -1,51 +1,65 @@
-# LibreWake
+<p align="center">
+  <img src="assets/icon.png" width="96" alt="" />
+</p>
 
-An alarm clock that gets you out of bed and asks nothing in return.
-No ads, no account, no tracking, no network.
+<h1 align="center">LibreWake</h1>
 
-Android · React Native + Expo (prebuild) · Kotlin alarm core · MIT
+<p align="center">
+  An Android alarm that gets you out of bed and asks nothing in return.<br />
+  No ads · no account · no tracking · no internet · MIT
+</p>
 
-> Status: v1 in progress. The alarm core (milestone 001) is in place; onboarding,
-> wake-up missions and the rest of v1 are listed in [docs/ROADMAP.md](docs/ROADMAP.md).
+<p align="center">
+  <img src="docs/screenshots/home.png" width="200" alt="Home: next alarm sentence and two alarms" />
+  <img src="docs/screenshots/ring.png" width="200" alt="Ringing with the Math mission" />
+  <img src="docs/screenshots/check.png" width="200" alt="Are you awake? check with a countdown" />
+  <img src="docs/screenshots/history.png" width="200" alt="History with a three-day streak" />
+</p>
 
-## Three promises
+## Why
 
-1. **It rings.** Alarms fire at their minute with the app closed, the phone idle, after a
-   reboot (even before you unlock), after an update, and across time zone changes.
-2. **It is private, provably.** The release APK declares no `INTERNET` permission. Check
-   it yourself:
-   ```bash
-   aapt2 dump permissions app-release.apk | grep INTERNET   # prints nothing
-   ```
-3. **It talks to you like a person.** Screens open with a sentence, such as "Yarın
-   07:00'de kalkıyorsun. 7 saat 20 dakika uykun var.", and the underlined words are the
-   parts you can change.
+Most alarm apps that are good at waking you up are full of ads, accounts and trackers.
+LibreWake keeps the useful parts (missions, a wake-up check, a streak) and drops the rest.
+The release APK has **no `INTERNET` permission**, so the privacy claim can be checked:
 
-## What works today (milestones 001–002)
+```bash
+aapt2 dump permissions LibreWake-1.0.0.apk | grep INTERNET   # prints nothing
+```
 
-- **Alarms:** multiple alarms, each one-time or on chosen weekdays, with an optional
-  label.
-- **Editing:** a sentence editor. Tap the time, the days, the snooze, or the label to
-  change it.
-- **Ringing:**
-  - full screen over the lock screen, or in front of other apps while the phone is in
-    use
-  - volume rises over 60 seconds, with vibration
-  - during a phone call, sound waits and vibration continues
-- **Stopping:** press and hold to stop. A sleepy tap does nothing.
-- **Snooze:** chosen per alarm, either off or 1–10 minutes, at most once per ring.
-- **Missed alarms:** if the phone was off at alarm time and starts within 10 minutes, the
-  alarm still rings; later than that, you get a "missed" notification.
-- **Onboarding:** one step per screen. Each permission is explained before it is asked,
-  steps that are already fine are skipped, and everything can be skipped. On Xiaomi,
-  Redmi and POCO phones it guides you to Autostart. It ends with a test alarm that rings
-  a minute later through the real alarm path.
-- **"Ready?" line:** the top of home says your alarms will ring, with when the last test
-  was. If something would stop them, it names the most important problem and offers one
-  fix: permissions, battery saving, Autostart (checked against real restarts), or a muted
-  alarm volume.
-- **Language and theme:** Turkish and English, light and dark theme following the
-  system, and the 12/24-hour format from the device.
+## Features
+
+- **Reliable alarms:** native scheduling (`AlarmManager.setAlarmClock`), full-screen over
+  the lock screen, volume ramp, vibration. Alarms survive restarts (even before the first
+  unlock), app updates, clock and time zone changes, Doze, and the app being swiped away.
+- **Missions:** stop an alarm only by
+  - **Math:** Easy, Medium or Hard, 1–5 sums
+  - **Steps:** 10–100, counted with the screen off
+  - **Light:** turn on the room light
+- **Emergency PIN:** a 4-digit PIN can stop a mission alarm, once a day. If the sensor fails
+  and the PIN is used up, the alarm switches to sums; it is never impossible to stop.
+- **"Are you awake?":** optional per alarm. A few minutes after the alarm stops, one tap
+  confirms; no answer and it rings again.
+- **Sounds:** six sounds made in this repository, or your own file. Vibration per alarm.
+- **History and streak:** 90 days on the phone, with a streak of mornings without snooze.
+- **Readiness:** onboarding and a small status chip check every setting that can silently
+  stop alarms: notifications, exact alarms, battery saving, and Xiaomi/Redmi/POCO Autostart
+  and lock-screen permissions. A test alarm rings through the real alarm path.
+- **Sentences, not settings:** an alarm reads as a sentence; tap a highlighted part to
+  change it. Turkish and English, light and dark.
+
+<p align="center">
+  <img src="docs/screenshots/editor.png" width="200" alt="Alarm editor as a sentence, one clause per line" />
+  <img src="docs/screenshots/home-dark.png" width="200" alt="Home in dark theme" />
+  <img src="docs/screenshots/history-dark.png" width="200" alt="History in dark theme" />
+  <img src="docs/screenshots/settings.png" width="200" alt="Settings" />
+</p>
+
+## Install
+
+Download `LibreWake-1.0.0.apk` from
+[Releases](https://github.com/SelcukOzdemir23/librewake/releases), open it on the phone and
+allow installing from that source. Android 10 or newer. The SHA-256 of the signing
+certificate is in the release notes.
 
 ## How it is built
 
@@ -57,52 +71,60 @@ flowchart LR
   Core --> AM["AlarmManager.setAlarmClock"]
   AM --> Rx["AlarmReceiver"]
   Boot["Boot / update / time change"] --> Core
-  Rx --> Svc["RingService: native sound, ramp, vibration"]
+  Rx --> Svc["RingService: sound, ramp, sensors"]
   Svc --> Ring["Ring screen over the lock screen"]
+  Rx --> Check["Are you awake? screen"]
 ```
 
-- **The alarm core is ours** (`modules/alarm-core`): a small Kotlin module, not a
-  third-party alarm library. It is the single source of truth for alarms, and it
-  schedules and rings without the JavaScript runtime.
-- **Next ring time is computed twice**, in Kotlin for scheduling and in TypeScript for
-  the "7 h 20 min" sentence. Both pass the same test vectors, including daylight-saving
-  gaps and overlaps.
-- **The design system lives in [DESIGN.md](DESIGN.md):** the "Sentence" direction,
-  Archivo type, one color per mission, and verified WCAG AA contrast.
+- **The alarm core is ours** (`modules/alarm-core`): a Kotlin module that schedules and
+  rings without the JavaScript runtime. It owns alarms, missions (sensor missions run in
+  the ring service), the awake check, the emergency PIN (a salted PBKDF2 hash) and the
+  history.
+- **Pure logic is unit-tested on both sides:** JUnit for scheduling, recurrence, missions,
+  the check, the PIN and history; Jest for the streak, the math generator (10,000 sums
+  per level), sentences and every screen flow.
+- **Design system:** [DESIGN.md](DESIGN.md): warm neutrals, Archivo, one color per
+  mission, WCAG AA contrast checked.
 
 ## Spec-driven
 
-This app is built with [GitHub Spec Kit](https://github.com/github/spec-kit). Nothing is
-coded without a spec.
-- [Constitution](.specify/memory/constitution.md): eight principles that every plan is
-  checked against.
-- [specs/001-alarm-core](specs/001-alarm-core/): the spec, clarifications, plan,
-  research, data model, contracts, tasks, and validation guide for this milestone.
-- [docs/DECISIONS.md](docs/DECISIONS.md): the main technical decisions, with the reasons
-  behind them.
+Built with [GitHub Spec Kit](https://github.com/github/spec-kit): nothing is coded without
+a spec.
+- [Constitution](.specify/memory/constitution.md): the principles every plan is checked
+  against.
+- [specs/](specs/): one folder per feature (001–008), each with its spec, clarifications,
+  plan, research, data model, tasks and device checklist.
+- [docs/DECISIONS.md](docs/DECISIONS.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Build
 
-Requires Node, the Android SDK, and **JDK 17**.
+Requires Node, the Android SDK and **JDK 17**.
 
 ```bash
 npm ci
 npx expo prebuild --platform android --clean      # android/ is generated, not committed
-JAVA_HOME=/path/to/jdk-17 npx expo run:android --device
-```
-
-## Verify
-
-```bash
 npx tsc --noEmit && npm run lint && npm test
-(cd android && ./gradlew :alarm-core:testDebugUnitTest assembleDebug)
+(cd android && ./gradlew :alarm-core:testDebugUnitTest assembleRelease)
 ```
 
-Ringing must also be checked on a physical phone. See
-[specs/001-alarm-core/quickstart.md](specs/001-alarm-core/quickstart.md) for the device
-test matrix.
+Without the release key the release APK is signed with the debug key, which is fine for
+trying it out. How releases are made: [docs/RELEASING.md](docs/RELEASING.md).
 
 ## License
 
-MIT. Archivo font: SIL Open Font License 1.1. The alarm sound is synthesized in this
-repository ([assets/sounds/SOURCES.md](assets/sounds/SOURCES.md)).
+MIT. Archivo: SIL Open Font License 1.1. All sounds are synthesized in this repository
+([assets/sounds/SOURCES.md](assets/sounds/SOURCES.md)).
+
+---
+
+## Türkçe
+
+LibreWake; reklamsız, hesapsız, internetsiz ve açık kaynak bir Android alarm uygulaması.
+Alarm başına görev seçilebiliyor: matematik, adım ya da ışık. Görevli bir alarm, görev
+bitmeden susmuyor. Gerçek bir acil durum için günde bir kez kullanılabilen 4 haneli bir
+acil PIN var. İsteğe bağlı "Uyanık mısın?" kontrolü, alarm sustuktan birkaç dakika sonra
+soruyor; cevap gelmezse alarm tekrar çalıyor. Altı hazır ses var, kendi ses dosyanı da
+seçebiliyorsun. Geçmiş ve ertelemeden geçen günlerin serisi yalnızca telefonda tutuluyor.
+
+Kurulum: [Releases](https://github.com/SelcukOzdemir23/librewake/releases) sayfasından
+`LibreWake-1.0.0.apk` dosyasını indirip telefonda aç. Android 10 ve üzeri gerekiyor.

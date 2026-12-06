@@ -135,7 +135,7 @@ describe('alarm block with a mission (FR-007)', () => {
         onRequestDelete={() => undefined}
       />,
     );
-    expect(screen.getByText('once · stops after 20 steps')).toBeOnTheScreen();
+    expect(screen.getByText('Once · stops after 20 steps')).toBeOnTheScreen();
   });
 });
 

@@ -326,4 +326,5 @@ export const tr: Catalog = {
   'ready.sheet.title': 'Bu telefon',
   'app.name': 'LibreWake',
   'history.last30': 'Son 30 gün',
+  'history.best.one': 'En iyi: 1 gün',
 };

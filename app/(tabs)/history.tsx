@@ -109,7 +109,7 @@ export default function HistoryScreen() {
                 <Text variant="sentenceM">{sentence}</Text>
                 {s.best > 0 ? (
                   <Text variant="body" color="inkDim">
-                    {t('history.best', { count: s.best })}
+                    {s.best === 1 ? t('history.best.one') : t('history.best', { count: s.best })}
                   </Text>
                 ) : null}
                 <Text variant="label" color="inkDim" style={styles.recent}>
