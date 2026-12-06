@@ -98,7 +98,6 @@ function RingBody({
 
   const padding = {
     backgroundColor: colors.bg,
-    // Leave room for the alarm notification banner Android may show on top.
     paddingTop: insets.top + BANNER_SPACE,
     paddingBottom: insets.bottom + spacing[5],
   };
@@ -204,10 +203,13 @@ function RingBody({
   );
 }
 
-/** Height of a heads-up notification, so it never covers the time. */
-const BANNER_SPACE = 120;
-/** Mission screens need the room for the pad; the banner only covers the time line. */
-const MISSION_BANNER_SPACE = 72;
+/**
+ * Top space. The heads-up banner is dropped once this screen shows (Notifications.quietRing),
+ * so only a little breathing room is left (design pass 2026-12-06).
+ */
+const BANNER_SPACE = 40;
+/** Mission screens need the room for the pad. */
+const MISSION_BANNER_SPACE = 16;
 
 const styles = StyleSheet.create({
   container: {

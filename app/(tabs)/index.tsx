@@ -15,7 +15,8 @@ import { formatDuration } from '@/src/features/alarm/duration';
 import { useFlash } from '@/src/features/alarm/flash';
 import { useAlarmStore } from '@/src/features/alarm/store';
 import { useNow, useRingState } from '@/src/features/alarm/useRingState';
-import { ReadinessLine } from '@/src/features/readiness/ReadinessLine';
+import { ReadinessChip } from '@/src/features/readiness/ReadinessChip';
+import { LogoMark } from '@/src/shared/components/LogoMark';
 import { useReadiness } from '@/src/features/readiness/useReadiness';
 
 const FLASH_MS = 6000;
@@ -63,12 +64,20 @@ export default function Home() {
 
   const header = (
     <View style={styles.header}>
-      <ReadinessLine
-        facts={facts}
-        now={now}
-        onRefresh={() => void refresh()}
-        onOpenSetup={openSetup}
-      />
+      <View style={styles.top}>
+        <View style={styles.brand}>
+          <LogoMark color={colors.ink} accent={colors.missionLight} />
+          <Text variant="title" accessibilityRole="header">
+            {t('app.name')}
+          </Text>
+        </View>
+        <ReadinessChip
+          facts={facts}
+          now={now}
+          onRefresh={() => void refresh()}
+          onOpenSetup={openSetup}
+        />
+      </View>
       {alarms.length > 0 ? (
         <NextAlarmSentence alarms={alarms} ring={ring} now={now} onEdit={edit} onAdd={add} />
       ) : (
@@ -118,7 +127,6 @@ export default function Home() {
             {t('home.limit')}
           </Text>
         ) : null}
-        <Button variant="quiet" label={t('home.setup')} onPress={openSetup} testID="open-setup" />
         <Button label={t('home.add')} onPress={add} disabled={atLimit} testID="add-alarm" />
       </View>
 
@@ -146,6 +154,13 @@ export default function Home() {
 }
 
 const styles = StyleSheet.create({
+  top: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing[3],
+  },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: spacing[2] },
   screen: {
     flex: 1,
   },

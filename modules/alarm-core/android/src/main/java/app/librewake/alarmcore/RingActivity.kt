@@ -25,6 +25,11 @@ class RingActivity : ReactActivity() {
     if (AlarmEngine(this).ringState() == null) finish()
   }
 
+  override fun onResume() {
+    super.onResume()
+    Notifications.quietRing(this)
+  }
+
   override fun onDestroy() {
     RingUi.unregister(this)
     super.onDestroy()

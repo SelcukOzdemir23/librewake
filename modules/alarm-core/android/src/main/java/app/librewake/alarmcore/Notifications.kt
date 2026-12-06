@@ -104,6 +104,36 @@ object Notifications {
       .build()
   }
 
+  /**
+   * Design pass 2026-12-06: once a ring screen is visible, the same ongoing notification is
+   * re-posted on the quiet status channel, so Android drops the heads-up banner that would
+   * otherwise sit over the screen. The service stays in the foreground with it.
+   */
+  fun quietRing(context: Context) {
+    val state = AlarmEngine(context).ringState() ?: return
+    if (state.state != OccurrenceState.RINGING) return
+    val open =
+      PendingIntent.getActivity(
+        context,
+        0,
+        ringActivityIntent(context),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+      )
+    val time = formatTime(context, state.alarm.hour, state.alarm.minute)
+    val notification =
+      NotificationCompat.Builder(context, CHANNEL_STATUS)
+        .setSmallIcon(R.drawable.ic_lw_alarm)
+        .setContentTitle(context.getString(R.string.ring_title, time))
+        .setContentText(state.alarm.label.ifBlank { context.getString(R.string.ring_text) })
+        .setCategory(NotificationCompat.CATEGORY_ALARM)
+        .setOngoing(true)
+        .setOnlyAlertOnce(true)
+        .setSilent(true)
+        .setContentIntent(open)
+        .build()
+    notify(context, ID_RING, notification)
+  }
+
   /** FR-014: while snoozed, show when it rings again. */
   fun showSnoozed(context: Context, until: Long) {
     val open =

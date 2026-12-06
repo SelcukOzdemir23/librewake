@@ -308,6 +308,22 @@ export const en = {
   'settings.about': 'About',
   'settings.about.body':
     'LibreWake {version}. Open source (MIT). No ads, no tracking, no internet: everything stays on this phone.',
+  'ready.chip.ok': 'Ready',
+  'ready.chip.test': 'Test it',
+  'ready.chip.testPending': 'Test {time}',
+  'ready.chip.notifications': 'Notifications',
+  'ready.chip.activity': 'Activity',
+  'ready.chip.emergencyPin': 'Emergency PIN',
+  'ready.chip.exactAlarms': 'Exact alarms',
+  'ready.chip.fullScreen': 'Full screen',
+  'ready.chip.battery': 'Battery',
+  'ready.chip.autostart': 'Autostart',
+  'ready.chip.lockScreen': 'Lock screen',
+  'ready.chip.overlay': 'Over apps',
+  'ready.chip.volume': 'Volume',
+  'ready.chip.a11y': 'Phone status: {status}. Tap for details.',
+  'ready.sheet.title': 'This phone',
+  'app.name': 'LibreWake',
 } as const;
 
 export type MessageKey = keyof typeof en;

@@ -11,7 +11,11 @@ import { Text } from '@/src/shared/components/Text';
 
 type TabButtonProps = TabTriggerSlotProps & { glyph: GlyphName; label: string };
 
-/** One tab: glyph over a word; the selected tab is ink, the others ink-dim (007 FR-006). */
+/**
+ * One tab in the floating capsule (design pass 2026-12-06): the selected tab is an ink
+ * pill with its glyph and word; the others show their glyph, and still say their word to
+ * screen readers (007 FR-006).
+ */
 const TabButton = forwardRef<View, TabButtonProps>(function TabButton(
   { glyph, label, isFocused, ...props },
   ref,
@@ -26,10 +30,14 @@ const TabButton = forwardRef<View, TabButtonProps>(function TabButton(
       accessibilityLabel={label}
       style={styles.tab}
     >
-      <Glyph name={glyph} color={isFocused ? colors.ink : colors.inkDim} />
-      <Text variant="label" color={isFocused ? 'ink' : 'inkDim'}>
-        {label}
-      </Text>
+      <View style={[styles.pill, isFocused ? { backgroundColor: colors.ink } : null]}>
+        <Glyph name={glyph} color={isFocused ? colors.bg : colors.inkDim} />
+        {isFocused ? (
+          <Text variant="label" color="bg" numberOfLines={1}>
+            {label}
+          </Text>
+        ) : null}
+      </View>
     </Pressable>
   );
 });
@@ -53,37 +61,50 @@ export default function TabsLayout() {
   return (
     <Tabs>
       <TabSlot />
-      <TabList
+      <View
         style={[
-          styles.bar,
-          {
-            backgroundColor: colors.surface,
-            borderTopColor: colors.line,
-            paddingBottom: insets.bottom,
-          },
+          styles.dock,
+          { backgroundColor: colors.bg, paddingBottom: insets.bottom + spacing[3] },
         ]}
       >
-        {TABS.map((tab) => (
-          <TabTrigger key={tab.name} name={tab.name} href={tab.href} asChild>
-            <TabButton glyph={tab.glyph} label={t(tab.label)} />
-          </TabTrigger>
-        ))}
-      </TabList>
+        <TabList
+          style={[styles.capsule, { backgroundColor: colors.surface, borderColor: colors.line }]}
+        >
+          {TABS.map((tab) => (
+            <TabTrigger key={tab.name} name={tab.name} href={tab.href} asChild>
+              <TabButton glyph={tab.glyph} label={t(tab.label)} />
+            </TabTrigger>
+          ))}
+        </TabList>
+      </View>
     </Tabs>
   );
 }
 
 const styles = StyleSheet.create({
-  bar: {
+  dock: {
+    paddingHorizontal: spacing[5],
+    paddingTop: spacing[2],
+  },
+  capsule: {
     flexDirection: 'row',
-    borderTopWidth: 1,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderRadius: 32,
+    padding: spacing[1],
   },
   tab: {
     flex: 1,
-    minHeight: touchTarget + spacing[3],
     alignItems: 'center',
     justifyContent: 'center',
-    gap: spacing[1],
-    paddingTop: spacing[2],
+    minHeight: touchTarget + spacing[2],
+  },
+  pill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing[2],
+    minHeight: touchTarget,
+    paddingHorizontal: spacing[4],
+    borderRadius: 26,
   },
 });
