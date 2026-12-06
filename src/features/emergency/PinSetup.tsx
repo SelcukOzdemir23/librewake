@@ -14,10 +14,18 @@ export interface PinSetupProps {
   onCancel: () => void;
   /** False when the surrounding sheet already offers the way out. */
   showCancel?: boolean;
+  /** False when the surrounding sheet already shows the title. */
+  showTitle?: boolean;
 }
 
 /** 005 US1: enter 4 digits, then the same 4 again (FR-001, FR-002). */
-export function PinSetup({ mode, onDone, onCancel, showCancel = true }: PinSetupProps) {
+export function PinSetup({
+  mode,
+  onDone,
+  onCancel,
+  showCancel = true,
+  showTitle = true,
+}: PinSetupProps) {
   const { t } = useI18n();
   const [first, setFirst] = useState<string | null>(null);
   const [value, setValue] = useState('');
@@ -54,9 +62,11 @@ export function PinSetup({ mode, onDone, onCancel, showCancel = true }: PinSetup
 
   return (
     <View style={styles.wrap} testID="pin-setup">
-      <Text variant="title" accessibilityRole="header">
-        {t(mode === 'new' ? 'pin.title.new' : 'pin.title.change')}
-      </Text>
+      {showTitle ? (
+        <Text variant="title" accessibilityRole="header">
+          {t(mode === 'new' ? 'pin.title.new' : 'pin.title.change')}
+        </Text>
+      ) : null}
       {mode === 'new' ? <Text variant="body">{t('pin.why')}</Text> : null}
       <Text variant="body" color="inkDim" accessibilityLiveRegion="polite" testID="pin-step">
         {t(first == null ? 'pin.enter' : 'pin.confirm')}

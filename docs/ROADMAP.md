@@ -14,7 +14,7 @@ features, each one going spec → plan → tasks → implement → PR → merge.
 | 004 | "Are you awake?" check, optional per alarm, with re-ring if it is not confirmed | Merged. Verified on device: check on time and confirmed. Open rows deferred (`specs/004-awake-check/checklists/device-validation.md`) |
 | 005 | Emergency dismiss: user-set PIN, once per day | Merged. Flow checked on device; open rows deferred (`specs/005-emergency-pin/checklists/device-validation.md`) |
 | 006 | Sounds: bundled set and custom sound file | Merged. Owner checked sound picking and own files on device |
-| 007 | Wake-up history and streak (on-device only), bottom tabs with History and Settings | In review (`specs/007-wake-history/`) |
+| 007 | Wake-up history and streak (on-device only), bottom tabs with History and Settings | Merged. Device rows open (`specs/007-wake-history/checklists/device-validation.md`) |
 | 008 | Release: signed APK on GitHub Releases, CHANGELOG, README screenshots | Planned |
 
 The order of 003–007 may change; 002 comes first because reliability depends on it.
@@ -31,22 +31,22 @@ Before release, one device session must also close every open row in the 001 and
 
 ### Design and polish pass before release (owner notes, 2026-12-06)
 
-One `fix/`/design pass, clarified with the owner first:
-- **Logo and app icon:** a distinctive LibreWake logo, used as the launcher icon (adaptive +
-  monochrome) and where it fits in the app (e.g. onboarding intro).
-- **New-alarm screen:** make the editor easier to understand (the long sentence with many
-  slots can confuse).
-- **Theme colors:** revisit the light and dark palettes.
-- **Readiness line:** the green "Hazır. Alarmların çalacak." is too big and long; make it a
-  short, compact status. "Bu telefonu hazırla" and similar links need a more distinctive
-  look and type.
-- **Ring screen:** remove the system heads-up banner over it; fix the cramped layout
-  (review with screenshots).
+Done in `fix/design-pass` (owner checked on device, 2026-12-06):
+- **Logo and app icon:** a half sun rising on a horizon (`scripts/build-icon.py`), as the
+  launcher, adaptive, monochrome and splash icons, and in the home header.
+- **New-alarm screen:** the sentence stays, one clause per line (owner's choice).
+- **Theme colors:** warm neutral light and dark palettes (contrast re-checked).
+- **Bottom tabs:** a floating capsule; the selected tab is an ink pill.
+- **Readiness:** a small chip (dot + one word) that opens the sentence and its fix; "Bu
+  telefonu hazırla" moved to Settings.
+- **Ring screen:** the heads-up banner is dropped once the screen shows; less top space.
 
 Feature 001 explicitly defers these, as noted in `specs/001-alarm-core/plan.md`, Note 1.
 
 ## v2 (not in v1, not in the code)
 
+- daily mood check-in in History (owner idea, 2026-12-06): a mood emoji, a short note and
+  an optional photo each day, on the phone only, shown next to the streak
 - photo mission
 - backup and export
 - F-Droid and Play Store distribution

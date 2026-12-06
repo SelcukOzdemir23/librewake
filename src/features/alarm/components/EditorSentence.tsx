@@ -185,8 +185,9 @@ export function EditorSentence({ alarm, onChange }: EditorSentenceProps) {
 
       <BottomSheet
         visible={sheet === 'mission'}
-        title={t('sheet.mission.title')}
+        title={t(pinStep ? 'pin.title.new' : 'sheet.mission.title')}
         doneLabel={t(pinStep ? 'pin.cancel' : 'sheet.done')}
+        doneVariant={pinStep ? 'quiet' : 'primary'}
         onClose={() => void closeMission()}
       >
         {pinStep ? (
@@ -198,6 +199,7 @@ export function EditorSentence({ alarm, onChange }: EditorSentenceProps) {
             }}
             onCancel={() => void closeMission()}
             showCancel={false}
+            showTitle={false}
           />
         ) : (
           <MissionPicker

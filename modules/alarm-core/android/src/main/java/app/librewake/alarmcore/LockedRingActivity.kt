@@ -88,6 +88,11 @@ class LockedRingActivity : Activity() {
       }
   }
 
+  override fun onResume() {
+    super.onResume()
+    Notifications.quietRing(this)
+  }
+
   override fun onDestroy() {
     handler.removeCallbacksAndMessages(null)
     RingUi.unregister(this)

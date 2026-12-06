@@ -20,6 +20,8 @@ export interface BottomSheetProps {
   onClose: () => void;
   /** Label of the closing button; the sheet always has one. */
   doneLabel: string;
+  /** 'quiet' when the closing button is a way out rather than the main action. */
+  doneVariant?: 'primary' | 'quiet';
   children: ReactNode;
   testID?: string;
 }
@@ -32,6 +34,7 @@ export function BottomSheet({
   title,
   onClose,
   doneLabel,
+  doneVariant = 'primary',
   children,
   testID,
 }: BottomSheetProps) {
@@ -105,7 +108,7 @@ export function BottomSheet({
             {title}
           </Text>
           <View style={styles.body}>{children}</View>
-          <Button label={doneLabel} onPress={onClose} />
+          <Button variant={doneVariant} label={doneLabel} onPress={onClose} />
         </Animated.View>
       </View>
     </Modal>

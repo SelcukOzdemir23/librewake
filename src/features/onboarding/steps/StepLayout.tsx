@@ -18,6 +18,8 @@ export interface StepLayoutProps {
   note?: string | null;
   noteTone?: 'inkDim' | 'danger' | 'ready';
   children?: ReactNode;
+  /** Shown above the title (the intro shows the LibreWake mark). */
+  mark?: ReactNode;
   primary?: StepAction;
   secondary?: StepAction;
   quiet?: StepAction;
@@ -36,10 +38,12 @@ export function StepLayout({
   primary,
   secondary,
   quiet,
+  mark,
 }: StepLayoutProps) {
   return (
     <View style={styles.wrap}>
       <View style={styles.text}>
+        {mark}
         <Text variant="sentenceL" accessibilityRole="header">
           {title}
         </Text>

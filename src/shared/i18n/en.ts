@@ -25,7 +25,7 @@ export const en = {
   'editor.title.new': 'New alarm',
   'editor.title.edit': 'Edit alarm',
   'editor.sentence':
-    'Ring at [[time]] [[days]], sound: [[sound]], [[snooze]], [[mission]], [[check]]. [[label]]',
+    'Ring at [[time]] [[days]],\nsound: [[sound]],\n[[snooze]],\n[[mission]],\n[[check]].\n[[label]]',
   'editor.snooze.off': 'no snooze',
   'editor.snooze.on': 'snooze {minutes} min',
   'editor.days.once': 'once',
@@ -308,6 +308,23 @@ export const en = {
   'settings.about': 'About',
   'settings.about.body':
     'LibreWake {version}. Open source (MIT). No ads, no tracking, no internet: everything stays on this phone.',
+  'ready.chip.ok': 'Ready',
+  'ready.chip.test': 'Test it',
+  'ready.chip.testPending': 'Test {time}',
+  'ready.chip.notifications': 'Notifications',
+  'ready.chip.activity': 'Activity',
+  'ready.chip.emergencyPin': 'Emergency PIN',
+  'ready.chip.exactAlarms': 'Exact alarms',
+  'ready.chip.fullScreen': 'Full screen',
+  'ready.chip.battery': 'Battery',
+  'ready.chip.autostart': 'Autostart',
+  'ready.chip.lockScreen': 'Lock screen',
+  'ready.chip.overlay': 'Over apps',
+  'ready.chip.volume': 'Volume',
+  'ready.chip.a11y': 'Phone status: {status}. Tap for details.',
+  'ready.sheet.title': 'This phone',
+  'app.name': 'LibreWake',
+  'history.last30': 'Last 30 days',
 } as const;
 
 export type MessageKey = keyof typeof en;

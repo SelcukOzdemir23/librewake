@@ -7,34 +7,34 @@ description: >
   underlined, each mission owns one color, and progress is shown as one big number.
 colors:
   light:
-    bg: "#F2F4F6"
-    surface: "#FFFFFF"
-    ink: "#1E2230"
-    ink-dim: "#5C6372"
-    line: "#D9DDE3"
-    slot: "#DCE3EE"
-    on-mission: "#161A24"
-    on-mission-dim: "#4A4330"
+    bg: "#F4F0E8"
+    surface: "#FFFCF6"
+    ink: "#2B2622"
+    ink-dim: "#6A6158"
+    line: "#E3DBCE"
+    slot: "#EAE1D2"
+    on-mission: "#1F1A15"
+    on-mission-dim: "#4D4434"
     mission-light: "#FFCF3F"
-    mission-math: "#8DB7FF"
-    mission-step: "#6CD3A1"
-    danger: "#B42F25"
-    ready: "#1F7A4D"
-    scrim: "#1E223099"
+    mission-math: "#9DC0FF"
+    mission-step: "#79D6A8"
+    danger: "#B03A2E"
+    ready: "#2E7A4F"
+    scrim: "#2B262299"
   dark:
-    bg: "#161926"
-    surface: "#202436"
-    ink: "#F1F2F6"
-    ink-dim: "#9CA3B6"
-    line: "#2C3146"
-    slot: "#2E3550"
-    on-mission: "#161A24"
-    on-mission-dim: "#3F3A2A"
-    mission-light: "#E9BC33"
-    mission-math: "#7FA6EC"
-    mission-step: "#5CC293"
-    danger: "#FF7A6E"
-    ready: "#5CC293"
+    bg: "#191612"
+    surface: "#231F1A"
+    ink: "#F2ECE3"
+    ink-dim: "#ABA194"
+    line: "#3A332C"
+    slot: "#3B332A"
+    on-mission: "#1F1A15"
+    on-mission-dim: "#433B2D"
+    mission-light: "#E7BB3A"
+    mission-math: "#86ABEA"
+    mission-step: "#62C496"
+    danger: "#FF8A7A"
+    ready: "#6CCB94"
     scrim: "#000000B3"
 typography:
   family: Archivo (SIL OFL 1.1)
@@ -95,6 +95,8 @@ Everything else stays quiet: neutral grounds, ink text, no shadows, no decoratio
 
 ## 2. Color
 
+- **Warm neutrals carry the UI** (2026-12-06 design pass): paper-like off-white by day,
+  warm near-black by night, so the three mission colors stand out.
 - **Neutrals carry the UI.** `bg`, `surface`, `ink`, `ink-dim`, `line`. Primary buttons
   are filled with `ink` and labelled in `bg`.
 - **Mission colors are semantic, never decorative.** They appear only on:
@@ -120,12 +122,15 @@ Everything else stays quiet: neutral grounds, ink text, no shadows, no decoratio
 
 | Pair | Light | Dark |
 |---|---|---|
-| ink / bg | 14.4 | 15.6 |
-| ink-dim / bg | 5.5 | 6.9 |
-| on-mission / light | 11.8 | 9.7 |
-| on-mission / math | 8.6 | 7.1 |
-| on-mission / step | 9.5 | 8.0 |
-| danger / bg | 5.7 | 6.9 |
+| ink / bg | 13.2 | 15.4 |
+| ink-dim / bg | 5.3 | 7.1 |
+| ink / slot | 11.5 | 10.6 |
+| on-mission / light | 11.7 | 9.5 |
+| on-mission / math | 9.4 | 7.4 |
+| on-mission / step | 9.9 | 8.1 |
+| on-mission-dim / math | 5.2 | 4.7 |
+| danger / bg | 5.3 | 7.9 |
+| ready / bg | 4.6 | 9.1 |
 
 Every text pair in this file must stay at or above 4.5:1. Re-check whenever a color
 changes.

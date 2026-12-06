@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Animated, PanResponder, Pressable, StyleSheet, View } from 'react-native';
 import type { Alarm } from '@/modules/alarm-core';
 import { useI18n } from '@/src/shared/i18n';
@@ -43,6 +43,11 @@ export function AlarmBlock({
   const { colors, reduceMotion } = useTheme();
   const shift = useRef(new Animated.Value(0)).current;
   const open = useRef(false);
+  const [revealed, setRevealed] = useState(false);
+  useEffect(() => {
+    const id = shift.addListener(({ value }) => setRevealed(value < -0.5));
+    return () => shift.removeListener(id);
+  }, [shift]);
 
   const settle = (toOpen: boolean) => {
     open.current = toOpen;
@@ -87,7 +92,12 @@ export function AlarmBlock({
         onPress={onDelete}
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
-        style={[styles.action, { backgroundColor: colors.danger }]}
+        style={[
+          styles.action,
+          { backgroundColor: colors.danger },
+          // Hidden at rest, so its edge never shows around the block's rounded corners.
+          { opacity: revealed ? 1 : 0 },
+        ]}
         testID={`delete-${alarm.id}`}
       >
         <Text variant="title" color="bg" align="center">

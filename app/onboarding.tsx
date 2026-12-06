@@ -16,6 +16,7 @@ import {
 import { useOnboarding } from '@/src/features/onboarding/useOnboarding';
 import { AutostartStep } from '@/src/features/onboarding/steps/AutostartStep';
 import { PermissionStep } from '@/src/features/onboarding/steps/PermissionStep';
+import { LogoMark } from '@/src/shared/components/LogoMark';
 import { StepLayout } from '@/src/features/onboarding/steps/StepLayout';
 import { TestStep } from '@/src/features/onboarding/steps/TestStep';
 import { VolumeStep } from '@/src/features/onboarding/steps/VolumeStep';
@@ -117,6 +118,7 @@ export default function Onboarding() {
     case 'intro':
       body = (
         <StepLayout
+          mark={<LogoMark size={72} color={colors.ink} accent={colors.missionLight} />}
           title={t('onboarding.intro.title')}
           body={t('onboarding.intro.body')}
           primary={{ label: t('onboarding.intro.action'), onPress: done, testID: 'intro-start' }}

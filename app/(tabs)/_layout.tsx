@@ -11,7 +11,11 @@ import { Text } from '@/src/shared/components/Text';
 
 type TabButtonProps = TabTriggerSlotProps & { glyph: GlyphName; label: string };
 
-/** One tab: glyph over a word; the selected tab is ink, the others ink-dim (007 FR-006). */
+/**
+ * One tab in the floating capsule (design pass 2026-12-06): the selected tab is an ink
+ * pill with its glyph and word; the others show their glyph, and still say their word to
+ * screen readers (007 FR-006).
+ */
 const TabButton = forwardRef<View, TabButtonProps>(function TabButton(
   { glyph, label, isFocused, ...props },
   ref,
@@ -26,10 +30,14 @@ const TabButton = forwardRef<View, TabButtonProps>(function TabButton(
       accessibilityLabel={label}
       style={styles.tab}
     >
-      <Glyph name={glyph} color={isFocused ? colors.ink : colors.inkDim} />
-      <Text variant="label" color={isFocused ? 'ink' : 'inkDim'}>
-        {label}
-      </Text>
+      <View style={[styles.pill, isFocused ? { backgroundColor: colors.ink } : null]}>
+        <Glyph name={glyph} color={isFocused ? colors.bg : colors.inkDim} />
+        {isFocused ? (
+          <Text variant="label" color="bg" numberOfLines={1}>
+            {label}
+          </Text>
+        ) : null}
+      </View>
     </Pressable>
   );
 });
@@ -53,13 +61,14 @@ export default function TabsLayout() {
   return (
     <Tabs>
       <TabSlot />
+      {/* TabList must stay a direct child of Tabs, or the router finds no screens. */}
       <TabList
         style={[
-          styles.bar,
+          styles.capsule,
           {
             backgroundColor: colors.surface,
-            borderTopColor: colors.line,
-            paddingBottom: insets.bottom,
+            borderColor: colors.line,
+            marginBottom: insets.bottom + spacing[3],
           },
         ]}
       >
@@ -73,17 +82,34 @@ export default function TabsLayout() {
   );
 }
 
+/** The tab itself stays 48dp+ tall; the pill inside is a little smaller. */
+const PILL_HEIGHT = 44;
+const CAPSULE_RADIUS = 30;
+
 const styles = StyleSheet.create({
-  bar: {
+  capsule: {
+    marginHorizontal: spacing[5],
+    marginTop: spacing[2],
     flexDirection: 'row',
-    borderTopWidth: 1,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderRadius: CAPSULE_RADIUS,
+    padding: spacing[1],
   },
   tab: {
     flex: 1,
-    minHeight: touchTarget + spacing[3],
     alignItems: 'center',
     justifyContent: 'center',
-    gap: spacing[1],
-    paddingTop: spacing[2],
+    minHeight: touchTarget + spacing[2],
+  },
+  pill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing[2],
+    height: PILL_HEIGHT,
+    paddingHorizontal: spacing[4],
+    // Exactly half the height: Android drops a radius larger than that (square pill).
+    borderRadius: PILL_HEIGHT / 2,
+    overflow: 'hidden',
   },
 });
