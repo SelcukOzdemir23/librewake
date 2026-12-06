@@ -228,7 +228,7 @@ ground, `scrim` behind, opens in `standard` motion, closes on swipe down or back
 No other elements. No flashing or strobing.
 
 **"Are you awake?" check.** A full screen with a single `sentence-l` question, one
-primary button ("Uyandım"), and a countdown shown as a number. No mission color: it
+primary button ("Uyanığım" / "I'm awake"), and a countdown shown as a number. No mission color: it
 belongs to no mission.
 
 ## 6. Voice

@@ -50,7 +50,7 @@ If the user does not confirm before the countdown ends, the same alarm rings aga
 1. **Given** the check is showing, **When** the countdown reaches zero, **Then** the alarm rings again like a normal ring (sound, vibration, ring screen), with the same mission starting from zero.
 2. **Given** a re-ring, **When** the mission is completed, **Then** a new check follows, as after the first ring.
 3. **Given** a re-ring, **When** the ring screen shows, **Then** snooze is not offered.
-4. **Given** the check has timed out three times in a row for the same occurrence, **When** the third re-ring's mission is completed, **Then** the alarm ends without another check, and home notes it once.
+4. **Given** the check has timed out three times in a row for the same occurrence, **When** the third re-ring's mission is completed, **Then** the alarm ends without another check, and a notification says so once.
 
 ---
 
@@ -83,7 +83,7 @@ If the user does not confirm before the countdown ends, the same alarm rings aga
 **Outcome**
 - **FR-008**: Confirming MUST finish the occurrence: nothing rings again for it, and the next occurrence stays scheduled as in 001.
 - **FR-009**: If the countdown ends without confirmation, the same alarm MUST ring again at once, with its sound ramp, its vibration and its mission starting from zero. Snooze MUST NOT be offered on a re-ring.
-- **FR-010**: After three timed-out checks for the same occurrence, the next completed mission MUST end the alarm without a check, and home MUST mention it once ("Kontrol yanıtlanmadı" style, plain, no blame).
+- **FR-010**: After three timed-out checks for the same occurrence, the next completed mission MUST end the alarm without a check, and a notification MUST say so once (plain, no blame).
 
 **Cancellation**
 - **FR-011**: Editing, disabling or deleting the alarm MUST cancel its pending check. A new alarm ring MUST replace a pending or showing check.
