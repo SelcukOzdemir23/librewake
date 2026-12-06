@@ -26,6 +26,8 @@ const start: Alarm = {
   createdAt: 1,
   mission: { type: 'none' },
   awakeCheckMinutes: null,
+  sound: 'classic',
+  vibrate: true,
 };
 
 let latest: Alarm = start;

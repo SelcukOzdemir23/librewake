@@ -172,7 +172,9 @@ class RingService : Service() {
   }
 
   private fun startAlerting() {
-    if (vibrator == null) startVibration()
+    // 006: vibration follows the ringing alarm's setting.
+    val vibrate = AlarmEngine(this).ringState()?.alarm?.vibrate ?: true
+    if (vibrator == null && vibrate) startVibration()
     if (player != null) return
     if (inCall()) {
       handler.removeCallbacks(callWatch)
@@ -198,14 +200,11 @@ class RingService : Service() {
         .setAudioAttributes(attributes)
         .build()
         .also { audioManager.requestAudioFocus(it) }
-    val mp = MediaPlayer()
-    resources.openRawResourceFd(R.raw.alarm_default).use { fd ->
-      mp.setDataSource(fd.fileDescriptor, fd.startOffset, fd.length)
-    }
-    mp.setAudioAttributes(attributes)
-    mp.isLooping = true
+    // 006: the alarm's own sound, Classic if it cannot be played (never silent).
+    val engine = AlarmEngine(this)
+    val sound = engine.ringState()?.alarm?.sound ?: Sounds.CLASSIC
+    val mp = SoundPlayback.prepare(this, sound, engine.store.ownSounds())
     mp.setVolume(RAMP_START, RAMP_START)
-    mp.prepare()
     mp.start()
     player = mp
     rampStep = 0

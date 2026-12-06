@@ -155,6 +155,34 @@ class AlarmCoreModule : Module() {
       }
     }
 
+    // --- 006 sounds ---
+
+    AsyncFunction("listOwnSounds") { engine.ownSounds().map { it.toMap() } }
+
+    AsyncFunction("importSound") { uri: String, name: String ->
+      bridged {
+        val sound = SoundPlayback.import(context, uri, name, engine.ownSounds())
+        try {
+          engine.addOwnSound(sound)
+        } catch (e: AlarmCoreException) {
+          SoundPlayback.deleteFile(sound)
+          throw e
+        }
+        sound.toMap()
+      }
+    }
+
+    AsyncFunction("removeSound") { id: String ->
+      bridged { engine.removeSound(id)?.let { SoundPlayback.deleteFile(it) } }
+      Unit
+    }
+
+    AsyncFunction("previewSound") { sound: String ->
+      SoundPreview.play(context, sound, engine.ownSounds())
+    }
+
+    AsyncFunction("stopPreview") { SoundPreview.stop() }
+
     // --- 005 emergency PIN (contracts/alarm-core-pin.md) ---
 
     AsyncFunction("hasEmergencyPin") { engine.hasPin() }

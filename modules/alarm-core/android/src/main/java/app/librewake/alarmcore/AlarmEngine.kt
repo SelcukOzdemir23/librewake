@@ -346,6 +346,30 @@ class AlarmEngine(context: Context) {
     throw AlarmCoreException(ErrorCode.MISSION_REQUIRED, "finish the mission to stop")
   }
 
+  // --- 006: own sounds ---
+
+  fun ownSounds(): List<OwnSound> = store.ownSounds()
+
+  fun addOwnSound(sound: OwnSound) {
+    synchronized(LOCK) {
+      val list = store.ownSounds()
+      Sounds.checkImport(list, 1)
+      store.saveOwnSounds(list + sound)
+    }
+  }
+
+  /** FR-006: alarms that used it switch to Classic; the copy is deleted. */
+  fun removeSound(id: String): OwnSound? {
+    synchronized(LOCK) {
+      val list = store.ownSounds()
+      val removed = list.firstOrNull { it.id == id } ?: return null
+      store.write(alarms = Sounds.afterRemove(store.alarms(), id))
+      store.saveOwnSounds(list - removed)
+      AlarmEvents.onAlarmsChanged?.invoke()
+      return removed
+    }
+  }
+
   // --- 005: emergency PIN ---
 
   fun hasPin(): Boolean = store.emergencyPin() != null

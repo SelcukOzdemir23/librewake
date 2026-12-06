@@ -22,6 +22,8 @@ const alarm: Alarm = {
   createdAt: 1,
   mission: { type: 'none' },
   awakeCheckMinutes: null,
+  sound: 'classic',
+  vibrate: true,
 };
 
 function borderStyleOf(testID: string): string | undefined {

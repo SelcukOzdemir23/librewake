@@ -15,6 +15,8 @@ const alarm = (over: Partial<Alarm>): Alarm => ({
   createdAt: 1,
   mission: { type: 'none' },
   awakeCheckMinutes: null,
+  sound: 'classic',
+  vibrate: true,
   ...over,
 });
 

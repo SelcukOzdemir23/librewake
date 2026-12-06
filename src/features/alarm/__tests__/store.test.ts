@@ -14,6 +14,8 @@ const base: Alarm = {
   createdAt: 1,
   mission: { type: 'none' },
   awakeCheckMinutes: null,
+  sound: 'classic',
+  vibrate: true,
 };
 
 beforeEach(() => {
@@ -49,6 +51,8 @@ describe('alarm store', () => {
       createdAt: 42,
       mission: { type: 'none' },
       awakeCheckMinutes: null,
+      sound: 'classic',
+      vibrate: true,
     });
     expect(draft.id).toMatch(/^[0-9a-f-]{36}$/);
     expect(createAlarmDraft(6, 45).id).not.toBe(draft.id);

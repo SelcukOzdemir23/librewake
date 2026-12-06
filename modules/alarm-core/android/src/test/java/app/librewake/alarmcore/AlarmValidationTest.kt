@@ -121,6 +121,17 @@ class AlarmValidationTest {
   }
 
   @Test
+  fun soundAndVibrationDefaultAndRoundTrip() {
+    assertEquals(Sounds.CLASSIC, base.sound)
+    assertEquals(true, base.vibrate)
+    val old = base.toJson().apply { remove("sound"); remove("vibrate") }
+    assertEquals(base, Alarm.fromJson(old))
+    val a = base.copy(sound = "own:abc", vibrate = false)
+    assertEquals(a, Alarm.fromJson(JSONObject(a.toJson().toString())))
+    expectCode(ErrorCode.INVALID_ALARM) { Alarm.validated(base.copy(sound = "siren")) }
+  }
+
+  @Test
   fun sortsByTimeThenCreation() {
     val list =
       listOf(

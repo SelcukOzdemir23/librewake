@@ -15,8 +15,10 @@ import { PinSetup } from '@/src/features/emergency/PinSetup';
 import { describeMissionSlot } from '@/src/features/missions/missions';
 import { describeDays, describeSnooze } from '../describe';
 import { CheckPicker } from './CheckPicker';
+import { SoundPicker } from '@/src/features/sounds/SoundPicker';
+import { describeSoundSlot, useOwnSounds } from '@/src/features/sounds/sounds';
 
-type SheetName = 'time' | 'days' | 'snooze' | 'mission' | 'check' | 'label' | null;
+type SheetName = 'time' | 'days' | 'sound' | 'snooze' | 'mission' | 'check' | 'label' | null;
 
 export interface EditorSentenceProps {
   alarm: Alarm;
@@ -63,6 +65,8 @@ export function EditorSentence({ alarm, onChange }: EditorSentenceProps) {
   const days = describeDays(i18n, alarm.repeatDays);
   const snooze = describeSnooze(i18n, alarm.snoozeMinutes);
   const mission = describeMissionSlot(i18n, alarm.mission);
+  const [ownSounds, reloadOwnSounds] = useOwnSounds();
+  const sound = describeSoundSlot(i18n, alarm.sound, alarm.vibrate, ownSounds);
   const check =
     alarm.awakeCheckMinutes == null
       ? t('editor.check.off')
@@ -87,6 +91,11 @@ export function EditorSentence({ alarm, onChange }: EditorSentenceProps) {
             text: days,
             a11yLabel: t('editor.slot.days.a11y', { value: days }),
             onPress: () => setSheet('days'),
+          },
+          sound: {
+            text: sound,
+            a11yLabel: t('editor.slot.sound.a11y', { value: sound }),
+            onPress: () => setSheet('sound'),
           },
           snooze: {
             text: snooze,
@@ -144,6 +153,21 @@ export function EditorSentence({ alarm, onChange }: EditorSentenceProps) {
         <DayPicker
           value={alarm.repeatDays}
           onChange={(repeatDays) => onChange({ ...alarm, repeatDays })}
+        />
+      </BottomSheet>
+
+      <BottomSheet
+        visible={sheet === 'sound'}
+        title={t('sheet.sound.title')}
+        doneLabel={t('sheet.done')}
+        onClose={() => setSheet(null)}
+      >
+        <SoundPicker
+          sound={alarm.sound}
+          vibrate={alarm.vibrate}
+          ownSounds={ownSounds}
+          onChange={(next) => onChange({ ...alarm, ...next })}
+          onOwnSoundsChange={reloadOwnSounds}
         />
       </BottomSheet>
 

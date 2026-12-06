@@ -16,6 +16,9 @@ enum class ErrorCode {
   MISSION_REQUIRED,
   INVALID_PIN,
   PIN_BUSY,
+  SOUND_INVALID,
+  SOUND_TOO_BIG,
+  SOUND_LIMIT,
 }
 
 class AlarmCoreException(val code: ErrorCode, message: String, cause: Throwable? = null) :
@@ -38,6 +41,10 @@ data class Alarm(
   val mission: Mission = Mission.None,
   /** 004: null = no "Are you awake?" check, else the delay in minutes (1..10). */
   val awakeCheckMinutes: Int? = null,
+  /** 006: a bundled sound id or "own:<id>"; Classic by default. */
+  val sound: String = Sounds.CLASSIC,
+  /** 006: vibrate while ringing; on by default. */
+  val vibrate: Boolean = true,
 ) {
   val isOneTime: Boolean
     get() = repeatDays.isEmpty()
@@ -54,6 +61,8 @@ data class Alarm(
       .put("createdAt", createdAt)
       .put("mission", mission.toJson())
       .put("awakeCheckMinutes", awakeCheckMinutes ?: JSONObject.NULL)
+      .put("sound", sound)
+      .put("vibrate", vibrate)
 
   fun toMap(): Map<String, Any?> =
     mapOf(
@@ -67,6 +76,8 @@ data class Alarm(
       "createdAt" to createdAt.toDouble(),
       "mission" to mission.toMap(),
       "awakeCheckMinutes" to awakeCheckMinutes,
+      "sound" to sound,
+      "vibrate" to vibrate,
     )
 
   companion object {
@@ -92,6 +103,8 @@ data class Alarm(
         awakeCheckMinutes =
           if (!o.has("awakeCheckMinutes") || o.isNull("awakeCheckMinutes")) null
           else o.getInt("awakeCheckMinutes"),
+        sound = o.optString("sound", Sounds.CLASSIC),
+        vibrate = o.optBoolean("vibrate", true),
       )
     }
 
@@ -111,6 +124,8 @@ data class Alarm(
         createdAt = (m["createdAt"] as? Number)?.toLong() ?: throw invalid("createdAt"),
         mission = Mission.fromMap(m["mission"] as? Map<*, *>),
         awakeCheckMinutes = (m["awakeCheckMinutes"] as? Number)?.toInt(),
+        sound = m["sound"] as? String ?: Sounds.CLASSIC,
+        vibrate = m["vibrate"] as? Boolean ?: true,
       )
     }
 
@@ -136,6 +151,7 @@ data class Alarm(
       }
       if (a.createdAt <= 0) throw invalid("createdAt must be positive")
       Mission.validated(a.mission)
+      if (!Sounds.isValid(a.sound)) throw invalid("sound: ${a.sound}")
       val check = a.awakeCheckMinutes
       if (check != null && check !in CHECK_MIN..CHECK_MAX) {
         throw invalid("awakeCheckMinutes must be null or $CHECK_MIN-$CHECK_MAX")

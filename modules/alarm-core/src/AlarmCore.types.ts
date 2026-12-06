@@ -66,6 +66,22 @@ export interface Alarm {
   mission: Mission;
   /** 004: null = no "Are you awake?" check, else the delay in minutes (1–10). */
   awakeCheckMinutes: number | null;
+  /** 006: a bundled sound id or `own:<id>`. */
+  sound: string;
+  /** 006: vibrate while ringing. */
+  vibrate: boolean;
+}
+
+// --- 006: sounds (specs/006-alarm-sounds/plan.md) ---
+
+export const BUNDLED_SOUNDS = ['classic', 'rising', 'chime', 'pulse', 'bright', 'calm'] as const;
+export type BundledSound = (typeof BUNDLED_SOUNDS)[number];
+export const DEFAULT_SOUND: BundledSound = 'classic';
+export const OWN_SOUND_PREFIX = 'own:';
+
+export interface OwnSound {
+  id: string;
+  name: string;
 }
 
 export type OccurrenceState = 'scheduled' | 'ringing' | 'snoozed' | 'stopped' | 'missed';
@@ -115,7 +131,10 @@ export type AlarmCoreErrorCode =
   | 'TEST_BLOCKED'
   | 'MISSION_REQUIRED'
   | 'INVALID_PIN'
-  | 'PIN_BUSY';
+  | 'PIN_BUSY'
+  | 'SOUND_INVALID'
+  | 'SOUND_TOO_BIG'
+  | 'SOUND_LIMIT';
 
 export const MAX_ALARMS = 50;
 export const MAX_LABEL_LENGTH = 40;

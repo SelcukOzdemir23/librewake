@@ -24,7 +24,8 @@ export const en = {
 
   'editor.title.new': 'New alarm',
   'editor.title.edit': 'Edit alarm',
-  'editor.sentence': 'Ring at [[time]] [[days]], [[snooze]], [[mission]], [[check]]. [[label]]',
+  'editor.sentence':
+    'Ring at [[time]] [[days]], sound: [[sound]], [[snooze]], [[mission]], [[check]]. [[label]]',
   'editor.snooze.off': 'no snooze',
   'editor.snooze.on': 'snooze {minutes} min',
   'editor.days.once': 'once',
@@ -258,6 +259,23 @@ export const en = {
   'ring.fallback': 'The mission switched to sums so the alarm can be stopped.',
   'ready.emergencyPin': 'Mission alarms need an emergency PIN. [[fix]]',
   'ready.pinAction': 'Set PIN',
+  'sound.classic': 'Classic',
+  'sound.rising': 'Rising',
+  'sound.chime': 'Chime',
+  'sound.pulse': 'Pulse',
+  'sound.bright': 'Bright',
+  'sound.calm': 'Calm',
+  'editor.sound.vibrateOff': '{sound}, no vibration',
+  'editor.slot.sound.a11y': 'Change sound, now {value}',
+  'sheet.sound.title': 'Sound',
+  'sheet.sound.own': 'Your sounds',
+  'sheet.sound.add': 'Add from phone',
+  'sheet.sound.remove': 'Remove {name}',
+  'sheet.sound.vibrate': 'Vibrate',
+  'sheet.sound.row.a11y': '{name}. Tap to choose it and hear a preview.',
+  'sound.error.invalid': "That file can't be played. Try another one.",
+  'sound.error.tooBig': 'That file is over 20 MB. Pick a shorter one.',
+  'sound.error.limit': 'You have 10 own sounds. Remove one to add another.',
 } as const;
 
 export type MessageKey = keyof typeof en;
