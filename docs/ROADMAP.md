@@ -31,17 +31,15 @@ Before release, one device session must also close every open row in the 001 and
 
 ### Design and polish pass before release (owner notes, 2026-12-06)
 
-One `fix/`/design pass, clarified with the owner first:
-- **Logo and app icon:** a distinctive LibreWake logo, used as the launcher icon (adaptive +
-  monochrome) and where it fits in the app (e.g. onboarding intro).
-- **New-alarm screen:** make the editor easier to understand (the long sentence with many
-  slots can confuse).
-- **Theme colors:** revisit the light and dark palettes.
-- **Readiness line:** the green "Hazır. Alarmların çalacak." is too big and long; make it a
-  short, compact status. "Bu telefonu hazırla" and similar links need a more distinctive
-  look and type.
-- **Ring screen:** remove the system heads-up banner over it; fix the cramped layout
-  (review with screenshots).
+Done in `fix/design-pass` (owner checked on device, 2026-12-06):
+- **Logo and app icon:** a half sun rising on a horizon (`scripts/build-icon.py`), as the
+  launcher, adaptive, monochrome and splash icons, and in the home header.
+- **New-alarm screen:** the sentence stays, one clause per line (owner's choice).
+- **Theme colors:** warm neutral light and dark palettes (contrast re-checked).
+- **Bottom tabs:** a floating capsule; the selected tab is an ink pill.
+- **Readiness:** a small chip (dot + one word) that opens the sentence and its fix; "Bu
+  telefonu hazırla" moved to Settings.
+- **Ring screen:** the heads-up banner is dropped once the screen shows; less top space.
 
 Feature 001 explicitly defers these, as noted in `specs/001-alarm-core/plan.md`, Note 1.
 
