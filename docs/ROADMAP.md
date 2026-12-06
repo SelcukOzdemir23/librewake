@@ -13,8 +13,8 @@ features, each one going spec → plan → tasks → implement → PR → merge.
 | 003 | Missions: Light, Math, Step; sensor-failure fallback to emergency dismiss | Merged. Verified on device: Math, Step, Light. Open rows deferred to the pre-release session (`specs/003-wake-missions/checklists/device-validation.md`) |
 | 004 | "Are you awake?" check, optional per alarm, with re-ring if it is not confirmed | Merged. Verified on device: check on time and confirmed. Open rows deferred (`specs/004-awake-check/checklists/device-validation.md`) |
 | 005 | Emergency dismiss: user-set PIN, once per day | Merged. Flow checked on device; open rows deferred (`specs/005-emergency-pin/checklists/device-validation.md`) |
-| 006 | Sounds: bundled set and custom sound file | In review (`specs/006-alarm-sounds/`) |
-| 007 | Wake-up history and streak (on-device only) | Planned |
+| 006 | Sounds: bundled set and custom sound file | Merged. Owner checked sound picking and own files on device |
+| 007 | Wake-up history and streak (on-device only) | In progress (owner: in v1, done thoroughly) |
 | 008 | Release: signed APK on GitHub Releases, CHANGELOG, README screenshots | Planned |
 
 The order of 003–007 may change; 002 comes first because reliability depends on it.
@@ -28,6 +28,20 @@ v1 is **not released** until every item the constitution requires for v1 has lan
 - the emergency PIN (Principle III)
 
 Before release, one device session must also close every open row in the 001 and 002 device-validation checklists.
+
+### Design and polish pass before release (owner notes, 2026-12-06)
+
+One `fix/`/design pass, clarified with the owner first:
+- **Logo and app icon:** a distinctive LibreWake logo, used as the launcher icon (adaptive +
+  monochrome) and where it fits in the app (e.g. onboarding intro).
+- **New-alarm screen:** make the editor easier to understand (the long sentence with many
+  slots can confuse).
+- **Theme colors:** revisit the light and dark palettes.
+- **Readiness line:** the green "Hazır. Alarmların çalacak." is too big and long; make it a
+  short, compact status. "Bu telefonu hazırla" and similar links need a more distinctive
+  look and type.
+- **Ring screen:** remove the system heads-up banner over it; fix the cramped layout
+  (review with screenshots).
 
 Feature 001 explicitly defers these, as noted in `specs/001-alarm-core/plan.md`, Note 1.
 
