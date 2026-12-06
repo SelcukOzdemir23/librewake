@@ -16,6 +16,7 @@ import type {
   ReadinessKey,
   RingState,
   TestAlarm,
+  WakeRecord,
 } from '../src/AlarmCore.types';
 import { MAX_ALARMS } from '../src/AlarmCore.types';
 import { nextOccurrence } from '../../../src/features/alarm/nextOccurrence';
@@ -65,6 +66,7 @@ const state = {
   missionSupport: { light: true, step: true } as MissionSupport,
   pin: null as string | null,
   ownSounds: [] as OwnSound[],
+  history: [] as WakeRecord[],
   emergencyUsed: false,
   permissions: allGranted(),
   failNext: null as AlarmCoreErrorCode | null,
@@ -127,6 +129,10 @@ export const AlarmCore = {
     setRing(null);
   }),
   getMissionSupport: jest.fn(async () => ({ ...state.missionSupport })),
+  getHistory: jest.fn(async () => state.history.map((r) => ({ ...r }))),
+  clearHistory: jest.fn(async () => {
+    state.history = [];
+  }),
   listOwnSounds: jest.fn(async () => state.ownSounds.map((s) => ({ ...s }))),
   importSound: jest.fn(async (_uri: string, name: string) => {
     maybeFail();
@@ -251,6 +257,7 @@ export const __fake = {
     state.pin = null;
     state.emergencyUsed = false;
     state.ownSounds = [];
+    state.history = [];
     Object.values(AlarmCore).forEach((fn) => fn.mockClear());
   },
   setNow(now: () => Date): void {
@@ -270,6 +277,9 @@ export const __fake = {
   },
   setReadiness(update: (facts: ReadinessFacts) => void): void {
     update(state.readiness);
+  },
+  setHistory(records: WakeRecord[]): void {
+    state.history = records.map((r) => ({ ...r }));
   },
   setOwnSounds(sounds: OwnSound[]): void {
     state.ownSounds = sounds.map((s) => ({ ...s }));

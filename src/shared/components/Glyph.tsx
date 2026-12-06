@@ -1,6 +1,7 @@
 import Svg, { Line, Path } from 'react-native-svg';
 
-export type GlyphName = 'light' | 'math' | 'step' | 'add' | 'close' | 'alarm';
+export type GlyphName =
+  'light' | 'math' | 'step' | 'add' | 'close' | 'alarm' | 'history' | 'settings';
 
 export interface GlyphProps {
   name: GlyphName;
@@ -52,6 +53,21 @@ export function Glyph({ name, color, size = 24 }: GlyphProps) {
         <>
           <Line x1="6" y1="6" x2="18" y2="18" {...stroke} />
           <Line x1="18" y1="6" x2="6" y2="18" {...stroke} />
+        </>
+      )}
+      {name === 'history' && (
+        <>
+          <Line x1="5" y1="19" x2="5" y2="13" {...stroke} />
+          <Line x1="10" y1="19" x2="10" y2="8" {...stroke} />
+          <Line x1="15" y1="19" x2="15" y2="11" {...stroke} />
+          <Line x1="20" y1="19" x2="20" y2="5" {...stroke} />
+        </>
+      )}
+      {name === 'settings' && (
+        <>
+          <Line x1="4" y1="7" x2="20" y2="7" {...stroke} />
+          <Line x1="4" y1="17" x2="20" y2="17" {...stroke} />
+          <Path d="M9 4.5v5M15 14.5v5" {...stroke} />
         </>
       )}
       {name === 'alarm' && (

@@ -217,3 +217,19 @@ export type AlarmCoreEvents = {
   onRingStateChanged: (event: { ringState: RingState | null }) => void;
   onReadinessChanged: (event: Record<string, never>) => void;
 };
+
+// --- 007: wake-up history (specs/007-wake-history/spec.md FR-001) ---
+
+export type WakeOutcome = 'mission' | 'hold' | 'emergency' | 'missed' | 'replaced';
+export type WakeCheck = 'off' | 'pending' | 'confirmed' | 'unanswered';
+
+export interface WakeRecord {
+  alarmId: string;
+  label: string;
+  mission: MissionType;
+  scheduledAt: number;
+  endedAt: number;
+  snoozed: boolean;
+  outcome: WakeOutcome;
+  check: WakeCheck;
+}

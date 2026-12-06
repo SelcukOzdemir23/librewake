@@ -98,6 +98,11 @@ class AlarmStore(context: Context) {
 
   fun saveEmergencyUse(use: EmergencyUse) = commitString(KEY_EMERGENCY_USE, use.toJson().toString())
 
+  /** 007: wake-up history (90 days). */
+  fun history(): List<WakeRecord> = HistoryLogic.fromJson(prefs.getString(KEY_HISTORY, null))
+
+  fun saveHistory(list: List<WakeRecord>) = commitString(KEY_HISTORY, HistoryLogic.toJson(list))
+
   /** 006: the user's own sounds. */
   fun ownSounds(): List<OwnSound> = Sounds.libraryFromJson(prefs.getString(KEY_SOUNDS, null))
 
@@ -161,6 +166,7 @@ class AlarmStore(context: Context) {
     private const val KEY_CHECK = "awake_check_v1"
     private const val KEY_PIN = "emergency_pin_v1"
     private const val KEY_SOUNDS = "own_sounds_v1"
+    private const val KEY_HISTORY = "history_v1"
     private const val KEY_EMERGENCY_USE = "emergency_use_v1"
     private const val KEY_LATE = "late_ring_v1"
     private const val KEY_TEST = "test_alarm_v1"
