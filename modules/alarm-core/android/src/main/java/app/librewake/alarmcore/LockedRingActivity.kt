@@ -239,7 +239,7 @@ class LockedRingActivity : Activity() {
 
   private fun stopAlarm() {
     handler.removeCallbacks(holdTick)
-    engine.stop()
+    engine.stopFromUser()
     RingService.stop(this)
     finish()
   }

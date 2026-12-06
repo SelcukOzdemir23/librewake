@@ -25,6 +25,7 @@ const start: Alarm = {
   enabled: true,
   createdAt: 1,
   mission: { type: 'none' },
+  awakeCheckMinutes: null,
 };
 
 let latest: Alarm = start;

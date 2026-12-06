@@ -21,4 +21,17 @@
   <string name="locked_light_bright">Bright enough. Hold it there.</string>
   <string name="locked_math">Unlock the phone to solve the problems.</string>
   <string name="locked_sensor_missing">This mission cannot run on this phone right now.</string>
+  <string name="channel_check">Are you awake?</string>
+  <string name="channel_check_desc">The check a few minutes after a mission.</string>
+  <string name="check_question">Are you awake?</string>
+  <string name="check_confirm">I\'m awake</string>
+  <string name="check_seconds">%1$d</string>
+  <string name="check_seconds_a11y">%1$d seconds left. Then the alarm rings again.</string>
+  <string name="check_hint">Tap within %1$d seconds or the alarm rings again.</string>
+  <string name="check_pending_title">Awake check at %1$s</string>
+  <string name="check_pending_text">A quick question will appear then.</string>
+  <string name="check_showing_title">Are you awake?</string>
+  <string name="check_showing_text">Open to answer.</string>
+  <string name="check_unanswered_title">The check went unanswered</string>
+  <string name="check_unanswered_text">After three tries the alarm ended.</string>
 </resources>

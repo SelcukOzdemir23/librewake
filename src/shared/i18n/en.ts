@@ -24,7 +24,7 @@ export const en = {
 
   'editor.title.new': 'New alarm',
   'editor.title.edit': 'Edit alarm',
-  'editor.sentence': 'Ring at [[time]] [[days]], [[snooze]], [[mission]]. [[label]]',
+  'editor.sentence': 'Ring at [[time]] [[days]], [[snooze]], [[mission]], [[check]]. [[label]]',
   'editor.snooze.off': 'no snooze',
   'editor.snooze.on': 'snooze {minutes} min',
   'editor.days.once': 'once',
@@ -226,6 +226,17 @@ export const en = {
   'ring.emergency.hint': 'Hold for emergency stop',
   'ring.emergency.a11y': 'Emergency stop. Double tap and hold.',
   'ready.activity': "Step alarms can't count steps without the activity permission. [[fix]]",
+  'editor.check.off': "don't ask if I'm awake",
+  'editor.check.on': "ask if I'm awake {minutes} min later",
+  'editor.slot.check.a11y': 'Change the awake check, now {value}',
+  'block.check': 'awake check',
+  'sheet.check.title': 'Are you awake?',
+  'sheet.check.body':
+    'A few minutes after the alarm stops, I ask once. No answer within 60 seconds and it rings again.',
+  'sheet.check.off': 'Off',
+  'sheet.check.minutes': '{minutes} min later',
+  'sheet.check.less': 'One minute sooner',
+  'sheet.check.more': 'One minute later',
 } as const;
 
 export type MessageKey = keyof typeof en;

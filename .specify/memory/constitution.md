@@ -43,8 +43,9 @@ Reliability is the feature everything else depends on.
 - The user chooses the mission per alarm: Light, Math, Step, or none.
 - Alarm volume MUST ramp up over time.
 - Snooze is limited to one per ring.
-- After the mission, an "Are you awake?" check MUST appear. If it is not confirmed in time,
-  the alarm MUST ring again.
+- Each alarm MAY turn on an "Are you awake?" check (off by default). When it is on, the
+  check MUST appear after the ring ends normally (mission done, or hold-to-stop without a
+  mission). If it is not confirmed in time, the alarm MUST ring again.
 - If a mission's sensor is unavailable or fails, the alarm MUST keep ringing and the
   emergency dismiss MUST be offered. Emergency dismiss requires a user-set PIN and is
   limited to once per day.
@@ -188,4 +189,4 @@ Rationale: a bug in an alarm app costs someone their morning; tests are the safe
 - Every plan MUST pass the Constitution Check. Every PR review MUST confirm compliance.
   Any deviation MUST be justified in the plan's Complexity Tracking.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-04 | **Last Amended**: 2026-12-05
+**Version**: 2.0.0 | **Ratified**: 2026-12-04 | **Last Amended**: 2026-12-06

@@ -14,6 +14,7 @@ const alarm = (over: Partial<Alarm>): Alarm => ({
   enabled: true,
   createdAt: 1,
   mission: { type: 'none' },
+  awakeCheckMinutes: null,
   ...over,
 });
 

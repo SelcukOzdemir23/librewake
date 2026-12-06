@@ -79,5 +79,6 @@ export function createAlarmDraft(
     enabled: true,
     createdAt: now(),
     mission: { type: 'none' },
+    awakeCheckMinutes: null,
   };
 }

@@ -123,8 +123,11 @@ object Planner {
     occurrences: Map<String, Occurrence>,
     now: ZonedDateTime,
     testAt: Long? = null,
+    checkAt: Long? = null,
   ): Trigger? {
     val candidates = mutableListOf<Triple<Long, String, Boolean>>()
+    // 004: the pending or showing "Are you awake?" check (research R1).
+    if (checkAt != null) candidates += Triple(checkAt, AwakeCheckLogic.ID, false)
     if (testAt != null && occurrences[TestLogic.ID]?.isLive != true) {
       candidates += Triple(testAt, TestLogic.ID, false)
     }
@@ -142,10 +145,11 @@ object Planner {
       candidates += Triple(at, alarm.id, false)
     }
     val earliest = candidates.minOfOrNull { it.first } ?: return null
-    // A real alarm due at the same moment wins over the test (FR-015).
+    // A real alarm due at the same moment wins over the test (FR-015) and the check (004).
+    val reserved = setOf(TestLogic.ID, AwakeCheckLogic.ID)
     val due =
       candidates.filter { it.first == earliest }.let { same ->
-        if (same.any { it.second != TestLogic.ID }) same.filter { it.second != TestLogic.ID } else same
+        if (same.any { it.second !in reserved }) same.filter { it.second !in reserved } else same
       }
     return Trigger(earliest, due.map { it.second }.distinct(), due.all { it.third })
   }

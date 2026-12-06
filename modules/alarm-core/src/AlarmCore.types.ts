@@ -55,6 +55,8 @@ export interface Alarm {
   createdAt: number;
   /** 003: how the alarm is turned off. */
   mission: Mission;
+  /** 004: null = no "Are you awake?" check, else the delay in minutes (1–10). */
+  awakeCheckMinutes: number | null;
 }
 
 export type OccurrenceState = 'scheduled' | 'ringing' | 'snoozed' | 'stopped' | 'missed';
@@ -109,6 +111,9 @@ export const MAX_LABEL_LENGTH = 40;
 export const SNOOZE_MIN = 1;
 export const SNOOZE_MAX = 10;
 export const SNOOZE_DEFAULT = 5;
+export const CHECK_MIN = 1;
+export const CHECK_MAX = 10;
+export const CHECK_DEFAULT = 5;
 
 // --- 002: readiness, onboarding, test alarm (specs/002-onboarding-readiness/contracts) ---
 

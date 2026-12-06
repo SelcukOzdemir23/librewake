@@ -26,7 +26,8 @@ export const tr: Catalog = {
 
   'editor.title.new': 'Yeni alarm',
   'editor.title.edit': 'Alarmı düzenle',
-  'editor.sentence': '[[days]] [[time]]{timeSuffix} çal, [[snooze]], [[mission]]. [[label]]',
+  'editor.sentence':
+    '[[days]] [[time]]{timeSuffix} çal, [[snooze]], [[mission]], [[check]]. [[label]]',
   'editor.snooze.off': 'ertelenemez',
   'editor.snooze.on': '{minutes} dk ertelenebilir',
   'editor.days.once': 'Bir kere',
@@ -227,4 +228,15 @@ export const tr: Catalog = {
   'ring.emergency.hint': 'Acil durdurmak için basılı tut',
   'ring.emergency.a11y': 'Acil durdur. İki kez dokun ve basılı tut.',
   'ready.activity': 'Adım görevli alarmlar aktivite izni olmadan adım sayamaz. [[fix]]',
+  'editor.check.off': 'uyanık mısın diye sorma',
+  'editor.check.on': '{minutes} dk sonra uyanık mısın diye sor',
+  'editor.slot.check.a11y': 'Uyanıklık kontrolünü değiştir, şu an {value}',
+  'block.check': 'uyanıklık kontrolü',
+  'sheet.check.title': 'Uyanık mısın?',
+  'sheet.check.body':
+    'Alarm sustuktan birkaç dakika sonra bir kez sorarım. 60 saniye içinde cevap gelmezse tekrar çalar.',
+  'sheet.check.off': 'Kapalı',
+  'sheet.check.minutes': '{minutes} dk sonra',
+  'sheet.check.less': 'Bir dakika önce',
+  'sheet.check.more': 'Bir dakika sonra',
 };

@@ -77,6 +77,16 @@ class AlarmStore(context: Context) {
       JSONObject().put("family", family).put("autostartConfirmed", confirmed).put("confirmedAt", at).toString(),
     )
 
+  /** 004 AwakeCheck; null when no check is pending, showing or re-ringing. */
+  fun awakeCheck(): AwakeCheck? =
+    prefs.getString(KEY_CHECK, null)?.let { AwakeCheck.fromJson(JSONObject(it)) }
+
+  fun saveAwakeCheck(check: AwakeCheck?) {
+    val editor = prefs.edit()
+    if (check == null) editor.remove(KEY_CHECK) else editor.putString(KEY_CHECK, check.toJson().toString())
+    if (!editor.commit()) throw AlarmCoreException(ErrorCode.STORAGE_FAILED, "could not persist $KEY_CHECK")
+  }
+
   /** OnboardingProgress, stored as the JSON object JS sends. */
   fun onboarding(): JSONObject? = prefs.getString(KEY_ONBOARDING, null)?.let { JSONObject(it) }
 
@@ -132,6 +142,7 @@ class AlarmStore(context: Context) {
       .toString()
 
   companion object {
+    private const val KEY_CHECK = "awake_check_v1"
     private const val KEY_LATE = "late_ring_v1"
     private const val KEY_TEST = "test_alarm_v1"
     private const val KEY_BOOT = "boot_evidence_v1"

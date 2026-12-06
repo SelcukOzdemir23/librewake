@@ -15,8 +15,11 @@ import java.util.Date
 object Notifications {
   const val CHANNEL_RING = "librewake_ring"
   const val CHANNEL_STATUS = "librewake_status"
+  const val CHANNEL_CHECK = "librewake_check"
   const val ID_RING = 1
   const val ID_SNOOZED = 2
+  const val ID_CHECK = 3
+  private const val ID_CHECK_UNANSWERED = 4
   private const val ID_MISSED_BASE = 100
 
   fun ensureChannels(context: Context) {
@@ -44,7 +47,20 @@ object Notifications {
           description = context.getString(R.string.channel_status_desc)
           setSound(null, null)
         }
-    manager.createNotificationChannels(listOf(ring, status))
+    val check =
+      NotificationChannel(
+          CHANNEL_CHECK,
+          context.getString(R.string.channel_check),
+          NotificationManager.IMPORTANCE_HIGH,
+        )
+        .apply {
+          description = context.getString(R.string.channel_check_desc)
+          // The one chime comes from CheckChime on the alarm stream (004 research R3).
+          setSound(null, null)
+          enableVibration(false)
+          lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+        }
+    manager.createNotificationChannels(listOf(ring, status, check))
   }
 
   fun formatTime(context: Context, epochMs: Long): String =
@@ -120,6 +136,65 @@ object Notifications {
         .setAutoCancel(true)
         .build()
     notify(context, ID_MISSED_BASE + (alarm.id.hashCode() and 0xFFFF), notification)
+  }
+
+  // --- 004: "Are you awake?" check ---
+
+  fun checkActivityIntent(context: Context): Intent =
+    Intent(context, CheckActivity::class.java)
+      .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_USER_ACTION)
+
+  /** FR-002: a quiet notice of when the check comes. */
+  fun showCheckPending(context: Context, dueAt: Long) {
+    val notification =
+      NotificationCompat.Builder(context, CHANNEL_STATUS)
+        .setSmallIcon(R.drawable.ic_lw_alarm)
+        .setContentTitle(context.getString(R.string.check_pending_title, formatTime(context, dueAt)))
+        .setContentText(context.getString(R.string.check_pending_text))
+        .setOngoing(true)
+        .build()
+    notify(context, ID_CHECK, notification)
+  }
+
+  /** FR-003: the check over the lock screen through a full-screen intent. */
+  fun showCheck(context: Context) {
+    val open =
+      PendingIntent.getActivity(
+        context,
+        2,
+        checkActivityIntent(context),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+      )
+    val notification =
+      NotificationCompat.Builder(context, CHANNEL_CHECK)
+        .setSmallIcon(R.drawable.ic_lw_alarm)
+        .setContentTitle(context.getString(R.string.check_showing_title))
+        .setContentText(context.getString(R.string.check_showing_text))
+        .setCategory(NotificationCompat.CATEGORY_ALARM)
+        .setPriority(NotificationCompat.PRIORITY_MAX)
+        .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+        .setOngoing(true)
+        .setContentIntent(open)
+        .setFullScreenIntent(open, true)
+        .build()
+    notify(context, ID_CHECK, notification)
+  }
+
+  fun clearCheck(context: Context) {
+    context.getSystemService(NotificationManager::class.java).cancel(ID_CHECK)
+  }
+
+  /** FR-010: three unanswered checks ended the alarm. */
+  fun showCheckUnanswered(context: Context) {
+    clearCheck(context)
+    val notification =
+      NotificationCompat.Builder(context, CHANNEL_STATUS)
+        .setSmallIcon(R.drawable.ic_lw_alarm)
+        .setContentTitle(context.getString(R.string.check_unanswered_title))
+        .setContentText(context.getString(R.string.check_unanswered_text))
+        .setAutoCancel(true)
+        .build()
+    notify(context, ID_CHECK_UNANSWERED, notification)
   }
 
   private fun notify(context: Context, id: Int, notification: Notification) {

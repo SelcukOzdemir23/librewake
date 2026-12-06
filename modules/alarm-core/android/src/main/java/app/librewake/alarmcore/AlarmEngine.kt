@@ -36,6 +36,7 @@ class AlarmEngine(context: Context) {
       val occ = occurrences[saved.id]
       if (occ?.state == OccurrenceState.SNOOZED) occurrences = occurrences - saved.id
       store.write(alarms = updated, occurrences = occurrences)
+      onAlarmChanged(saved.id)
       reschedule()
       return saved to Planner.nextTriggerFor(saved, now())
     }
@@ -49,6 +50,7 @@ class AlarmEngine(context: Context) {
       val occurrences =
         if (enabled) store.occurrences() else RingLogic.cancel(store.occurrences(), id).occurrences
       store.write(alarms = updated, occurrences = occurrences)
+      onAlarmChanged(id)
       reschedule()
       return Planner.nextTriggerFor(target.copy(enabled = enabled), now())
     }
@@ -60,6 +62,7 @@ class AlarmEngine(context: Context) {
       if (alarms.none { it.id == id }) throw notFound(id)
       val occurrences = RingLogic.cancel(store.occurrences(), id).occurrences
       store.write(alarms = alarms.filterNot { it.id == id }, occurrences = occurrences)
+      onAlarmChanged(id)
       reschedule()
     }
   }
@@ -68,7 +71,13 @@ class AlarmEngine(context: Context) {
   fun reschedule(): Trigger? {
     synchronized(LOCK) {
       val planned =
-        Planner.plan(store.alarms(), store.occurrences(), now(), TestLogic.pendingAt(store.testAlarm()))
+        Planner.plan(
+          store.alarms(),
+          store.occurrences(),
+          now(),
+          TestLogic.pendingAt(store.testAlarm()),
+          AwakeCheckLogic.plannerAt(store.awakeCheck()),
+        )
       val late = store.lateRing()
       val trigger = if (late != null && (planned == null || late.at <= planned.at)) late else planned
       Log.i(TAG, "reschedule -> ${trigger?.let { "at=${it.at} ids=${it.alarmIds.size} snooze=${it.isSnooze}" } ?: "none"}")
@@ -82,15 +91,16 @@ class AlarmEngine(context: Context) {
    * The system alarm fired. Starts the ring for every alarm due at that trigger and returns
    * the ring state, or null if the trigger was stale (nothing due).
    */
-  fun onTrigger(): RingState? {
+  fun onTrigger(): TriggerResult {
     synchronized(LOCK) {
       val trigger = store.pendingTrigger()
       val nowMs = System.currentTimeMillis()
       Log.i(TAG, "trigger fired: pending=${trigger?.at} now=$nowMs")
       if (trigger == null || trigger.at > nowMs + EARLY_TOLERANCE_MS) {
         reschedule()
-        return null
+        return TriggerResult()
       }
+      if (trigger.alarmIds == listOf(AwakeCheckLogic.ID)) return onCheckTrigger(nowMs)
       // A delivered late ring is consumed here so it never fires twice.
       if (store.lateRing()?.at == trigger.at) store.write(clearLateRing = true)
       val alarmsById = store.alarms().associateBy { it.id }
@@ -103,25 +113,85 @@ class AlarmEngine(context: Context) {
           store.saveTestAlarm(TestLogic.cancel(test))
           reschedule()
           AlarmEvents.onReadinessChanged?.invoke()
-          return null
+          return TriggerResult()
         }
-        return startRing(listOf(TestLogic.ID), trigger.at, false)
+        return TriggerResult(ring = startRing(listOf(TestLogic.ID), trigger.at, false))
       }
       if (due.isEmpty()) {
         reschedule()
-        return null
+        return TriggerResult()
       }
-      return startRing(due, trigger.at, trigger.isSnooze)
+      return TriggerResult(ring = startRing(due, trigger.at, trigger.isSnooze))
+    }
+  }
+
+  /** 004: the check is due (show it) or its countdown ran out (ring again, FR-009). */
+  private fun onCheckTrigger(nowMs: Long): TriggerResult {
+    val check = store.awakeCheck()
+    return when (check?.state) {
+      CheckState.PENDING -> {
+        val shown = AwakeCheckLogic.show(check, nowMs)
+        store.saveAwakeCheck(shown)
+        Log.i(TAG, "awake check: showing")
+        reschedule()
+        TriggerResult(check = shown)
+      }
+      CheckState.SHOWING -> {
+        Log.i(TAG, "awake check: timed out (${check.timeouts + 1})")
+        store.saveAwakeCheck(AwakeCheckLogic.timeOut(check))
+        Notifications.clearCheck(appContext)
+        TriggerResult(ring = startRing(listOf(check.alarmId), check.scheduledAt, false, noSnooze = true))
+      }
+      else -> {
+        reschedule()
+        TriggerResult()
+      }
+    }
+  }
+
+  /** 004 FR-007: "I'm awake" was tapped. */
+  fun confirmCheck() {
+    synchronized(LOCK) {
+      Log.i(TAG, "awake check: confirmed")
+      store.saveAwakeCheck(null)
+      Notifications.clearCheck(appContext)
+      reschedule()
+    }
+  }
+
+  fun awakeCheck(): AwakeCheck? = store.awakeCheck()
+
+  /** FR-011: editing, disabling or deleting an alarm cancels its pending check. */
+  private fun onAlarmChanged(alarmId: String) {
+    val check = store.awakeCheck() ?: return
+    if (AwakeCheckLogic.onAlarmChanged(check, alarmId) == null) {
+      store.saveAwakeCheck(null)
+      Notifications.clearCheck(appContext)
     }
   }
 
   /** Starts a ring for [alarmIds] (also used for a late ring after boot). */
-  fun startRing(alarmIds: List<String>, scheduledAt: Long, isSnooze: Boolean): RingState? {
+  fun startRing(
+    alarmIds: List<String>,
+    scheduledAt: Long,
+    isSnooze: Boolean,
+    noSnooze: Boolean = false,
+  ): RingState? {
     synchronized(LOCK) {
-      Log.i(TAG, "ring start: ids=${alarmIds.size} snooze=$isSnooze")
+      Log.i(TAG, "ring start: ids=${alarmIds.size} snooze=$isSnooze recheck=$noSnooze")
       val transition = RingLogic.startRing(store.occurrences(), alarmIds, scheduledAt, isSnooze)
       val alarms = RingLogic.endRing(store.alarms(), transition.ended)
-      store.write(alarms = alarms, occurrences = transition.occurrences)
+      // A re-ring after an unanswered check offers no snooze (004 FR-009).
+      val occurrences =
+        if (!noSnooze) transition.occurrences
+        else transition.occurrences.mapValues { (id, o) -> if (id in alarmIds) o.copy(snoozeUsed = true) else o }
+      store.write(alarms = alarms, occurrences = occurrences)
+      // Another alarm's ring replaces a pending or showing check (004 FR-011).
+      val check = store.awakeCheck()
+      if (check != null && AwakeCheckLogic.onRingStart(check, alarmIds) == null) {
+        store.saveAwakeCheck(null)
+        Notifications.clearCheck(appContext)
+      }
       val test = store.testAlarm()
       val nextTest = TestLogic.onRingStart(test, alarmIds, transition.ended)
       if (nextTest != test) {
@@ -160,6 +230,10 @@ class AlarmEngine(context: Context) {
           .takeIf { it.isNotEmpty() }
           ?.let { Trigger(System.currentTimeMillis() + LATE_RING_DELAY_MS, it, decision.lateIsSnooze) }
       store.write(alarms = alarms, occurrences = occurrences, lateRing = late)
+      // 004 FR-012: a check survives a restart within the late window.
+      val check = store.awakeCheck()
+      val restored = AwakeCheckLogic.onRestart(check, System.currentTimeMillis())
+      if (restored != check) store.saveAwakeCheck(restored)
       reschedule()
       if (decision.missed.isNotEmpty()) AlarmEvents.onAlarmsChanged?.invoke()
       return decision
@@ -198,9 +272,46 @@ class AlarmEngine(context: Context) {
     }
   }
 
-  /** Hold-to-stop completed: end the ring, disable one-time alarms, plan the next. */
-  fun stop() {
+  /**
+   * The user ended the ring the normal way: a mission was completed (math in the ring
+   * screen, a sensor mission in the service), or an alarm without a mission was held to
+   * stop. The ring ends like stop, then the check follows if the alarm has it on (004).
+   */
+  fun finishRing(): MissionEnd {
     synchronized(LOCK) {
+      val state = ringState() ?: return MissionEnd.NoCheck
+      val previous = store.awakeCheck()
+      stop(clearCheck = false)
+      val end =
+        AwakeCheckLogic.onRingFinished(previous, state.alarm, state.scheduledAt, System.currentTimeMillis())
+      when (end) {
+        is MissionEnd.Check -> {
+          store.saveAwakeCheck(end.check)
+          Notifications.showCheckPending(appContext, end.check.dueAt)
+          Log.i(TAG, "awake check: pending (timeouts=${end.check.timeouts})")
+        }
+        MissionEnd.Unanswered -> {
+          store.saveAwakeCheck(null)
+          Notifications.showCheckUnanswered(appContext)
+          Log.i(TAG, "awake check: unanswered three times, alarm ended")
+        }
+        MissionEnd.NoCheck -> if (previous != null) store.saveAwakeCheck(null)
+      }
+      reschedule()
+      return end
+    }
+  }
+
+  /**
+   * Hold-to-stop or the emergency stop: end the ring, disable one-time alarms, plan the
+   * next. An emergency stop is an escape, so it also drops any check (004 FR-001).
+   */
+  fun stop(clearCheck: Boolean = true) {
+    synchronized(LOCK) {
+      if (clearCheck && store.awakeCheck() != null) {
+        store.saveAwakeCheck(null)
+        Notifications.clearCheck(appContext)
+      }
       val transition = RingLogic.stop(store.occurrences())
       Log.i(TAG, "stop: ended=${transition.ended.size}")
       val alarms = RingLogic.endRing(store.alarms(), transition.ended)
@@ -231,7 +342,18 @@ class AlarmEngine(context: Context) {
       if (state == null || state.alarm.mission !is Mission.Math) {
         throw AlarmCoreException(ErrorCode.MISSION_REQUIRED, "no math mission is ringing")
       }
-      stop()
+      finishRing()
+    }
+  }
+
+  /**
+   * Hold-to-stop from a ring screen: for an alarm without a mission it is the normal end
+   * (the check may follow); for a mission alarm it is the emergency stop (no check).
+   */
+  fun stopFromUser() {
+    synchronized(LOCK) {
+      val state = ringState() ?: return
+      if (state.alarm.mission.isNone) finishRing() else stop()
     }
   }
 
@@ -283,6 +405,9 @@ class AlarmEngine(context: Context) {
     private const val LATE_RING_DELAY_MS = 5_000L
   }
 }
+
+/** What a system-alarm trigger led to: a ring to start, or a check to show (004). */
+data class TriggerResult(val ring: RingState? = null, val check: AwakeCheck? = null)
 
 /** What the ring screen shows (contracts/alarm-core-module.md RingState). */
 data class RingState(
