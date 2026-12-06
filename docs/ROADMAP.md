@@ -15,7 +15,7 @@ features, each one going spec → plan → tasks → implement → PR → merge.
 | 005 | Emergency dismiss: user-set PIN, once per day | Merged. Flow checked on device; open rows deferred (`specs/005-emergency-pin/checklists/device-validation.md`) |
 | 006 | Sounds: bundled set and custom sound file | Merged. Owner checked sound picking and own files on device |
 | 007 | Wake-up history and streak (on-device only), bottom tabs with History and Settings | Merged. Device rows open (`specs/007-wake-history/checklists/device-validation.md`) |
-| 008 | Release: signed APK on GitHub Releases, CHANGELOG, README screenshots | Prepared (signed APK, docs); publishing waits for the device session |
+| 008 | Release: signed APK on GitHub Releases, CHANGELOG, README screenshots | Released as v1.0.0 (2026-12-06) |
 
 The order of 003–007 may change; 002 comes first because reliability depends on it.
 
@@ -27,7 +27,9 @@ v1 is **not released** until every item the constitution requires for v1 has lan
 - onboarding (Principle VI)
 - the emergency PIN (Principle III)
 
-Before release, one device session must also close every open row in the 001 and 002 device-validation checklists.
+Owner decision (2026-12-06): v1.0.0 is published after the emulator walkthrough and the
+device checks done so far. The remaining open rows of the 001–007 device-validation
+checklists are closed in the following releases.
 
 ### Design and polish pass before release (owner notes, 2026-12-06)
 
