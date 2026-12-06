@@ -88,17 +88,20 @@ export function Sentence({
               ? next.text.split(/(?<=\s)/)[0]
               : null;
           return glued ? (
-            <View key={`s${i}`} style={styles.glued}>
-              <Slot {...slot} variant={variant} color={color} />
-              <Text
-                variant={variant}
-                color={color}
-                accessibilityElementsHidden
-                importantForAccessibility="no"
-              >
-                {glued}
-              </Text>
-            </View>
+            <Fragment key={`s${i}`}>
+              <View style={styles.glued}>
+                <Slot {...slot} variant={variant} color={color} />
+                <Text
+                  variant={variant}
+                  color={color}
+                  accessibilityElementsHidden
+                  importantForAccessibility="no"
+                >
+                  {glued.replace('\n', '')}
+                </Text>
+              </View>
+              {glued.includes('\n') ? <View style={styles.lineBreak} testID="line-break" /> : null}
+            </Fragment>
           ) : (
             <Slot key={`s${i}`} {...slot} variant={variant} color={color} />
           );
@@ -111,15 +114,18 @@ export function Sentence({
         return (
           <Fragment key={`t${i}`}>
             {words.map((word, j) => (
-              <Text
-                key={j}
-                variant={variant}
-                color={color}
-                accessibilityElementsHidden
-                importantForAccessibility="no"
-              >
-                {word}
-              </Text>
+              <Fragment key={j}>
+                <Text
+                  variant={variant}
+                  color={color}
+                  accessibilityElementsHidden
+                  importantForAccessibility="no"
+                >
+                  {word.replace('\n', '')}
+                </Text>
+                {/* A "\n" in the template starts a new line (editor: one clause per line). */}
+                {word.includes('\n') ? <View style={styles.lineBreak} testID="line-break" /> : null}
+              </Fragment>
             ))}
           </Fragment>
         );
@@ -148,6 +154,10 @@ const styles = StyleSheet.create({
     bottom: slotUnderline.padY,
     height: slotUnderline.width,
     borderRadius: slotUnderline.width / 2,
+  },
+  lineBreak: {
+    width: '100%',
+    height: 0,
   },
   glued: {
     flexDirection: 'row',

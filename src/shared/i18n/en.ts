@@ -25,7 +25,7 @@ export const en = {
   'editor.title.new': 'New alarm',
   'editor.title.edit': 'Edit alarm',
   'editor.sentence':
-    'Ring at [[time]] [[days]], sound: [[sound]], [[snooze]], [[mission]], [[check]]. [[label]]',
+    'Ring at [[time]] [[days]],\nsound: [[sound]],\n[[snooze]],\n[[mission]],\n[[check]].\n[[label]]',
   'editor.snooze.off': 'no snooze',
   'editor.snooze.on': 'snooze {minutes} min',
   'editor.days.once': 'once',

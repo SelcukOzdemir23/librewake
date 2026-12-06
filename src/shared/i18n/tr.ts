@@ -27,7 +27,7 @@ export const tr: Catalog = {
   'editor.title.new': 'Yeni alarm',
   'editor.title.edit': 'Alarmı düzenle',
   'editor.sentence':
-    '[[days]] [[time]]{timeSuffix} çal, ses: [[sound]], [[snooze]], [[mission]], [[check]]. [[label]]',
+    '[[days]] [[time]]{timeSuffix} çal,\nses: [[sound]],\n[[snooze]],\n[[mission]],\n[[check]].\n[[label]]',
   'editor.snooze.off': 'ertelenemez',
   'editor.snooze.on': '{minutes} dk ertelenebilir',
   'editor.days.once': 'Bir kere',

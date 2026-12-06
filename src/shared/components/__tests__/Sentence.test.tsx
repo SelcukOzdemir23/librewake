@@ -64,4 +64,19 @@ describe('Sentence', () => {
     await setup();
     expect(screen.getByLabelText('Ring at 07:00 on weekdays, no snooze.')).toBeOnTheScreen();
   });
+
+  it('starts a new line at "\\n" and reads as one sentence (design pass)', async () => {
+    await renderWithProviders(
+      <Sentence
+        testID="s"
+        segments={parseSentence('Ring at [[time]],\nsound: [[sound]].')}
+        slots={{
+          time: { text: '07:00', a11yLabel: 'time', onPress: () => undefined },
+          sound: { text: 'Chime', a11yLabel: 'sound', onPress: () => undefined },
+        }}
+      />,
+    );
+    expect(screen.getByLabelText('Ring at 07:00, sound: Chime.')).toBeOnTheScreen();
+    expect(screen.getAllByTestId('line-break')).toHaveLength(1);
+  });
 });
