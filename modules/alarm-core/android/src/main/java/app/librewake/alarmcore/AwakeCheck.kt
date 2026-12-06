@@ -49,20 +49,24 @@ sealed class MissionEnd {
 /** Pure transitions of the check (004 data-model.md); AlarmEngine persists the results. */
 object AwakeCheckLogic {
   const val ID = "__check__"
-  const val DELAY_MS = 5 * 60_000L
   const val COUNTDOWN_MS = 60_000L
   const val MAX_TIMEOUTS = 3
   const val LATE_WINDOW_MS = 10 * 60_000L
   const val LATE_SHOW_DELAY_MS = 5_000L
 
-  /** A mission of [alarm] was completed at [now]; [current] is the check record, if any. */
-  fun onMissionComplete(
+  /**
+   * The ring of [alarm] was ended by the user the normal way (mission completed, or
+   * hold-to-stop for an alarm without a mission) at [now]. [current] is the check record.
+   * Only alarms with the check turned on get one (clarification 2026-12-06).
+   */
+  fun onRingFinished(
     current: AwakeCheck?,
     alarm: Alarm,
     scheduledAt: Long,
     now: Long,
   ): MissionEnd {
-    if (alarm.mission.isNone || alarm.id == TestLogic.ID) return MissionEnd.NoCheck
+    val minutes = alarm.awakeCheckMinutes
+    if (minutes == null || alarm.id == TestLogic.ID) return MissionEnd.NoCheck
     // Timeouts carry over only within the same occurrence (a re-ring keeps scheduledAt).
     val timeouts =
       current
@@ -70,7 +74,7 @@ object AwakeCheckLogic {
         ?.timeouts ?: 0
     if (timeouts >= MAX_TIMEOUTS) return MissionEnd.Unanswered
     return MissionEnd.Check(
-      AwakeCheck(alarm.id, scheduledAt, CheckState.PENDING, now + DELAY_MS, null, timeouts)
+      AwakeCheck(alarm.id, scheduledAt, CheckState.PENDING, now + minutes * 60_000L, null, timeouts)
     )
   }
 

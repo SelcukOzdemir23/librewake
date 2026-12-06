@@ -16,6 +16,8 @@
 - Q: How long does the user have to confirm? → A: 60 seconds; then the alarm rings again.
 - Q: Which alarms get the check? → A: Only alarms with a mission (Light, Math, Step).
 - Q: How many times may an unconfirmed check re-ring? → A: At most 3; after that the alarm ends and home says so once.
+- Q: (After the first device test) Is the check required, and only for mission alarms? → A: No. Each alarm turns it on or off in the editor; off by default. It works with or without a mission. When there is no mission, it follows the hold-to-stop.
+- Q: Which time can the user set? → A: The delay, 1–10 minutes per alarm (default 5). The 60 s countdown stays fixed.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -25,11 +27,11 @@ The user finishes the mission and the alarm stops. A short while later, the phon
 
 **Why this priority**: This is the whole feature. A mission proves the user was up for a minute; the check proves they stayed up (constitution III).
 
-**Independent Test**: An alarm with any mission rings. The user completes the mission. At the set delay, the check appears with a countdown. A tap on the button closes it, and nothing rings again.
+**Independent Test**: An alarm with the check on rings. The user completes its mission (or holds to stop, if it has none). At the set delay, the check appears with a countdown. A tap on the button closes it, and nothing rings again.
 
 **Acceptance Scenarios**:
 
-1. **Given** an alarm with a mission was just completed, **When** the delay passes, **Then** a full-screen check appears with the question, one button and a countdown number, together with one short sound and vibration so it is noticed.
+1. **Given** an alarm with the check on was just ended normally, **When** its delay passes, **Then** a full-screen check appears with the question, one button and a countdown number, together with one short sound and vibration so it is noticed.
 2. **Given** the check is showing, **When** the user taps the button, **Then** the check closes and the occurrence is finished. Nothing rings again for it.
 3. **Given** the phone is locked, **When** the check appears, **Then** it shows over the lock screen and the button works without unlocking.
 4. **Given** the app was closed or removed from recents after the mission, **When** the delay passes, **Then** the check still appears on time.
@@ -56,7 +58,7 @@ If the user does not confirm before the countdown ends, the same alarm rings aga
 
 ### Edge Cases
 
-- **Alarms without a mission** (hold to stop) get no check. Neither does the test alarm.
+- **Alarms with the check off** get none. Neither does the test alarm.
 - **Emergency stop** (the interim path from 003, later the PIN): no check follows. It is an allowed escape, not a completed mission.
 - **Snooze before the mission is done**: no check yet. The check follows the mission completed after the snooze.
 - **The user edits, disables or deletes the alarm while a check is pending**: the pending check is cancelled.
@@ -70,8 +72,8 @@ If the user does not confirm before the countdown ends, the same alarm rings aga
 ### Functional Requirements
 
 **When the check happens**
-- **FR-001**: An alarm whose mission is Light, Math or Step MUST be followed by the check after its mission is completed. Alarms without a mission, the test alarm, and rings ended through the emergency path MUST NOT get one.
-- **FR-002**: The check MUST appear 5 minutes after the mission is completed. Until then, a quiet notification MUST show the time the check will come.
+- **FR-001**: Each alarm MUST have an "Are you awake?" setting in the editor sentence: off (default) or on with a delay. When it is on, the check MUST follow a normal end of the ring: a completed mission, or hold-to-stop for an alarm without a mission. The test alarm and rings ended through the emergency path MUST NOT get one.
+- **FR-002**: The check MUST appear after the alarm's own delay, 1–10 minutes (default 5), counted from the end of the ring. Until then, a quiet notification MUST show the time the check will come.
 - **FR-003**: The check MUST appear on time whether the app is open, in the background or closed, and over the lock screen.
 
 **The check screen**
@@ -110,8 +112,7 @@ If the user does not confirm before the countdown ends, the same alarm rings aga
 
 ## Assumptions
 
-- **Delay 5 minutes, countdown 60 seconds** (owner's choice): enough time to get going, and long enough that falling back asleep shows up. Similar apps use 1–5 minutes.
-- **Mission alarms only**: an alarm without a mission is a deliberate choice for a plain alarm (naps, reminders); a check there would be noise.
+- **Delay 1–10 minutes per alarm (default 5), countdown 60 seconds fixed** (owner's choice).
+- **Optional per alarm, off by default** (owner's choice after the first device test). Constitution 2.0.0 records this change to principle III.
 - **Button text "Uyanığım" instead of DESIGN.md's "Uyandım"**: "Uyandım" assumes the alarm was for sleep; "Uyanığım" answers the question without that assumption. DESIGN.md is updated to match.
 - **Re-ring limit of three**: prevents an endless loop when the phone is left at home; after that the alarm ends and home says so.
-- **No per-alarm switch**: constitution III requires the check after a mission.

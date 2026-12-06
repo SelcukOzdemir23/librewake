@@ -111,6 +111,16 @@ class AlarmValidationTest {
   }
 
   @Test
+  fun awakeCheckIsOffOrOneToTenMinutes() {
+    assertNull(Alarm.validated(base).awakeCheckMinutes)
+    assertEquals(10, Alarm.validated(base.copy(awakeCheckMinutes = 10)).awakeCheckMinutes)
+    expectCode(ErrorCode.INVALID_ALARM) { Alarm.validated(base.copy(awakeCheckMinutes = 0)) }
+    expectCode(ErrorCode.INVALID_ALARM) { Alarm.validated(base.copy(awakeCheckMinutes = 11)) }
+    val a = base.copy(awakeCheckMinutes = 3)
+    assertEquals(a, Alarm.fromJson(JSONObject(a.toJson().toString())))
+  }
+
+  @Test
   fun sortsByTimeThenCreation() {
     val list =
       listOf(

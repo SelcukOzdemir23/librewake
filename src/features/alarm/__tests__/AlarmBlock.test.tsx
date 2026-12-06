@@ -21,6 +21,7 @@ const alarm: Alarm = {
   enabled: true,
   createdAt: 1,
   mission: { type: 'none' },
+  awakeCheckMinutes: null,
 };
 
 function borderStyleOf(testID: string): string | undefined {

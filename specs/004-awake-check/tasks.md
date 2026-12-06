@@ -46,6 +46,13 @@ Stories: US1 confirm after a mission, US2 re-ring when unconfirmed.
 - [X] T014 [P] Update `docs/ROADMAP.md` (004 status) and `docs/DECISIONS.md` (native check screen, the check as a planner candidate).
 - [X] T015 Run the merge gates: `npm ci`, `npx tsc --noEmit`, `npm run lint`, `npm test`, prebuild, `:alarm-core:testDebugUnitTest assembleDebug` with JDK 17.
 
+## Phase 6: Owner feedback (2026-12-06 device test)
+
+- [X] T016 `Alarm.awakeCheckMinutes` (null or 1–10) in Kotlin (`Alarm.kt`, validation, JSON) and TS types, per `data-model.md` Alarm.awakeCheckMinutes; `AwakeCheckLogic.onRingFinished` uses the alarm's own delay and applies with or without a mission.
+- [X] T017 `AlarmEngine.stopFromUser()`: hold-to-stop is a normal end for alarms without a mission (check may follow) and the emergency stop for mission alarms; used by `stopRinging` and `LockedRingActivity`.
+- [X] T018 Editor: the `[[check]]` slot and `CheckPicker` sheet (off / 1–10 min), TR/EN strings, the home block mentions the check; Jest test in `EditorSentence.test.tsx`.
+- [X] T019 Constitution 2.0.0 (principle III: the check is optional per alarm), spec clarifications, data model.
+
 ## Dependencies
 
 Setup → Foundational → US1 → US2 → Polish. T007 can run alongside T005–T006.

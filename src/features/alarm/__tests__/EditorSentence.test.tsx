@@ -14,6 +14,7 @@ const start: Alarm = {
   enabled: true,
   createdAt: 1,
   mission: { type: 'none' },
+  awakeCheckMinutes: null,
 };
 
 let latest: Alarm = start;
@@ -32,13 +33,16 @@ beforeEach(async () => {
 describe('EditorSentence', () => {
   it('reads as one sentence with every part changeable', () => {
     expect(
-      screen.getByLabelText('Ring at 07:00 once, snooze 5 min, hold to stop. Add a label'),
+      screen.getByLabelText(
+        "Ring at 07:00 once, snooze 5 min, hold to stop, don't ask if I'm awake. Add a label",
+      ),
     ).toBeOnTheScreen();
     for (const name of [
       'Change alarm time, now 07:00',
       'Change repeat days, now once',
       'Change snooze, now snooze 5 min',
       'Change how it stops, now hold to stop',
+      "Change the awake check, now don't ask if I'm awake",
       'Change label, now none',
     ]) {
       expect(screen.getByRole('button', { name })).toBeOnTheScreen();
@@ -69,6 +73,26 @@ describe('EditorSentence', () => {
     await fireEvent.press(screen.getByTestId('snooze-off'));
     expect(latest.snoozeMinutes).toBeNull();
     expect(screen.getByRole('button', { name: 'Change snooze, now no snooze' })).toBeOnTheScreen();
+  });
+
+  it('the awake check is off by default and can be set to 1–10 minutes (004)', async () => {
+    expect(latest.awakeCheckMinutes).toBeNull();
+    await fireEvent.press(
+      screen.getByRole('button', { name: "Change the awake check, now don't ask if I'm awake" }),
+    );
+    await fireEvent.press(screen.getByTestId('check-on'));
+    expect(latest.awakeCheckMinutes).toBe(5);
+    for (let i = 0; i < 7; i++) {
+      await fireEvent.press(screen.getByRole('button', { name: 'One minute later' }));
+    }
+    expect(latest.awakeCheckMinutes).toBe(10);
+    expect(
+      screen.getByRole('button', {
+        name: "Change the awake check, now ask if I'm awake 10 min later",
+      }),
+    ).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId('check-off'));
+    expect(latest.awakeCheckMinutes).toBeNull();
   });
 
   it('label is limited to 40 characters (data-model.md Alarm.label)', async () => {

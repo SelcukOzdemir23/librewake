@@ -13,10 +13,17 @@ class AwakeCheckTest {
   private val now = 1_800_000_000_000L
   private val at = now - 60_000L
   private val alarm =
-    Alarm("a", 7, 0, "", emptyList(), 5, true, 1L, mission = Mission.Math("easy", 1))
+    Alarm("a", 7, 0, "", emptyList(), 5, true, 1L, mission = Mission.Math("easy", 1), awakeCheckMinutes = 5)
 
   private fun pending() =
-    (AwakeCheckLogic.onMissionComplete(null, alarm, at, now) as MissionEnd.Check).check
+    (AwakeCheckLogic.onRingFinished(null, alarm, at, now) as MissionEnd.Check).check
+
+  @Test
+  fun theCheckComesAfterTheAlarmsOwnDelay() {
+    val two = alarm.copy(awakeCheckMinutes = 2)
+    val c = (AwakeCheckLogic.onRingFinished(null, two, at, now) as MissionEnd.Check).check
+    assertEquals(now + 2 * 60_000L, c.dueAt)
+  }
 
   @Test
   fun missionCompletionSchedulesTheCheckFiveMinutesLater() {
@@ -27,11 +34,13 @@ class AwakeCheckTest {
   }
 
   @Test
-  fun noCheckWithoutMissionOrForTheTest() {
+  fun onlyAlarmsWithTheCheckOnGetOneWithOrWithoutAMission() {
+    val off = alarm.copy(awakeCheckMinutes = null)
+    assertEquals(MissionEnd.NoCheck, AwakeCheckLogic.onRingFinished(null, off, at, now))
     val plain = alarm.copy(mission = Mission.None)
-    assertEquals(MissionEnd.NoCheck, AwakeCheckLogic.onMissionComplete(null, plain, at, now))
+    assertTrue(AwakeCheckLogic.onRingFinished(null, plain, at, now) is MissionEnd.Check)
     val test = alarm.copy(id = TestLogic.ID)
-    assertEquals(MissionEnd.NoCheck, AwakeCheckLogic.onMissionComplete(null, test, at, now))
+    assertEquals(MissionEnd.NoCheck, AwakeCheckLogic.onRingFinished(null, test, at, now))
   }
 
   @Test
@@ -46,19 +55,19 @@ class AwakeCheckTest {
   fun timeoutsCountUpAndStopAfterThree() {
     var record: AwakeCheck? = null
     repeat(3) {
-      val end = AwakeCheckLogic.onMissionComplete(record, alarm, at, now)
+      val end = AwakeCheckLogic.onRingFinished(record, alarm, at, now)
       val check = (end as MissionEnd.Check).check
       record = AwakeCheckLogic.timeOut(AwakeCheckLogic.show(check, now))
       assertNull(AwakeCheckLogic.plannerAt(record))
     }
     assertEquals(3, record!!.timeouts)
-    assertEquals(MissionEnd.Unanswered, AwakeCheckLogic.onMissionComplete(record, alarm, at, now))
+    assertEquals(MissionEnd.Unanswered, AwakeCheckLogic.onRingFinished(record, alarm, at, now))
   }
 
   @Test
   fun timeoutsDoNotCarryToAnotherOccurrence() {
     val old = pending().copy(timeouts = 3, state = CheckState.RERINGING)
-    val end = AwakeCheckLogic.onMissionComplete(old, alarm, at + 86_400_000L, now)
+    val end = AwakeCheckLogic.onRingFinished(old, alarm, at + 86_400_000L, now)
     assertEquals(0, (end as MissionEnd.Check).check.timeouts)
   }
 

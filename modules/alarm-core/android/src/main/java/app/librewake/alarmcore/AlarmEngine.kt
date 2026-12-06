@@ -273,16 +273,17 @@ class AlarmEngine(context: Context) {
   }
 
   /**
-   * A mission was completed (math in the ring screen, or a sensor mission in the service):
-   * the ring ends like stop, then the "Are you awake?" check follows (004 FR-001, FR-010).
+   * The user ended the ring the normal way: a mission was completed (math in the ring
+   * screen, a sensor mission in the service), or an alarm without a mission was held to
+   * stop. The ring ends like stop, then the check follows if the alarm has it on (004).
    */
-  fun finishMission(): MissionEnd {
+  fun finishRing(): MissionEnd {
     synchronized(LOCK) {
       val state = ringState() ?: return MissionEnd.NoCheck
       val previous = store.awakeCheck()
       stop(clearCheck = false)
       val end =
-        AwakeCheckLogic.onMissionComplete(previous, state.alarm, state.scheduledAt, System.currentTimeMillis())
+        AwakeCheckLogic.onRingFinished(previous, state.alarm, state.scheduledAt, System.currentTimeMillis())
       when (end) {
         is MissionEnd.Check -> {
           store.saveAwakeCheck(end.check)
@@ -341,7 +342,18 @@ class AlarmEngine(context: Context) {
       if (state == null || state.alarm.mission !is Mission.Math) {
         throw AlarmCoreException(ErrorCode.MISSION_REQUIRED, "no math mission is ringing")
       }
-      finishMission()
+      finishRing()
+    }
+  }
+
+  /**
+   * Hold-to-stop from a ring screen: for an alarm without a mission it is the normal end
+   * (the check may follow); for a mission alarm it is the emergency stop (no check).
+   */
+  fun stopFromUser() {
+    synchronized(LOCK) {
+      val state = ringState() ?: return
+      if (state.alarm.mission.isNone) finishRing() else stop()
     }
   }
 

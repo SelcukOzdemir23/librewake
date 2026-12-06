@@ -100,8 +100,8 @@ class RingService : Service() {
   private fun completeMission() {
     Log.i(AlarmEngine.TAG, "mission complete")
     sensors.stop()
-    // 004: completing a mission leads to the "Are you awake?" check.
-    AlarmEngine(this).finishMission()
+    // 004: completing a mission may lead to the "Are you awake?" check.
+    AlarmEngine(this).finishRing()
     Notifications.clearSnoozed(this)
     RingUi.closeAll()
     stopSelf()

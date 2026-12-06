@@ -135,7 +135,7 @@ class AlarmCoreModule : Module() {
     AsyncFunction("stopRinging") {
       bridged {
         engine.checkStopAllowed()
-        engine.stop()
+        engine.stopFromUser()
         RingService.stop(context)
         Notifications.clearSnoozed(context)
         RingUi.closeAll()

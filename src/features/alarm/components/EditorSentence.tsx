@@ -13,8 +13,9 @@ import { TimePicker } from '@/src/shared/components/TimePicker';
 import { MissionPicker } from '@/src/features/missions/components/MissionPicker';
 import { describeMissionSlot } from '@/src/features/missions/missions';
 import { describeDays, describeSnooze } from '../describe';
+import { CheckPicker } from './CheckPicker';
 
-type SheetName = 'time' | 'days' | 'snooze' | 'mission' | 'label' | null;
+type SheetName = 'time' | 'days' | 'snooze' | 'mission' | 'check' | 'label' | null;
 
 export interface EditorSentenceProps {
   alarm: Alarm;
@@ -35,6 +36,10 @@ export function EditorSentence({ alarm, onChange }: EditorSentenceProps) {
   const days = describeDays(i18n, alarm.repeatDays);
   const snooze = describeSnooze(i18n, alarm.snoozeMinutes);
   const mission = describeMissionSlot(i18n, alarm.mission);
+  const check =
+    alarm.awakeCheckMinutes == null
+      ? t('editor.check.off')
+      : t('editor.check.on', { minutes: alarm.awakeCheckMinutes });
   const label = alarm.label
     ? t('editor.label.value', { label: alarm.label })
     : t('editor.label.empty');
@@ -65,6 +70,11 @@ export function EditorSentence({ alarm, onChange }: EditorSentenceProps) {
             text: mission,
             a11yLabel: t('editor.slot.mission.a11y', { value: mission }),
             onPress: () => setSheet('mission'),
+          },
+          check: {
+            text: check,
+            a11yLabel: t('editor.slot.check.a11y', { value: check }),
+            onPress: () => setSheet('check'),
           },
           label: {
             text: label,
@@ -129,6 +139,18 @@ export function EditorSentence({ alarm, onChange }: EditorSentenceProps) {
         onClose={() => setSheet(null)}
       >
         <MissionPicker value={alarm.mission} onChange={(m) => onChange({ ...alarm, mission: m })} />
+      </BottomSheet>
+
+      <BottomSheet
+        visible={sheet === 'check'}
+        title={t('sheet.check.title')}
+        doneLabel={t('sheet.done')}
+        onClose={() => setSheet(null)}
+      >
+        <CheckPicker
+          value={alarm.awakeCheckMinutes}
+          onChange={(awakeCheckMinutes) => onChange({ ...alarm, awakeCheckMinutes })}
+        />
       </BottomSheet>
 
       <BottomSheet

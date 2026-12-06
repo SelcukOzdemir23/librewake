@@ -34,6 +34,8 @@ data class Alarm(
   val createdAt: Long,
   /** 003: how the alarm is turned off; [Mission.None] = hold to stop. */
   val mission: Mission = Mission.None,
+  /** 004: null = no "Are you awake?" check, else the delay in minutes (1..10). */
+  val awakeCheckMinutes: Int? = null,
 ) {
   val isOneTime: Boolean
     get() = repeatDays.isEmpty()
@@ -49,6 +51,7 @@ data class Alarm(
       .put("enabled", enabled)
       .put("createdAt", createdAt)
       .put("mission", mission.toJson())
+      .put("awakeCheckMinutes", awakeCheckMinutes ?: JSONObject.NULL)
 
   fun toMap(): Map<String, Any?> =
     mapOf(
@@ -61,6 +64,7 @@ data class Alarm(
       "enabled" to enabled,
       "createdAt" to createdAt.toDouble(),
       "mission" to mission.toMap(),
+      "awakeCheckMinutes" to awakeCheckMinutes,
     )
 
   companion object {
@@ -68,6 +72,8 @@ data class Alarm(
     const val MAX_LABEL = 40
     const val SNOOZE_MIN = 1
     const val SNOOZE_MAX = 10
+    const val CHECK_MIN = 1
+    const val CHECK_MAX = 10
 
     fun fromJson(o: JSONObject): Alarm {
       val days = o.getJSONArray("repeatDays")
@@ -81,6 +87,9 @@ data class Alarm(
         enabled = o.getBoolean("enabled"),
         createdAt = o.getLong("createdAt"),
         mission = Mission.fromJson(o.optJSONObject("mission")),
+        awakeCheckMinutes =
+          if (!o.has("awakeCheckMinutes") || o.isNull("awakeCheckMinutes")) null
+          else o.getInt("awakeCheckMinutes"),
       )
     }
 
@@ -99,6 +108,7 @@ data class Alarm(
         enabled = m["enabled"] as? Boolean ?: throw invalid("enabled must be a boolean"),
         createdAt = (m["createdAt"] as? Number)?.toLong() ?: throw invalid("createdAt"),
         mission = Mission.fromMap(m["mission"] as? Map<*, *>),
+        awakeCheckMinutes = (m["awakeCheckMinutes"] as? Number)?.toInt(),
       )
     }
 
@@ -124,6 +134,10 @@ data class Alarm(
       }
       if (a.createdAt <= 0) throw invalid("createdAt must be positive")
       Mission.validated(a.mission)
+      val check = a.awakeCheckMinutes
+      if (check != null && check !in CHECK_MIN..CHECK_MAX) {
+        throw invalid("awakeCheckMinutes must be null or $CHECK_MIN-$CHECK_MAX")
+      }
       return a.copy(label = label, repeatDays = a.repeatDays.sorted())
     }
 
