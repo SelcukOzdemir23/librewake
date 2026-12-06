@@ -5,7 +5,7 @@ import { fakeAlarmCore } from '@/src/test/fakeAlarmCore';
 import { renderWithProviders } from '@/src/test/render';
 import { AlarmBlock } from '../components/AlarmBlock';
 import { useAlarmStore } from '../store';
-import Home from '@/app/index';
+import Home from '@/app/(tabs)/index';
 
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: () => true },

@@ -112,7 +112,7 @@ export default function Home() {
           />
         )}
       />
-      <View style={[styles.footer, { paddingBottom: insets.bottom + spacing[5] }]}>
+      <View style={[styles.footer, { paddingBottom: spacing[5] }]}>
         {atLimit ? (
           <Text variant="label" color="inkDim">
             {t('home.limit')}

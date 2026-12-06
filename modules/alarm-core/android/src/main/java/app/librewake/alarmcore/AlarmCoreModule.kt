@@ -155,6 +155,12 @@ class AlarmCoreModule : Module() {
       }
     }
 
+    // --- 007 history ---
+
+    AsyncFunction("getHistory") { engine.history().map { it.toMap() } }
+
+    AsyncFunction("clearHistory") { bridged { engine.clearHistory() } }
+
     // --- 006 sounds ---
 
     AsyncFunction("listOwnSounds") { engine.ownSounds().map { it.toMap() } }

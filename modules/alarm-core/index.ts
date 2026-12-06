@@ -15,6 +15,7 @@ import type {
   RingState,
   SaveResult,
   TestAlarm,
+  WakeRecord,
 } from './src/AlarmCore.types';
 
 export * from './src/AlarmCore.types';
@@ -50,6 +51,8 @@ declare class AlarmCoreNative extends NativeModule<AlarmCoreEvents> {
   removeSound(id: string): Promise<void>;
   previewSound(sound: string): Promise<void>;
   stopPreview(): Promise<void>;
+  getHistory(): Promise<WakeRecord[]>;
+  clearHistory(): Promise<void>;
 }
 
 const native = requireNativeModule<AlarmCoreNative>('AlarmCore');
@@ -129,6 +132,8 @@ export const AlarmCore = {
   removeSound: (id: string) => call(() => native.removeSound(id)),
   previewSound: (sound: string) => call(() => native.previewSound(sound)),
   stopPreview: () => call(() => native.stopPreview()),
+  getHistory: () => call(() => native.getHistory()),
+  clearHistory: () => call(() => native.clearHistory()),
   addReadinessListener: (listener: () => void): EventSubscription =>
     native.addListener('onReadinessChanged', () => listener()),
   addAlarmsChangedListener: (listener: () => void): EventSubscription =>

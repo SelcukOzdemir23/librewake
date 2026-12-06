@@ -140,6 +140,7 @@ class AlarmEngine(context: Context) {
       CheckState.SHOWING -> {
         Log.i(TAG, "awake check: timed out (${check.timeouts + 1})")
         store.saveAwakeCheck(AwakeCheckLogic.timeOut(check))
+        setRecordCheck(check, "unanswered")
         Notifications.clearCheck(appContext)
         TriggerResult(ring = startRing(listOf(check.alarmId), check.scheduledAt, false, noSnooze = true))
       }
@@ -154,6 +155,7 @@ class AlarmEngine(context: Context) {
   fun confirmCheck() {
     synchronized(LOCK) {
       Log.i(TAG, "awake check: confirmed")
+      store.awakeCheck()?.let { setRecordCheck(it, "confirmed") }
       store.saveAwakeCheck(null)
       Notifications.clearCheck(appContext)
       reschedule()
@@ -161,6 +163,26 @@ class AlarmEngine(context: Context) {
   }
 
   fun awakeCheck(): AwakeCheck? = store.awakeCheck()
+
+  // --- 007: history ---
+
+  fun history(): List<WakeRecord> = store.history()
+
+  fun clearHistory() {
+    synchronized(LOCK) { store.saveHistory(emptyList()) }
+  }
+
+  private fun addRecord(alarm: Alarm, scheduledAt: Long, snoozed: Boolean, outcome: String, check: String) {
+    if (alarm.id == TestLogic.ID) return
+    val now = System.currentTimeMillis()
+    store.saveHistory(
+      HistoryLogic.record(store.history(), WakeRecord.of(alarm, scheduledAt, now, snoozed, outcome, check), now)
+    )
+  }
+
+  private fun setRecordCheck(check: AwakeCheck, result: String) {
+    store.saveHistory(HistoryLogic.setCheck(store.history(), check.alarmId, check.scheduledAt, result))
+  }
 
   /** FR-011: editing, disabling or deleting an alarm cancels its pending check. */
   private fun onAlarmChanged(alarmId: String) {
@@ -180,7 +202,15 @@ class AlarmEngine(context: Context) {
   ): RingState? {
     synchronized(LOCK) {
       Log.i(TAG, "ring start: ids=${alarmIds.size} snooze=$isSnooze recheck=$noSnooze")
-      val transition = RingLogic.startRing(store.occurrences(), alarmIds, scheduledAt, isSnooze)
+      val before = store.occurrences()
+      val transition = RingLogic.startRing(before, alarmIds, scheduledAt, isSnooze)
+      // 007: a ring cut short by a newer one is recorded as replaced (counts neither way).
+      val byId = store.alarms().associateBy { it.id }
+      for (id in transition.ended) {
+        val alarm = byId[id] ?: continue
+        val occ = before[id] ?: continue
+        addRecord(alarm, occ.scheduledAt, occ.snoozeUsed, "replaced", "off")
+      }
       val alarms = RingLogic.endRing(store.alarms(), transition.ended)
       // A re-ring after an unanswered check offers no snooze (004 FR-009).
       val occurrences =
@@ -217,6 +247,12 @@ class AlarmEngine(context: Context) {
       val decision =
         BootDecision.decide(store.alarms(), store.occurrences(), store.lastComputedAt(), now())
       Log.i(TAG, "system event: late=${decision.lateRing.size} missed=${decision.missed.size}")
+      // 007: alarms missed while the phone was off are recorded as missed.
+      val since = Planner.zoned(store.lastComputedAt(), ZoneId.systemDefault())
+      for (alarm in decision.missed) {
+        val at = Planner.nextTriggerFor(alarm, since) ?: continue
+        addRecord(alarm, at, store.occurrences()[alarm.id]?.snoozeUsed == true, "missed", "off")
+      }
       val alarms = BootDecision.applyMissed(store.alarms(), decision.missed)
       // Missed snoozes end; their ring is over.
       val missedIds = decision.missed.map { it.id }.toSet() + TestLogic.ID
@@ -292,9 +328,19 @@ class AlarmEngine(context: Context) {
     synchronized(LOCK) {
       val state = ringState() ?: return MissionEnd.NoCheck
       val previous = store.awakeCheck()
+      val snoozed = store.occurrences()[state.alarm.id]?.snoozeUsed == true
       stop(clearCheck = false)
       val end =
         AwakeCheckLogic.onRingFinished(previous, state.alarm, state.scheduledAt, System.currentTimeMillis())
+      // 007: the ring's record; the check result is filled in when it is answered.
+      val check =
+        when (end) {
+          is MissionEnd.Check -> "pending"
+          MissionEnd.Unanswered -> "unanswered"
+          MissionEnd.NoCheck -> "off"
+        }
+      val outcome = if (state.alarm.mission.isNone) "hold" else "mission"
+      addRecord(state.alarm, state.scheduledAt, snoozed, outcome, check)
       when (end) {
         is MissionEnd.Check -> {
           store.saveAwakeCheck(end.check)
@@ -415,6 +461,8 @@ class AlarmEngine(context: Context) {
       }
       store.saveEmergencyUse(EmergencyLogic.onUsed(today))
       Log.i(TAG, "emergency stop: used")
+      val snoozed = store.occurrences()[state.alarm.id]?.snoozeUsed == true
+      addRecord(state.alarm, state.scheduledAt, snoozed, "emergency", "off")
       // An escape, not a normal end: no "Are you awake?" check (004 FR-001).
       stop()
       AlarmEvents.onReadinessChanged?.invoke()
