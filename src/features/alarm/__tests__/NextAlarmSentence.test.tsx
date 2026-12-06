@@ -13,6 +13,7 @@ const alarm = (over: Partial<Alarm>): Alarm => ({
   snoozeMinutes: 5,
   enabled: true,
   createdAt: 1,
+  mission: { type: 'none' },
   ...over,
 });
 
@@ -83,6 +84,8 @@ describe('NextAlarmSentence', () => {
       snoozeMinutes: 5,
       snoozeUntil: new Date(2026, 11, 8, 7, 5).getTime(),
       isTest: false,
+      mission: null,
+      emergencyAvailable: false,
     };
     await show([alarm({ repeatDays: [1, 2, 3, 4, 5] })], new Date(2026, 11, 8, 7, 1), ring);
     expect(screen.getByLabelText('Snoozed. Ringing again at 07:05, in 4 min.')).toBeOnTheScreen();

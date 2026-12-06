@@ -94,6 +94,23 @@ class AlarmValidationTest {
   }
 
   @Test
+  fun missionSurvivesJsonRoundTrip() {
+    val a = base.copy(mission = Mission.Step(45))
+    assertEquals(a, Alarm.fromJson(JSONObject(a.toJson().toString())))
+  }
+
+  @Test
+  fun recordsSavedBefore003LoadWithNoMission() {
+    val old = base.toJson().apply { remove("mission") }
+    assertEquals(Mission.None, Alarm.fromJson(old).mission)
+  }
+
+  @Test
+  fun invalidMissionRejectsTheAlarm() {
+    expectCode(ErrorCode.INVALID_ALARM) { Alarm.validated(base.copy(mission = Mission.Step(7))) }
+  }
+
+  @Test
   fun sortsByTimeThenCreation() {
     val list =
       listOf(

@@ -15,10 +15,11 @@ export type ReadinessItem =
 /** Below this share of max, the alarm volume counts as an open item (FR-019). */
 export const LOW_VOLUME = 0.3;
 
-const GRANT_ORDER = ['notifications', 'exactAlarms', 'fullScreen', 'battery'] as const;
+const GRANT_ORDER = ['notifications', 'activity', 'exactAlarms', 'fullScreen', 'battery'] as const;
 
 /**
- * Picks the one thing home should say (002 FR-016). Order: notifications, exact alarms,
+ * Picks the one thing home should say (002 FR-016). Order: notifications, activity (003
+ * FR-018, only with an enabled Step alarm), exact alarms,
  * full screen, battery, autostart, overlay, volume; then a test suggestion; then ready.
  * Null facts mean the check failed: say nothing rather than claim "ready" (FR-020).
  */

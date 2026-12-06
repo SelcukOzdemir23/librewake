@@ -28,7 +28,7 @@ device session before the v1 release (see docs/ROADMAP.md, release gate).
 
 1. Re-run rows 5 and 8 with the build that contains T032–T036 (countdown, lock-screen
    step, foreground broadcast).
-2. Row 7, row 9, and row 10.
+2. Rows 2, 6, 7, 9 and 10.
 3. Confirm the MIUI ops 10020/10021 are readable on the device. If they are not, the
    lock-screen step never shows and the guidance has to fall back to written directions.
 4. Pre-unlock native ring screen on a phone with a PIN.

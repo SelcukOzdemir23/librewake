@@ -178,12 +178,22 @@ class AlarmEngine(context: Context) {
           ?: testOcc?.takeIf { it.isLive }?.let { TestLogic.syntheticAlarm(it.scheduledAt, ZoneId.systemDefault()) }
           ?: return null
       val occ = occurrences.getValue(primary.id)
+      val session =
+        MissionRuntime.session?.takeIf {
+          it.key == MissionRuntime.keyFor(primary.id, occ.scheduledAt) && it.mission == primary.mission
+        }
+      val now = System.currentTimeMillis()
       return RingState(
         alarm = primary,
         state = occ.state,
         snoozeAvailable = RingLogic.canSnooze(occurrences, primary),
         snoozeUntil = occ.snoozeUntil,
         isTest = primary.id == TestLogic.ID,
+        scheduledAt = occ.scheduledAt,
+        mission =
+          if (primary.mission.isNone) null
+          else session?.toMap(now) ?: MissionSession(primary.mission, "", now).toMap(now),
+        emergencyAvailable = session?.emergencyAvailable(now) ?: false,
       )
     }
   }
@@ -201,6 +211,27 @@ class AlarmEngine(context: Context) {
       reschedule()
       notifyChanged(alarmsChanged = true)
       if (nextTest != test) AlarmEvents.onReadinessChanged?.invoke()
+    }
+  }
+
+  /**
+   * 003 interim emergency path (FR-008, FR-017): a mission alarm may only be stopped from
+   * the ring screen once the emergency path is available; otherwise the mission must finish.
+   */
+  fun checkStopAllowed() {
+    val state = ringState() ?: return
+    if (state.alarm.mission.isNone || state.emergencyAvailable) return
+    throw AlarmCoreException(ErrorCode.MISSION_REQUIRED, "finish the mission to stop")
+  }
+
+  /** Math finished in the ring screen (contracts/alarm-core-missions.md). */
+  fun completeMission() {
+    synchronized(LOCK) {
+      val state = ringState()
+      if (state == null || state.alarm.mission !is Mission.Math) {
+        throw AlarmCoreException(ErrorCode.MISSION_REQUIRED, "no math mission is ringing")
+      }
+      stop()
     }
   }
 
@@ -260,6 +291,10 @@ data class RingState(
   val snoozeAvailable: Boolean,
   val snoozeUntil: Long?,
   val isTest: Boolean = false,
+  val scheduledAt: Long = 0L,
+  /** 003: the mission and its live progress (data-model.md RingState.mission). */
+  val mission: Map<String, Any?>? = null,
+  val emergencyAvailable: Boolean = false,
 ) {
   fun toMap(): Map<String, Any?> =
     mapOf(
@@ -272,5 +307,7 @@ data class RingState(
       "snoozeMinutes" to alarm.snoozeMinutes,
       "snoozeUntil" to snoozeUntil?.toDouble(),
       "isTest" to isTest,
+      "mission" to mission,
+      "emergencyAvailable" to emergencyAvailable,
     )
 }

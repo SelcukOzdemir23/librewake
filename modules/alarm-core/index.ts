@@ -4,6 +4,7 @@ import type {
   AlarmCoreErrorCode,
   AlarmCoreEvents,
   FixOpened,
+  MissionSupport,
   OnboardingProgress,
   PermissionKey,
   PermissionStatus,
@@ -35,6 +36,9 @@ declare class AlarmCoreNative extends NativeModule<AlarmCoreEvents> {
   scheduleTest(): Promise<{ at: number }>;
   cancelTest(): Promise<void>;
   getTest(): Promise<TestAlarm>;
+  getMissionSupport(): Promise<MissionSupport>;
+  completeMission(): Promise<void>;
+  reportMissionActivity(): Promise<void>;
 }
 
 const native = requireNativeModule<AlarmCoreNative>('AlarmCore');
@@ -48,6 +52,7 @@ const CODES: readonly AlarmCoreErrorCode[] = [
   'SCHEDULE_FAILED',
   'VOLUME_FAILED',
   'TEST_BLOCKED',
+  'MISSION_REQUIRED',
 ];
 
 /** Typed error for every rejection of the native module (contracts/alarm-core-module.md). */
@@ -96,6 +101,9 @@ export const AlarmCore = {
   scheduleTest: () => call(() => native.scheduleTest()),
   cancelTest: () => call(() => native.cancelTest()),
   getTest: () => call(() => native.getTest()),
+  getMissionSupport: () => call(() => native.getMissionSupport()),
+  completeMission: () => call(() => native.completeMission()),
+  reportMissionActivity: () => call(() => native.reportMissionActivity()),
   addReadinessListener: (listener: () => void): EventSubscription =>
     native.addListener('onReadinessChanged', () => listener()),
   addAlarmsChangedListener: (listener: () => void): EventSubscription =>

@@ -14,4 +14,11 @@
   <string name="locked_hold">Hold to stop</string>
   <string name="locked_hold_a11y">Stop alarm. Double tap and hold.</string>
   <string name="locked_snooze">Snooze %1$d min</string>
+  <string name="locked_emergency">Hold for emergency stop</string>
+  <string name="locked_emergency_a11y">Emergency stop. Double tap and hold.</string>
+  <string name="locked_step">Take %1$d steps. %2$d so far.</string>
+  <string name="locked_light">Turn on the light and hold the phone toward the room.</string>
+  <string name="locked_light_bright">Bright enough. Hold it there.</string>
+  <string name="locked_math">Unlock the phone to solve the problems.</string>
+  <string name="locked_sensor_missing">This mission cannot run on this phone right now.</string>
 </resources>

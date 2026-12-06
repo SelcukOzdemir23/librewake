@@ -1,135 +1,75 @@
 /**
- * Matematik Mission — Soru Üretici
- *
- * 3 zorluk seviyesi: easy, medium, hard
- * Her seviye için farklı işlem türleri ve sayı aralıkları.
- * Doğru cevap her zaman pozitif tam sayı olacak şekilde garanti edilir.
+ * Math mission problems (003 FR-010, research R5). Every answer is a whole positive number.
+ * - easy:   two-digit ± two-digit (47 + 28, 83 − 19)
+ * - medium: two-digit × one-digit + number (14 × 7 + 12)
+ * - hard:   two-digit × two-digit (37 × 24)
  */
+import type { MathDifficulty } from '@/modules/alarm-core';
 
-export type Difficulty = 'easy' | 'medium' | 'hard';
+export type Difficulty = MathDifficulty;
 
 export interface Question {
-  a: number;
-  b: number;
-  op: '+' | '-' | '×';
-  answer: number;
+  /** Display text; uses the real minus and multiplication signs. */
   text: string;
+  answer: number;
 }
 
-function randInt(min: number, max: number): number {
-  return Math.floor(Math.random() * (max - min + 1)) + min;
+/** Returns [0, 1); injectable so tests can cover the edges. */
+export type Random = () => number;
+
+function int(random: Random, min: number, max: number): number {
+  return Math.floor(random() * (max - min + 1)) + min;
 }
 
-/** Kolay: 2 basamaklı ± (sonuç pozitif garantili) */
-function generateEasy(): Question {
-  const a = randInt(10, 99);
-  const b = randInt(1, 50);
-  const op: '+' | '-' = Math.random() > 0.5 ? '+' : '-';
-
-  let answer: number;
-  if (op === '+') {
-    answer = a + b;
-  } else {
-    // a > b olacak şekilde swap
-    const bigger = Math.max(a, b);
-    const smaller = Math.min(a, b);
-    answer = bigger - smaller;
-    return { a: bigger, b: smaller, op, answer, text: `${bigger} - ${smaller}` };
+function easy(random: Random): Question {
+  const a = int(random, 10, 99);
+  const b = int(random, 10, 99);
+  if (random() < 0.5) {
+    return { text: `${a} + ${b}`, answer: a + b };
   }
-
-  return { a, b, op, answer, text: `${a} ${op} ${b}` };
-}
-
-/** Orta: 3 basamaklı ± veya 2 basamaklı × */
-function generateMedium(): Question {
-  const type = Math.random();
-  if (type < 0.4) {
-    // Çarpma (2 basamak × 1 basamak)
-    const a = randInt(10, 99);
-    const b = randInt(2, 9);
-    const answer = a * b;
-    return { a, b, op: '×', answer, text: `${a} × ${b}` };
-  } else {
-    // 3 basamaklı ±
-    const a = randInt(100, 999);
-    const b = randInt(1, 100);
-    const op: '+' | '-' = Math.random() > 0.5 ? '+' : '-';
-
-    let answer: number;
-    if (op === '+') {
-      answer = a + b;
-    } else {
-      answer = a - b;
-      // Negatif olma ihtimaline karşı swap
-      if (answer < 0) {
-        answer = b - a;
-        return { a: b, b: a, op, answer, text: `${b} - ${a}` };
-      }
-    }
-    return { a, b, op, answer, text: `${a} ${op} ${b}` };
+  // Keep the answer positive and both operands two-digit: bigger first, never equal.
+  let big = Math.max(a, b);
+  let small = Math.min(a, b);
+  if (big === small) {
+    if (small === 10) big = 11;
+    else small -= 1;
   }
+  return { text: `${big} − ${small}`, answer: big - small };
 }
 
-/** Zor: Karışık işlemler, daha büyük sayılar */
-function generateHard(): Question {
-  const type = Math.random();
-  if (type < 0.4) {
-    // 2 basamak × 2 basamak (sonuç max 99×99=9801)
-    const a = randInt(11, 99);
-    const b = randInt(11, 99);
-    const answer = a * b;
-    return { a, b, op: '×', answer, text: `${a} × ${b}` };
-  } else if (type < 0.7) {
-    // 4 basamak ± 3 basamak
-    const a = randInt(1000, 5000);
-    const b = randInt(100, 999);
-    const op: '+' | '-' = Math.random() > 0.5 ? '+' : '-';
-    let answer: number;
-    if (op === '+') {
-      answer = a + b;
-    } else {
-      answer = a - b;
-      if (answer < 0) {
-        answer = b - a;
-        return { a: b, b: a, op, answer, text: `${b} - ${a}` };
-      }
-    }
-    return { a, b, op, answer, text: `${a} ${op} ${b}` };
-  } else {
-    // Karışık: çarpma sonra toplama/çıkarma (tek işlem)
-    const a = randInt(10, 99);
-    const b = randInt(2, 9);
-    const mulResult = a * b;
-    // c her zaman mulResult'tan küçük olsun (answer=0 olmasın)
-    const c = randInt(1, Math.max(1, mulResult - 1));
-    const op2: '+' | '-' = Math.random() > 0.5 ? '+' : '-';
-
-    let answer: number;
-    let text: string;
-    if (op2 === '+') {
-      answer = mulResult + c;
-      text = `${a} × ${b} + ${c}`;
-    } else {
-      answer = mulResult - c;
-      text = `${a} × ${b} - ${c}`;
-    }
-    return { a, b, op: '×', answer, text };
-  }
+function medium(random: Random): Question {
+  const a = int(random, 10, 99);
+  const b = int(random, 2, 9);
+  const c = int(random, 1, 99);
+  return { text: `${a} × ${b} + ${c}`, answer: a * b + c };
 }
 
-/** Belirtilen zorlukta bir soru üretir. */
-export function generateQuestion(difficulty: Difficulty): Question {
+function hard(random: Random): Question {
+  const a = int(random, 11, 99);
+  const b = int(random, 11, 99);
+  return { text: `${a} × ${b}`, answer: a * b };
+}
+
+export function generateQuestion(difficulty: Difficulty, random: Random = Math.random): Question {
   switch (difficulty) {
     case 'easy':
-      return generateEasy();
+      return easy(random);
     case 'medium':
-      return generateMedium();
+      return medium(random);
     case 'hard':
-      return generateHard();
+      return hard(random);
   }
 }
 
-/** Belirtilen zorlukta N adet soru üretir. */
-export function generateQuestions(difficulty: Difficulty, count: number): Question[] {
-  return Array.from({ length: count }, () => generateQuestion(difficulty));
+/** A new problem that differs from [previous], so a wrong answer always changes the screen. */
+export function nextQuestion(
+  difficulty: Difficulty,
+  previous: Question | null,
+  random: Random = Math.random,
+): Question {
+  for (let i = 0; i < 10; i++) {
+    const q = generateQuestion(difficulty, random);
+    if (q.text !== previous?.text) return q;
+  }
+  return generateQuestion(difficulty, random);
 }

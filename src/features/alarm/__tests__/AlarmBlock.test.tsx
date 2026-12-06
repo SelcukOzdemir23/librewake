@@ -20,6 +20,7 @@ const alarm: Alarm = {
   snoozeMinutes: 5,
   enabled: true,
   createdAt: 1,
+  mission: { type: 'none' },
 };
 
 function borderStyleOf(testID: string): string | undefined {

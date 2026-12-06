@@ -3,6 +3,7 @@ import { evaluateReadiness } from '../evaluate';
 
 const fine = (): ReadinessFacts => ({
   notifications: { applies: true, granted: true },
+  activity: { applies: false, granted: true },
   exactAlarms: { applies: false, granted: false },
   fullScreen: { applies: false, granted: false },
   battery: { applies: true, granted: true },
@@ -84,6 +85,17 @@ describe('evaluateReadiness (priority from data-model.md)', () => {
     expect(evaluateReadiness(f)).toMatchObject({ kind: 'open', key: 'lockScreen' });
     f.lockScreen.applies = false;
     expect(evaluateReadiness(f)).toMatchObject({ kind: 'open', key: 'overlay' });
+  });
+
+  it('activity permission: open only with a Step alarm, right after notifications (003 FR-018)', () => {
+    const f = fine();
+    f.activity.granted = false;
+    expect(evaluateReadiness(f)).toEqual({ kind: 'ready', lastTestAt: 1000 });
+    f.activity.applies = true;
+    f.battery.granted = false;
+    expect(evaluateReadiness(f)).toMatchObject({ kind: 'open', key: 'activity' });
+    f.notifications.granted = false;
+    expect(evaluateReadiness(f)).toMatchObject({ kind: 'open', key: 'notifications' });
   });
 
   it('a pending test is reported instead of a test suggestion (T035)', () => {

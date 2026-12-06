@@ -48,6 +48,9 @@ Reliability is the feature everything else depends on.
 - If a mission's sensor is unavailable or fails, the alarm MUST keep ringing and the
   emergency dismiss MUST be offered. Emergency dismiss requires a user-set PIN and is
   limited to once per day.
+- Transition: until the emergency PIN feature (005) lands, development builds MAY use a
+  hold-to-stop labelled "Emergency stop" as the emergency dismiss, offered only when the
+  sensor is unavailable or stalled. No release MAY ship with this interim path.
 
 Rationale: half-awake dismissal is the failure mode this app exists to prevent.
 
@@ -126,7 +129,8 @@ Rationale: a bug in an alarm app costs someone their morning; tests are the safe
 - Stack:
   - Expo SDK 56 (prebuild), React Native 0.85, TypeScript, Expo Router, Zustand
   - Storage: AsyncStorage, plus expo-secure-store for secrets
-  - Hardware: expo-sensors (light, pedometer), expo-audio
+  - Hardware: Android `SensorManager` (light, step counter) and `MediaPlayer` inside the
+    native alarm core, so missions keep working with the screen off
   - Quality: Jest + React Native Testing Library, ESLint + Prettier
 - Android builds use JDK 17. Machine-specific paths MUST NOT be committed.
 - v1 scope:
@@ -184,4 +188,4 @@ Rationale: a bug in an alarm app costs someone their morning; tests are the safe
 - Every plan MUST pass the Constitution Check. Every PR review MUST confirm compliance.
   Any deviation MUST be justified in the plan's Complexity Tracking.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-04 | **Last Amended**: 2026-12-04
+**Version**: 1.1.0 | **Ratified**: 2026-12-04 | **Last Amended**: 2026-12-05

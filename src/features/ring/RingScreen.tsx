@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AlarmCore, AlarmCoreError, type RingState } from '@/modules/alarm-core';
 import { useI18n } from '@/src/shared/i18n';
 import { spacing } from '@/src/shared/theme/tokens';
-import { useTheme } from '@/src/shared/theme/useTheme';
+import { ThemeProvider, useTheme } from '@/src/shared/theme/useTheme';
 import { Button } from '@/src/shared/components/Button';
 import { HoldButton } from '@/src/shared/components/HoldButton';
 import { Text } from '@/src/shared/components/Text';
+import { MathMission } from '@/src/features/missions/components/MathMission';
+import { MissionProgress } from '@/src/features/missions/components/MissionProgress';
 
 function useNow(): Date {
   const [now, setNow] = useState(() => new Date());
@@ -19,15 +21,13 @@ function useNow(): Date {
 }
 
 /**
- * Ringing screen (DESIGN.md §5): current time, label, the instruction, hold-to-stop, and
- * snooze while it is available. Stop and snooze run natively, so they work even if this
- * screen is slow to load.
+ * Ringing screen (DESIGN.md §5). Stop, snooze and mission completion run natively, so they
+ * work even if this screen is slow to load.
+ * - No mission: time, label, snooze while available, hold-to-stop.
+ * - With a mission (003): the instruction, the mission block, snooze, and the emergency stop
+ *   only once the native side offers it (FR-008, FR-016, FR-017).
  */
 export function RingScreen() {
-  const { t, formatTime } = useI18n();
-  const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
-  const now = useNow();
   const [ring, setRing] = useState<RingState | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -47,6 +47,29 @@ export function RingScreen() {
     };
   }, []);
 
+  // Light mission: a dark screen keeps its own glow from lighting the sensor (spec Assumptions).
+  const scheme = ring?.mission?.type === 'light' ? 'dark' : undefined;
+  return (
+    <ThemeProvider scheme={scheme}>
+      <RingBody ring={ring} failed={failed} setFailed={setFailed} />
+    </ThemeProvider>
+  );
+}
+
+function RingBody({
+  ring,
+  failed,
+  setFailed,
+}: {
+  ring: RingState | null;
+  failed: boolean;
+  setFailed: (failed: boolean) => void;
+}) {
+  const { t, formatTime } = useI18n();
+  const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
+  const now = useNow();
+
   const run = (action: () => Promise<unknown>) => {
     setFailed(false);
     action().catch((error: unknown) => {
@@ -56,19 +79,86 @@ export function RingScreen() {
   };
 
   const snoozeMinutes = ring?.snoozeMinutes ?? null;
+  const snooze =
+    ring?.snoozeAvailable && snoozeMinutes != null ? (
+      <Button
+        variant={ring.mission ? 'quiet' : 'secondary'}
+        label={t('ring.snooze', { minutes: snoozeMinutes })}
+        onPress={() => run(() => AlarmCore.snooze())}
+      />
+    ) : null;
+  const error = failed ? (
+    <Text variant="body" color="danger" accessibilityLiveRegion="polite">
+      {t('error.generic')}
+    </Text>
+  ) : null;
+
+  const padding = {
+    backgroundColor: colors.bg,
+    // Leave room for the alarm notification banner Android may show on top.
+    paddingTop: insets.top + BANNER_SPACE,
+    paddingBottom: insets.bottom + spacing[5],
+  };
+
+  const mission = ring?.mission ?? null;
+  if (ring && mission) {
+    const instruction =
+      mission.type === 'math'
+        ? t('ring.math.instruction')
+        : mission.type === 'step'
+          ? t('ring.step.instruction', { steps: mission.target })
+          : t('ring.light.instruction');
+    return (
+      <ScrollView
+        style={{ backgroundColor: colors.bg }}
+        contentContainerStyle={[
+          styles.missionContainer,
+          padding,
+          { paddingTop: insets.top + MISSION_BANNER_SPACE },
+        ]}
+      >
+        <View style={styles.top}>
+          <Text variant="timeL" accessibilityRole="header">
+            {formatTime(now.getHours(), now.getMinutes())}
+          </Text>
+          {ring.label ? <Text variant="title">{ring.label}</Text> : null}
+          <Text variant="sentenceM" testID="mission-instruction">
+            {instruction}
+          </Text>
+        </View>
+
+        {mission.type === 'math' ? (
+          <MathMission
+            difficulty={mission.difficulty ?? 'medium'}
+            count={mission.target}
+            onError={() => setFailed(true)}
+          />
+        ) : (
+          <MissionProgress
+            progress={{ ...mission, type: mission.type }}
+            emergencyAvailable={ring.emergencyAvailable}
+          />
+        )}
+
+        <View style={styles.bottom}>
+          {error}
+          {snooze}
+          {ring.emergencyAvailable ? (
+            <HoldButton
+              variant="quiet"
+              testID="emergency-stop"
+              label={t('ring.emergency.hint')}
+              accessibilityLabel={t('ring.emergency.a11y')}
+              onComplete={() => run(() => AlarmCore.stopRinging())}
+            />
+          ) : null}
+        </View>
+      </ScrollView>
+    );
+  }
 
   return (
-    <View
-      style={[
-        styles.container,
-        {
-          backgroundColor: colors.bg,
-          // Leave room for the alarm notification banner Android may show on top.
-          paddingTop: insets.top + BANNER_SPACE,
-          paddingBottom: insets.bottom + spacing[5],
-        },
-      ]}
-    >
+    <View style={[styles.container, padding]}>
       <View style={styles.top}>
         <Text variant="timeXl" accessibilityRole="header">
           {formatTime(now.getHours(), now.getMinutes())}
@@ -79,23 +169,11 @@ export function RingScreen() {
             {t('ring.test')}
           </Text>
         ) : null}
-        {ring?.snoozeAvailable && snoozeMinutes != null ? (
-          <View style={styles.snooze}>
-            <Button
-              variant="secondary"
-              label={t('ring.snooze', { minutes: snoozeMinutes })}
-              onPress={() => run(() => AlarmCore.snooze())}
-            />
-          </View>
-        ) : null}
+        {snooze ? <View style={styles.snooze}>{snooze}</View> : null}
       </View>
 
       <View style={styles.bottom}>
-        {failed ? (
-          <Text variant="body" color="danger" accessibilityLiveRegion="polite">
-            {t('error.generic')}
-          </Text>
-        ) : null}
+        {error}
         <HoldButton
           label={t('ring.stop.hint')}
           accessibilityLabel={t('ring.stop.a11y')}
@@ -108,11 +186,19 @@ export function RingScreen() {
 
 /** Height of a heads-up notification, so it never covers the time. */
 const BANNER_SPACE = 120;
+/** Mission screens need the room for the pad; the banner only covers the time line. */
+const MISSION_BANNER_SPACE = 72;
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     paddingHorizontal: spacing[5],
+    justifyContent: 'space-between',
+  },
+  missionContainer: {
+    flexGrow: 1,
+    paddingHorizontal: spacing[5],
+    gap: spacing[5],
     justifyContent: 'space-between',
   },
   top: {

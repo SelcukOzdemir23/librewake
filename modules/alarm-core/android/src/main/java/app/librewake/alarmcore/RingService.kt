@@ -33,19 +33,97 @@ class RingService : Service() {
   private var wakeLock: PowerManager.WakeLock? = null
   private var focusRequest: AudioFocusRequest? = null
   private var rampStep = 0
+  private val sensors by lazy { MissionSensors(this, handler) }
+  private var lastNotifyAt = 0L
+  private var notifyPending = false
+  private var lastEmergency = false
 
   private val audioManager by lazy { getSystemService(AudioManager::class.java) }
 
   private val rampTick =
     object : Runnable {
       override fun run() {
-        val p = player ?: return
+        if (player == null) return
         rampStep = (rampStep + 1).coerceAtMost(RAMP_STEPS)
-        val volume = RAMP_START + (1f - RAMP_START) * rampStep / RAMP_STEPS
-        p.setVolume(volume, volume)
+        applyVolume()
         if (rampStep < RAMP_STEPS) handler.postDelayed(this, RAMP_STEP_MS)
       }
     }
+
+  /** 003: light timing, duck restore and stall detection, every 250 ms (SC-004: < 1 s). */
+  private val missionTick =
+    object : Runnable {
+      override fun run() {
+        val session = MissionRuntime.session ?: return
+        val now = System.currentTimeMillis()
+        val progressed = session.tick(now)
+        applyVolume()
+        val emergency = session.emergencyAvailable(now)
+        if (progressed || emergency != lastEmergency) {
+          lastEmergency = emergency
+          onMissionProgress()
+        }
+        if (!session.isComplete) handler.postDelayed(this, MISSION_TICK_MS)
+      }
+    }
+
+  private val notifyRunnable = Runnable {
+    notifyPending = false
+    lastNotifyAt = System.currentTimeMillis()
+    AlarmEvents.onRingStateChanged?.invoke(AlarmEngine(this).ringState()?.toMap())
+  }
+
+  /** The ramp level, ducked to 20% while the user is making progress (FR-021). */
+  private fun applyVolume() {
+    val p = player ?: return
+    val ramp = RAMP_START + (1f - RAMP_START) * rampStep / RAMP_STEPS
+    val ducked = MissionRuntime.session?.isDucked(System.currentTimeMillis()) == true
+    val volume = MissionSession.volumeFor(ramp, ducked)
+    p.setVolume(volume, volume)
+  }
+
+  private fun onMissionProgress() {
+    applyVolume()
+    val session = MissionRuntime.session
+    if (session != null && session.isComplete) {
+      completeMission()
+      return
+    }
+    // Throttle ring-state events to at most 4 per second (contracts).
+    if (notifyPending) return
+    val wait = (lastNotifyAt + NOTIFY_MIN_MS - System.currentTimeMillis()).coerceAtLeast(0)
+    notifyPending = true
+    handler.postDelayed(notifyRunnable, wait)
+  }
+
+  /** A sensor mission finished: same effects as stop (FR-015). */
+  private fun completeMission() {
+    Log.i(AlarmEngine.TAG, "mission complete")
+    sensors.stop()
+    AlarmEngine(this).stop()
+    Notifications.clearSnoozed(this)
+    RingUi.closeAll()
+    stopSelf()
+  }
+
+  /** Creates the session for this ring, or keeps it when the service is started again. */
+  private fun ensureSession(state: RingState) {
+    val key = MissionRuntime.keyFor(state.alarm.id, state.scheduledAt)
+    val current = MissionRuntime.session
+    if (current != null && current.key == key && current.mission == state.alarm.mission) return
+    sensors.stop()
+    if (state.alarm.mission.isNone) {
+      MissionRuntime.session = null
+      return
+    }
+    val session = MissionSession(state.alarm.mission, key, System.currentTimeMillis())
+    MissionRuntime.session = session
+    MissionRuntime.onActivity = { handler.post { applyVolume() } }
+    lastEmergency = false
+    sensors.start(session) { onMissionProgress() }
+    handler.removeCallbacks(missionTick)
+    handler.post(missionTick)
+  }
 
   /** During a call, sound waits and vibration continues; sound starts when the call ends. */
   private val callWatch =
@@ -78,6 +156,7 @@ class RingService : Service() {
       ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK,
     )
     acquireWakeLock()
+    ensureSession(state)
     startAlerting()
     bringRingScreenToFront()
     // If the system kills the service mid-ring, restart it: the ring state is persisted.
@@ -122,6 +201,7 @@ class RingService : Service() {
     mp.start()
     player = mp
     rampStep = 0
+    applyVolume()
     handler.removeCallbacks(rampTick)
     handler.postDelayed(rampTick, RAMP_STEP_MS)
   }
@@ -170,6 +250,10 @@ class RingService : Service() {
   override fun onDestroy() {
     Log.i(AlarmEngine.TAG, "ring service: stopped")
     handler.removeCallbacksAndMessages(null)
+    // The session ends with the ring: stop, snooze, or replacement (FR-014).
+    sensors.stop()
+    MissionRuntime.session = null
+    MissionRuntime.onActivity = null
     player?.let {
       try {
         it.stop()
@@ -191,6 +275,8 @@ class RingService : Service() {
     private const val RAMP_STEPS = 60
     private const val RAMP_STEP_MS = 1_000L
     private const val CALL_POLL_MS = 2_000L
+    private const val MISSION_TICK_MS = 250L
+    private const val NOTIFY_MIN_MS = 250L
     private const val WAKE_LOCK_TIMEOUT_MS = 60 * 60 * 1000L
     private val VIBRATION_PATTERN = longArrayOf(0, 800, 600)
 
