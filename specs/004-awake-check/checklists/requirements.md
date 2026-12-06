@@ -31,5 +31,4 @@
 
 ## Notes
 
-- Delay (2 min), countdown (60 s), re-ring limit (3) and mission-only scope are defaults
-  recorded in Assumptions; confirm them in `/speckit-clarify`.
+- Clarified 2026-12-06: delay 5 min, countdown 60 s, mission alarms only, at most 3 re-rings.

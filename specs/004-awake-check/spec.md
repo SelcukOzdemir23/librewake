@@ -8,6 +8,15 @@
 
 **Input**: User description: "After an alarm with a mission is completed, a full-screen check appears with a single question, one primary button and a countdown shown as a number. If the user doesn't confirm in time, the alarm rings again (same alarm, same mission, from zero). Per constitution III and DESIGN.md §5 (no mission color). Neutral copy. Works over the lock screen and when the app is closed. Decide which alarms get the check, the countdown, the delay, how many re-rings, snooze interplay; the test alarm is excluded."
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: How long after the mission ends should the check appear? → A: 5 minutes.
+- Q: How long does the user have to confirm? → A: 60 seconds; then the alarm rings again.
+- Q: Which alarms get the check? → A: Only alarms with a mission (Light, Math, Step).
+- Q: How many times may an unconfirmed check re-ring? → A: At most 3; after that the alarm ends and home says so once.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Confirm being awake after a mission (Priority: P1)
@@ -62,7 +71,7 @@ If the user does not confirm before the countdown ends, the same alarm rings aga
 
 **When the check happens**
 - **FR-001**: An alarm whose mission is Light, Math or Step MUST be followed by the check after its mission is completed. Alarms without a mission, the test alarm, and rings ended through the emergency path MUST NOT get one.
-- **FR-002**: The check MUST appear 2 minutes after the mission is completed. Until then, a quiet notification MUST show the time the check will come.
+- **FR-002**: The check MUST appear 5 minutes after the mission is completed. Until then, a quiet notification MUST show the time the check will come.
 - **FR-003**: The check MUST appear on time whether the app is open, in the background or closed, and over the lock screen.
 
 **The check screen**
@@ -101,7 +110,7 @@ If the user does not confirm before the countdown ends, the same alarm rings aga
 
 ## Assumptions
 
-- **Delay 2 minutes, countdown 60 seconds**: long enough to leave the bedroom or make tea, short enough to catch falling back asleep. Similar apps use 1–5 minutes.
+- **Delay 5 minutes, countdown 60 seconds** (owner's choice): enough time to get going, and long enough that falling back asleep shows up. Similar apps use 1–5 minutes.
 - **Mission alarms only**: an alarm without a mission is a deliberate choice for a plain alarm (naps, reminders); a check there would be noise.
 - **Button text "Uyanığım" instead of DESIGN.md's "Uyandım"**: "Uyandım" assumes the alarm was for sleep; "Uyanığım" answers the question without that assumption. DESIGN.md is updated to match.
 - **Re-ring limit of three**: prevents an endless loop when the phone is left at home; after that the alarm ends and home says so.
