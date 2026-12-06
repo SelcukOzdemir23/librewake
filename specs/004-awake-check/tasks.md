@@ -44,7 +44,7 @@ Stories: US1 confirm after a mission, US2 re-ring when unconfirmed.
 
 - [X] T013 [P] Write `specs/004-awake-check/checklists/device-validation.md` from quickstart.md, with all rows open (batched into the pre-release device session).
 - [X] T014 [P] Update `docs/ROADMAP.md` (004 status) and `docs/DECISIONS.md` (native check screen, the check as a planner candidate).
-- [ ] T015 Run the merge gates: `npm ci`, `npx tsc --noEmit`, `npm run lint`, `npm test`, prebuild, `:alarm-core:testDebugUnitTest assembleDebug` with JDK 17.
+- [X] T015 Run the merge gates: `npm ci`, `npx tsc --noEmit`, `npm run lint`, `npm test`, prebuild, `:alarm-core:testDebugUnitTest assembleDebug` with JDK 17.
 
 ## Dependencies
 
