@@ -140,3 +140,15 @@ release ships with it.
 
 **Why:** A broken sensor must never leave an alarm that cannot be stopped, and 005 (PIN,
 once a day) is a separate feature.
+
+## The "Are you awake?" check is native and planned like an alarm (004 R1, R2)
+
+**Decision:** After a completed mission, the core stores one pending check and plans it as
+one more candidate of the single system alarm, under the reserved id `__check__`. When it
+is due, the receiver opens a native check screen with one chime. If nothing is confirmed
+within 60 s, the same alarm rings again with its mission and no snooze. After three
+unanswered checks the alarm ends with a notification.
+
+**Why:** The check has to work with the app closed, over the lock screen and after a
+restart. Reusing the alarm trigger and Direct Boot store gives it the same reliability as
+the alarm itself, without a second schedule that could disagree.

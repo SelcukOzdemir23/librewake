@@ -20,4 +20,17 @@
   <string name="locked_light_bright">Yeterince aydınlık. Öyle tut.</string>
   <string name="locked_math">Soruları çözmek için telefonun kilidini aç.</string>
   <string name="locked_sensor_missing">Bu görev şu an bu telefonda çalışamıyor.</string>
+  <string name="channel_check">Uyanık mısın?</string>
+  <string name="channel_check_desc">Görevden birkaç dakika sonra gelen kontrol.</string>
+  <string name="check_question">Uyanık mısın?</string>
+  <string name="check_confirm">Uyanığım</string>
+  <string name="check_seconds">%1$d</string>
+  <string name="check_seconds_a11y">%1$d saniye kaldı. Sonra alarm tekrar çalar.</string>
+  <string name="check_hint">%1$d saniye içinde dokun, yoksa alarm tekrar çalar.</string>
+  <string name="check_pending_title">Uyanık mısın kontrolü %1$s</string>
+  <string name="check_pending_text">O saatte kısa bir soru gelecek.</string>
+  <string name="check_showing_title">Uyanık mısın?</string>
+  <string name="check_showing_text">Cevaplamak için aç.</string>
+  <string name="check_unanswered_title">Kontrol yanıtlanmadı</string>
+  <string name="check_unanswered_text">Üç denemeden sonra alarm sona erdi.</string>
 </resources>

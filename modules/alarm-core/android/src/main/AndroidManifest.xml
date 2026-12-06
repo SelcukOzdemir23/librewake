@@ -69,5 +69,16 @@
       android:taskAffinity="app.librewake.ring.locked"
       android:theme="@style/Theme.LibreWake.Ring"
       android:turnScreenOn="true" />
+    <!-- 004: the "Are you awake?" check (research R2). -->
+    <activity
+      android:name=".CheckActivity"
+      android:directBootAware="true"
+      android:excludeFromRecents="true"
+      android:exported="false"
+      android:launchMode="singleTask"
+      android:showWhenLocked="true"
+      android:taskAffinity="app.librewake.check"
+      android:theme="@style/Theme.LibreWake.Ring"
+      android:turnScreenOn="true" />
   </application>
 </manifest>
