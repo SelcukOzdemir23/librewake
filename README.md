@@ -6,7 +6,8 @@
 
 <p align="center">
   An Android alarm that gets you out of bed and asks nothing in return.<br />
-  No ads · no account · no tracking · no internet · MIT
+  No ads · no account · no tracking · no internet · MIT<br />
+  <a href="https://selcukozdemir23.github.io/librewake/">selcukozdemir23.github.io/librewake</a>
 </p>
 
 <p align="center">
@@ -109,6 +110,12 @@ npx tsc --noEmit && npm run lint && npm test
 
 Without the release key the release APK is signed with the debug key, which is fine for
 trying it out. How releases are made: [docs/RELEASING.md](docs/RELEASING.md).
+
+## Website
+
+The landing page lives in [`site/`](site/) (Astro, no client JavaScript). It is built
+locally and pushed to the `gh-pages` branch with `site/deploy.sh`, so publishing uses no
+GitHub Actions minutes.
 
 ## License
 

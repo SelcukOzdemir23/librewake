@@ -1,0 +1,135 @@
+---
+import { content, RELEASE, type Lang } from '../content';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const c = content[lang];
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+
+/** "[[7:00]] on [[weekdays]]" → text and slot parts, like the app's Sentence component. */
+function parts(sentence: string) {
+  return sentence.split(/(\[\[[^\]]+\]\])/).filter(Boolean).map((p) =>
+    p.startsWith('[[') ? { slot: true, text: p.slice(2, -2) } : { slot: false, text: p },
+  );
+}
+
+const glyphs: Record<string, string> = {
+  light: '<path d="M6 16a6 6 0 0 1 12 0"/><line x1="3" y1="19" x2="21" y2="19"/>',
+  math: '<line x1="12" y1="4" x2="12" y2="12"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="17" x2="16" y2="17"/>',
+  step: '<line x1="8" y1="5" x2="8" y2="13"/><line x1="16" y1="11" x2="16" y2="19"/>',
+};
+---
+
+<header class="top wrap">
+  <a class="brand" href={lang === 'en' ? base : `${base}tr/`} aria-label="LibreWake">
+    <svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true">
+      <path d="M15 32a9 9 0 0 1 18 0z" fill="var(--sun)"></path>
+      <path d="M9 32a15 15 0 0 1 30 0" stroke="currentColor" stroke-width="3.5" fill="none" stroke-linecap="round"></path>
+      <line x1="5" y1="32" x2="43" y2="32" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"></line>
+    </svg>
+    <span>LibreWake</span>
+  </a>
+  <nav>
+    <a href={lang === 'en' ? `${base}tr/` : base} hreflang={lang === 'en' ? 'tr' : 'en'}>{c.nav.other}</a>
+    <a href={RELEASE.repo}>{c.nav.source}</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero wrap">
+    <div class="hero-text">
+      <h1>{c.hero.lead}</h1>
+      <p class="sentence" aria-label={c.hero.sentence.replace(/\[\[|\]\]/g, '')}>
+        {parts(c.hero.sentence).map((p) =>
+          p.slot ? (
+            <span class="slot">{p.text}</span>
+          ) : (
+            <span class={/^\s/.test(p.text) ? undefined : 'glued'}>{p.text}</span>
+          ),
+        )}
+      </p>
+      <div class="cta">
+        <a class="button primary" href={RELEASE.apk}>{c.hero.download}</a>
+        <a class="button quiet" href={RELEASE.repo}>{c.hero.source}</a>
+      </div>
+      <p class="meta">{c.hero.meta}</p>
+    </div>
+    <div class="phones">
+      <img src={`${base}screens/home.png`} alt={c.shots.home} width="270" height="600" />
+      <img src={`${base}screens/ring.png`} alt={c.shots.ring} width="270" height="600" loading="lazy" />
+      <img src={`${base}screens/check.png`} alt={c.shots.check} width="270" height="600" loading="lazy" />
+    </div>
+  </section>
+
+  <section class="nos wrap" aria-label={c.nos.join(' ')}>
+    {c.nos.map((n) => <span>{n}</span>)}
+  </section>
+
+  <section class="proof wrap">
+    <h2>{c.proof.title}</h2>
+    <p>{c.proof.body}</p>
+    <pre><code>aapt2 dump permissions LibreWake-{RELEASE.version}.apk | grep INTERNET   <span class="comment">{c.proof.comment}</span></code></pre>
+  </section>
+
+  <section class="missions wrap">
+    <h2>{c.missions.title}</h2>
+    <p class="lede">{c.missions.body}</p>
+    <div class="mission-grid">
+      {c.missions.items.map((m) => (
+        <article class={`mission ${m.key}`}>
+          <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" set:html={glyphs[m.key]} />
+          <h3>{m.name}</h3>
+          <p class="line">{m.line}</p>
+          <p class="detail">{m.detail}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="safety wrap">
+    {c.safety.map((s) => (
+      <article>
+        <h3>{s.title}</h3>
+        <p>{s.body}</p>
+      </article>
+    ))}
+  </section>
+
+  <section class="shots wrap" aria-label="Screenshots">
+    <img src={`${base}screens/editor.png`} alt={c.shots.editor} width="270" height="600" loading="lazy" />
+    <img src={`${base}screens/history.png`} alt={c.shots.history} width="270" height="600" loading="lazy" />
+    <img src={`${base}screens/home-dark.png`} alt={c.shots.dark} width="270" height="600" loading="lazy" />
+  </section>
+
+  <section class="reliable wrap">
+    <h2>{c.reliable.title}</h2>
+    <ul>
+      {c.reliable.items.map((i) => <li>{i}</li>)}
+    </ul>
+  </section>
+
+  <section class="open wrap">
+    <h2>{c.open.title}</h2>
+    <p>{c.open.body}</p>
+    <p class="links">
+      {c.open.links.map((l) => <a href={l.href}>{l.label}</a>)}
+    </p>
+  </section>
+
+  <section class="install wrap" id="install">
+    <h2>{c.verify.title}</h2>
+    <ol>
+      {c.verify.steps.map((s) => <li>{s}</li>)}
+    </ol>
+    <a class="button primary" href={RELEASE.apk}>{c.hero.download}</a>
+    <p class="cert"><span>{c.verify.cert}</span><code>{RELEASE.cert}</code></p>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>{c.footer}</p>
+  <p><a href={RELEASE.page}>v{RELEASE.version}</a> · <a href={RELEASE.repo}>GitHub</a></p>
+</footer>
